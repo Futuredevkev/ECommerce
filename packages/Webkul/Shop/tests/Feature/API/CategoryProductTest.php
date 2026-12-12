@@ -2,8 +2,12 @@
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Category\Models\Category;
 use Webkul\Category\Models\CategoryTranslation;
+use Webkul\Category\Repositories\CategoryRepository;
+use Webkul\Core\Models\Channel;
+use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Product\Models\Product;
 
 use function Pest\Laravel\getJson;
@@ -56,6 +60,74 @@ function listedProductIds(Category $category, string $sort): array
 // ============================================================================
 // Listing
 // ============================================================================
+
+it('uses the channel root filters for search and lets a category override them', function () {
+    $root = createTestCategory();
+    $child = Category::factory()->create(['parent_id' => $root->id]);
+    $channel = core()->getCurrentChannel();
+    $channel->root_category_id = $root->id;
+    $channel->setRelation('root_category', $root->fresh());
+    $attributes = app(AttributeRepository::class);
+    $categories = app(CategoryRepository::class);
+
+    $categories->setFilterableAttributes($root->id, [$attributes->findOneByField('code', 'price')->id]);
+
+    getJson(route('shop.api.categories.attributes'))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.code', 'price');
+
+    getJson(route('shop.api.categories.attributes', ['category_id' => $child->id]))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.code', 'price');
+
+    $categories->setFilterableAttributes($child->id, [$attributes->findOneByField('code', 'color')->id]);
+
+    getJson(route('shop.api.categories.attributes', ['category_id' => $child->id]))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.code', 'color');
+});
+
+it('bounds the price facet to the channel and rejects categories outside its tree', function () {
+    $channel = core()->getCurrentChannel();
+    $category = Category::factory()->create(['parent_id' => $channel->root_category_id]);
+    $outside = Category::factory()->create(['parent_id' => null]);
+    $other = Channel::factory()->create(['root_category_id' => $outside->id]);
+    $price = 9326.50;
+    $product = createCategoryProducts($category, [$price])->sole();
+    $product->channels()->syncWithoutDetaching([$other->id]);
+    $product->price_indices()->updateOrCreate([
+        'customer_group_id' => app(CustomerRepository::class)->getCurrentGroup()->id,
+        'channel_id' => $other->id,
+    ], [
+        'min_price' => $price * 2,
+        'regular_min_price' => $price * 2,
+    ]);
+
+    expect(getJson(route('shop.api.categories.max_price', $category->id))
+        ->assertOk()
+        ->json('data.max_price'))->toBePrice($price);
+
+    getJson(route('shop.api.categories.max_price', $outside->id))->assertNotFound();
+    getJson(route('shop.api.categories.attributes', ['category_id' => $outside->id]))->assertNotFound();
+});
+
+it('should list carousel categories for multiple parents encoded as an array', function () {
+    $parents = [createTestCategory()->id, createTestCategory()->id];
+    $children = collect($parents)->map(fn ($parent) => Category::factory()
+        ->has(CategoryTranslation::factory(), 'translations')
+        ->create(['parent_id' => $parent])->id);
+
+    $other = createTestCategory();
+    $data = getJson(route('shop.api.categories.index', ['parent_id' => $parents]))
+        ->assertOk()
+        ->json('data');
+
+    expect(collect($data)->pluck('id')->sort()->values()->all())->toBe($children->sort()->values()->all())
+        ->not->toContain($other->id);
+});
 
 it('should list the products of a category', function () {
     $category = createTestCategory();

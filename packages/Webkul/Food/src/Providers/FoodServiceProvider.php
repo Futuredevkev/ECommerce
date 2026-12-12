@@ -1,0 +1,109 @@
+<?php
+
+namespace Webkul\Food\Providers;
+
+use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use Spatie\ResponseCache\Facades\ResponseCache;
+use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
+use Webkul\Food\Fulfillment;
+use Webkul\Food\Http\Controllers\CartModifierController;
+use Webkul\Food\Http\Controllers\MealStatusController;
+use Webkul\Food\Http\Controllers\ModifierGroupController;
+use Webkul\Food\Http\Middleware\ProtectReservedCart;
+use Webkul\Food\Listeners\OrderFulfillment;
+use Webkul\Food\Modifiers;
+use Webkul\Food\Repositories\MealReservationRepository;
+use Webkul\Theme\ViewRenderEventManager;
+
+class FoodServiceProvider extends ServiceProvider
+{
+    /**
+     * Register the optional carrier and its channel settings.
+     */
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../Config/carriers.php', 'carriers');
+        $this->mergeConfigFrom(__DIR__.'/../Config/system.php', 'core');
+        $this->mergeConfigFrom(__DIR__.'/../Config/acl.php', 'acl');
+        $this->mergeConfigFrom(__DIR__.'/../Config/product-types.php', 'product_types');
+        $this->mergeConfigFrom(__DIR__.'/../Config/menu.php', 'menu.admin');
+    }
+
+    /**
+     * Connect the module to shipping, payments and order persistence.
+     */
+    public function boot(Router $router): void
+    {
+        $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+        $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'food');
+        $this->loadViewsFrom(__DIR__.'/../Resources/views', 'food');
+        $this->app->booted(fn () => $router->pushMiddlewareToGroup('shop', ProtectReservedCart::class));
+
+        Route::post(config('app.admin_url').'/sales/orders/{orderId}/meal-status', MealStatusController::class)
+            ->middleware(['web', 'admin'])
+            ->whereNumber('orderId')
+            ->name('admin.sales.orders.meal_status');
+
+        Route::middleware(['web', 'admin'])
+            ->prefix(config('app.admin_url').'/catalog/food-modifiers')
+            ->controller(ModifierGroupController::class)
+            ->group(function () {
+                Route::get('', 'index')->name('admin.catalog.food_modifiers.index');
+                Route::post('', 'store')->name('admin.catalog.food_modifiers.store');
+                Route::post('ingredients', 'saveIngredient')->name('admin.catalog.food_modifiers.ingredients');
+            });
+
+        Route::middleware(['web', 'shop', PreventRequestsDuringMaintenance::class])
+            ->prefix('checkout/cart/modifiers/{itemId}')
+            ->where(['itemId' => '[0-9]+'])
+            ->controller(CartModifierController::class)
+            ->group(function () {
+                Route::get('', 'edit')->name('shop.checkout.food_modifiers.edit');
+                Route::put('', 'update')->block()->name('shop.checkout.food_modifiers.update');
+            });
+
+        Event::listen('bagisto.shop.products.short_description.after', function (ViewRenderEventManager $view) {
+            $product = $view->getParam('product');
+
+            if ($product->type === 'dish' && app(Fulfillment::class)->enabled(core()->getCurrentChannelCode())) {
+                $view->addTemplate('food::shop.choices', ['groups' => app(Modifiers::class)->forDisplay($product->id)]);
+            }
+        });
+
+        Event::listen('bagisto.admin.sales.order.left_component.before', function (ViewRenderEventManager $view) {
+            $order = $view->getParam('order');
+
+            if (app(Fulfillment::class)->selection($order->shipping_method)) {
+                $view->addTemplate('food::admin.order-fulfillment', [
+                    'reservation' => app(MealReservationRepository::class)->findOneWhere(['order_id' => $order->id]),
+                ]);
+            }
+        });
+
+        Event::listen('checkout.shipping.carriers', function ($cart, array $carriers) {
+            if ($cart->channel && app(Fulfillment::class)->enabled($cart->channel->code)) {
+                return array_intersect_key($carriers, ['meal' => true]);
+            }
+        });
+
+        Event::listen('checkout.payment.allowed', function ($cart, string $method) {
+            if (
+                $cart?->channel
+                && $cart->haveStockableItems()
+                && app(Fulfillment::class)->enabled($cart->channel->code)
+                && ! app(Fulfillment::class)->allowsPayment($method, $cart->channel->code, $cart->shipping_method)
+            ) {
+                return false;
+            }
+        });
+
+        Event::listen('checkout.order.save.before', OrderFulfillment::class.'@beforeOrder');
+        Event::listen('checkout.order.save.after', OrderFulfillment::class.'@afterOrder');
+        Event::listen('sales.order.cancel.after', OrderFulfillment::class.'@afterCancellation');
+        Event::listen('checkout.cart.validate.items.after', OrderFulfillment::class.'@refreshQuote');
+        Event::listen('food.menu.update.after', fn () => ResponseCache::clear());
+    }
+}

@@ -330,6 +330,9 @@
     </script>
 
     <script type='module'>
+        const previewQuery = @js(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::catalogQuery());
+        const pagePreviewQuery = @js(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::pageQuery());
+
         app.component('v-filters', {
             template: '#v-filters-template',
 
@@ -355,6 +358,7 @@
                 getFilters() {
                     this.$axios.get('{{ route("shop.api.categories.attributes") }}', {
                             params: {
+                                ...previewQuery,
                                 category_id: "{{ isset($category) ? $category->id : ''  }}",
                             }
                         })
@@ -371,11 +375,10 @@
                 setFilters() {
                     let queryParams = new URLSearchParams(window.location.search);
 
+                    const pageOptions = ['sort', 'limit', 'mode', 'query', 'suggest', 'image-search', ...Object.keys(pagePreviewQuery)];
+
                     queryParams.forEach((value, filter) => {
-                        /**
-                         * Removed all toolbar filters in order to prevent key duplication.
-                         */
-                        if (! ['sort', 'limit', 'mode'].includes(filter)) {
+                        if (! pageOptions.includes(filter)) {
                             this.filters.applied[filter] = value.split(',');
                         }
                     });
@@ -504,6 +507,7 @@
 
                     this.$axios.get(url, {
                         params: {
+                            ...previewQuery,
                             page: this.currentPage,
                             search: this.searchQuery,
                         }
@@ -567,6 +571,7 @@
                 getMaxPrice() {
                     this.$axios.get('{{ route("shop.api.categories.max_price", isset($category) && $category->id ? $category->id : null) }}', {
                             params: {
+                                ...previewQuery,
                                 attribute_code: this.defaultAttributeCode || 'price',
                             }
                         })

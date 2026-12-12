@@ -1,4 +1,4 @@
-<x-shop::layouts :has-feature="false">
+<x-shop::layouts :has-feature="false" storefront-area="account">
     <!-- Page Title -->
     <x-slot:title>
         {{ $title ?? '' }}

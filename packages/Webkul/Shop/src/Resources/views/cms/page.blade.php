@@ -8,14 +8,17 @@
 @endPush
 
 <!-- Page Layout -->
-<x-shop::layouts>
+<x-shop::layouts storefront-area="content">
     <!-- Page Title -->
     <x-slot:title>
         {{ $page->meta_title }}
     </x-slot>
 
     <!-- Page Content -->
-    <div class="rich-text container mt-8 px-15 max-lg:px-8">
+    <div
+        class="rich-text container mt-8 px-15 max-lg:px-8"
+        @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('content', 'body'))
+    >
         {!! $page->html_content !!}
     </div>
 </x-shop::layouts>

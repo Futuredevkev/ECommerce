@@ -3,6 +3,7 @@
 namespace Webkul\Payment\Payment;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Event;
 use Webkul\Checkout\Facades\Cart;
 
 abstract class Payment
@@ -21,7 +22,11 @@ abstract class Payment
      */
     public function isAvailable()
     {
-        return $this->getConfigData('active');
+        if (! $this->getConfigData('active')) {
+            return false;
+        }
+
+        return Event::until('checkout.payment.allowed', [Cart::getCart(), $this->getCode()]) !== false;
     }
 
     /**

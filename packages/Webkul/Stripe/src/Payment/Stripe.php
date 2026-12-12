@@ -3,6 +3,8 @@
 namespace Webkul\Stripe\Payment;
 
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Stripe\Checkout\Session;
 use Stripe\Coupon;
 use Stripe\Event;
@@ -10,7 +12,9 @@ use Stripe\Exception\SignatureVerificationException;
 use Stripe\Stripe as BaseStripe;
 use Stripe\Webhook;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Food\ReservedCheckout;
 use Webkul\Payment\Payment\Payment;
+use Webkul\Sales\Contracts\Order;
 
 class Stripe extends Payment
 {
@@ -28,7 +32,22 @@ class Stripe extends Payment
      */
     public function getRedirectUrl()
     {
+        if (($cart = Cart::getCart()) && app(ReservedCheckout::class)->applies($cart)) {
+            return $this->reservedRedirectUrl($cart->id);
+        }
+
         return route('stripe.standard.redirect');
+    }
+
+    /**
+     * Bind approval from native checkout to this cart before a GET can reserve it.
+     */
+    public function reservedRedirectUrl(int $cartId, ?string $buyNow = null): string
+    {
+        $parameters = ['cart' => $cartId];
+        $signed = URL::temporarySignedRoute('stripe.standard.redirect', now()->addMinutes(10), $parameters);
+
+        return $buyNow === null ? $signed : $signed.'&buy_now='.urlencode($buyNow);
     }
 
     /**
@@ -153,6 +172,67 @@ class Stripe extends Payment
     }
 
     /**
+     * Require a configured webhook before redirecting an order with reserved resources.
+     */
+    public function supportsReservation(string $channel): bool
+    {
+        $prefix = $this->channelSetting('sandbox', $channel) ? 'test_' : '';
+        $key = $this->channelSetting($prefix === '' ? 'api_key' : 'api_test_key', $channel);
+        $secret = $this->channelSetting('webhook_'.$prefix.'secret', $channel);
+
+        return filled($key) && filled($secret);
+    }
+
+    /**
+     * Charge the exact persisted base total, including all Bagisto discounts and fees.
+     */
+    public function createReservedSession(Order $order, int $expiresAt): Session
+    {
+        $this->useChannelKey($order->channel->code);
+
+        return Session::create([
+            'payment_method_types' => ['card'],
+            'mode' => 'payment',
+            'expires_at' => $expiresAt,
+            'success_url' => route('stripe.payment.success').'?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => URL::temporarySignedRoute('stripe.payment.cancel', now()->addDay(), ['order' => $order->id]),
+            'metadata' => [
+                'food_order_id' => (string) $order->id,
+                'food_channel' => $order->channel->code,
+            ],
+            'line_items' => [[
+                'price_data' => [
+                    'currency' => strtolower($order->base_currency_code),
+                    'product_data' => ['name' => trans('shop::app.checkout.onepage.index.checkout').' #'.$order->increment_id],
+                    'unit_amount' => $this->reservedAmount($order),
+                ],
+                'quantity' => 1,
+            ]],
+        ], ['idempotency_key' => 'bagisto-food-'.(string) Str::uuid()]);
+    }
+
+    /**
+     * Read an existing reservation session in its own channel's Stripe account.
+     */
+    public function reservedSession(Order $order): Session
+    {
+        $this->useChannelKey($order->channel->code);
+
+        return Session::retrieve($order->payment->additional['checkout_reference']);
+    }
+
+    /**
+     * Calculate the Stripe charge from the stored order currency and total.
+     */
+    public function reservedAmount(Order $order): int
+    {
+        $currency = core()->getAllCurrencies()->firstWhere('code', $order->base_currency_code);
+        $decimals = in_array($order->base_currency_code, ['ISK', 'UGX'], true) ? 2 : ($currency?->decimal ?? 2);
+
+        return (int) round((float) $order->base_grand_total * 10 ** $decimals);
+    }
+
+    /**
      * Retrieve and validate Stripe checkout session.
      *
      * @param  string  $sessionId
@@ -197,9 +277,11 @@ class Stripe extends Payment
     /**
      * Read a webhook event, or nothing when no secret is set or Stripe did not sign it with that secret.
      */
-    public function constructWebhookEvent(string $payload, ?string $signature): ?Event
+    public function constructWebhookEvent(string $payload, ?string $signature, ?string $channel = null): ?Event
     {
-        $secret = $this->getWebhookSecret();
+        $secret = $channel === null
+            ? $this->getWebhookSecret()
+            : $this->channelSetting($this->channelSetting('sandbox', $channel) ? 'webhook_test_secret' : 'webhook_secret', $channel);
 
         if (
             empty($secret)
@@ -223,6 +305,25 @@ class Stripe extends Payment
         $currency = core()->getAllCurrencies()->firstWhere('code', strtoupper($currencyCode));
 
         return $amount / (10 ** ($currency?->decimal ?? 2));
+    }
+
+    /**
+     * Read gateway settings for the order's channel.
+     */
+    protected function channelSetting(string $key, string $channel): mixed
+    {
+        return core()->getConfigData('sales.payment_methods.stripe.'.$key, $channel);
+    }
+
+    /**
+     * Select the secret key for the channel receiving payment.
+     */
+    protected function useChannelKey(string $channel): void
+    {
+        BaseStripe::setApiKey($this->channelSetting(
+            $this->channelSetting('sandbox', $channel) ? 'api_test_key' : 'api_key',
+            $channel,
+        ));
     }
 
     /**

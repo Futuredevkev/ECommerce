@@ -16,6 +16,7 @@ use Webkul\DataGrid\Providers\DataGridServiceProvider;
 use Webkul\DataTransfer\Providers\DataTransferServiceProvider;
 use Webkul\DebugBar\Providers\DebugBarServiceProvider;
 use Webkul\EUWithdrawal\Providers\EUWithdrawalServiceProvider;
+use Webkul\Food\Providers\FoodServiceProvider;
 use Webkul\FPC\Providers\FPCServiceProvider;
 use Webkul\GDPR\Providers\GDPRServiceProvider;
 use Webkul\ImageCache\Providers\ImageCacheServiceProvider;
@@ -70,6 +71,7 @@ return [
     DataTransferServiceProvider::class,
     DebugBarServiceProvider::class,
     EUWithdrawalServiceProvider::class,
+    FoodServiceProvider::class,
     FPCServiceProvider::class,
     GDPRServiceProvider::class,
     ImageCacheServiceProvider::class,

@@ -476,21 +476,23 @@ it('should not sanitize HTML for non-static content theme types', function () {
 // Delete
 // ============================================================================
 
-it('should delete the section', function () {
+it('should remove the section from the storefront when the draft is published', function () {
     $section = Section::factory()->create();
 
     $this->loginAsAdmin();
 
     deleteJson(route('admin.appearance.sections.delete', $section->id))
         ->assertOk()
-        ->assertJsonPath('message', trans('admin::app.appearance.sections.delete-success'));
+        ->assertJsonPath('section.pending_removal', true);
 
-    $this->assertDatabaseMissing('theme_sections', [
+    expect($section->fresh()->removal)->toBe('pending');
+
+    postJson(route('admin.appearance.sections.publish', ['code' => $section->theme_code]))->assertOk();
+
+    $this->assertDatabaseHas('theme_sections', [
         'id' => $section->id,
-    ]);
-
-    $this->assertDatabaseMissing('theme_section_translations', [
-        'section_id' => $section->id,
+        'removal' => 'published',
+        'status' => 0,
     ]);
 });
 

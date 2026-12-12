@@ -25,6 +25,26 @@ class SectionSchema
     public const IMAGE = 'image';
 
     /**
+     * One value from a fixed list of options.
+     */
+    public const SELECT = 'select';
+
+    /**
+     * A fixed list of blocks that can be reordered.
+     */
+    public const ORDER = 'order';
+
+    /**
+     * A titled group of related fields stored as an object.
+     */
+    public const GROUP = 'group';
+
+    /**
+     * An optional visual color override.
+     */
+    public const COLOR = 'color';
+
+    /**
      * Source code edited in a highlighted editor.
      */
     public const CODE = 'code';

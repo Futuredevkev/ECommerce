@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Core\Eloquent\Repository;
+use Webkul\Food\Exceptions\FulfillmentUnavailable;
 use Webkul\Product\Repositories\ProductCustomizableOptionRepository;
 use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Exceptions\InsufficientInventoryException;
@@ -43,7 +44,7 @@ class OrderRepository extends Repository
      *
      * @return OrderContract
      */
-    public function createOrderIfNotThenRetry(array $data, int $attempt = 1, ?int $maxAttempts = null)
+    public function createOrderIfNotThenRetry(array $data, int $attempt = 1, ?int $maxAttempts = null, string $status = Order::STATUS_PENDING)
     {
         $maxAttempts = $maxAttempts ?? core()->getConfigData('sales.order_settings.order_creation.max_retry_attempts') ?? 3;
 
@@ -51,8 +52,7 @@ class OrderRepository extends Repository
 
         try {
             Event::dispatch('checkout.order.save.before', [$data]);
-
-            $data['status'] = Order::STATUS_PENDING;
+            $data['status'] = $status;
 
             $order = $this->model->create(array_merge($data, ['increment_id' => $this->generateIncrementId()]));
 
@@ -97,6 +97,7 @@ class OrderRepository extends Repository
             if (
                 $e instanceof CouponUsageLimitExceededException
                 || $e instanceof InsufficientInventoryException
+                || $e instanceof FulfillmentUnavailable
             ) {
                 throw $e;
             }
@@ -109,7 +110,7 @@ class OrderRepository extends Repository
 
             /* recalling if max attempts not reached */
             if ($attempt < $maxAttempts) {
-                return $this->createOrderIfNotThenRetry($data, $attempt + 1, $maxAttempts);
+                return $this->createOrderIfNotThenRetry($data, $attempt + 1, $maxAttempts, $status);
             }
 
             /* rethrow the exception if max attempts reached */
@@ -127,6 +128,49 @@ class OrderRepository extends Repository
     public function create(array $data)
     {
         return $this->createOrderIfNotThenRetry($data);
+    }
+
+    /**
+     * Persist an order and its resources before a redirect-based payment.
+     */
+    public function createPaymentReservation(array $data): OrderContract
+    {
+        $data['payment']['additional']['checkout_reserved'] = true;
+
+        return $this->createOrderIfNotThenRetry($data, maxAttempts: 1, status: Order::STATUS_PENDING_PAYMENT);
+    }
+
+    /**
+     * Release an unpaid order after the provider guarantees it cannot be charged.
+     */
+    public function cancelPaymentReservation(OrderContract $order): void
+    {
+        $order->status = Order::STATUS_PENDING;
+        $order->save();
+
+        if (! $this->cancel($order, true)) {
+            throw new \RuntimeException('The unpaid order could not be cancelled.');
+        }
+
+        Event::dispatch('checkout.order.payment_reservation.expired', $order);
+    }
+
+    /**
+     * Notify checkout listeners after payment and fulfillment changes have committed.
+     */
+    public function publishPaymentConfirmation(OrderContract $order): void
+    {
+        DB::afterCommit(fn () => Event::dispatch('checkout.order.payment_reservation.confirmed', $order));
+    }
+
+    /**
+     * Find a completed checkout for an isolated buy-now cart.
+     */
+    public function findPlacedCartOrder(int $cartId): ?OrderContract
+    {
+        return $this->model->newQuery()->where('cart_id', $cartId)->with('payment')->latest('id')->lazy(20)
+            ->first(fn ($order) => ! $order->isAwaitingCheckoutPayment()
+                && ! ($order->status === Order::STATUS_CANCELED && ($order->payment?->additional['checkout_reserved'] ?? false)));
     }
 
     /**

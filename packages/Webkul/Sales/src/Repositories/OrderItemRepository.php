@@ -124,7 +124,7 @@ class OrderItemRepository extends Repository
 
                 if (
                     $available - ($orderedInventory->qty ?? 0) < $qty
-                    && ! core()->getConfigData('catalog.inventory.stock_options.back_orders')
+                    && ! $item->getTypeInstance()->allowsBackorders()
                 ) {
                     throw new InsufficientInventoryException(
                         trans('shop::app.checkout.cart.inventory-warning')

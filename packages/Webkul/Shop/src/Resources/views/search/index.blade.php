@@ -2,6 +2,8 @@
     $searchTitle = $suggestion ?? $query;
     $title = $searchTitle ? trans('shop::app.search.title', ['query' => $searchTitle]) : trans('shop::app.search.results');
     $searchInstead = $suggestion ? $query : null;
+    $pagePreviewQuery = \Webkul\Shop\Http\Middleware\PreviewStorefrontPage::pageQuery();
+    $searchQuery = request()->only('query', 'suggest', 'image-search');
 ?>
 <!-- SEO Meta Content -->
 @push('meta')
@@ -16,60 +18,69 @@
     />
 @endPush
 
-<x-shop::layouts :has-feature="false">
+<x-shop::layouts :has-feature="false" storefront-area="catalog">
     <!-- Page Title -->
     <x-slot:title>
         {{ $title }}
     </x-slot>
 
-    <div class="container px-15 max-lg:px-8 max-sm:px-4">
-        @if (request()->has('image-search'))
-            @include('shop::search.images.results')
-        @endif
+    <x-slot:storefrontIntro>
+        <div class="container px-15 max-lg:px-8 max-sm:px-4">
+            @if (request()->has('image-search'))
+                @include('shop::search.images.results')
+            @endif
 
-        <div class="mt-8 flex items-center justify-between max-md:mt-5">
-            <h2 class="break-all text-2xl font-medium max-sm:text-base">
-                <span v-text="'{{ preg_replace('/[,\\"\\\']+/', '', $title) }}'" ></span>
-            </h2>
-        </div>
-
-        @if ($searchInstead)
-            <form
-                action="{{ route('shop.search.index', ['suggest' => false]) }}"
-                class="flex max-w-111.25 items-center"
-                role="search"
-            >
-                <input
-                    type="text"
-                    name="query"
-                    class="hidden"
-                    value="{{ $searchInstead }}"
+            <div class="mt-8 flex items-center justify-between max-md:mt-5">
+                <h2
+                    class="break-all text-2xl font-medium max-sm:text-base"
+                    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('catalog', 'title'))
                 >
+                    <span v-text="'{{ preg_replace('/[,\\"\\\']+/', '', $title) }}'" ></span>
+                </h2>
+            </div>
 
-                <input
-                    type="text"
-                    name="suggest"
-                    class="hidden"
-                    value="0"
+            @if ($searchInstead)
+                <form
+                    action="{{ route('shop.search.index', ['suggest' => false]) }}"
+                    class="flex max-w-111.25 items-center"
+                    role="search"
                 >
+                    @foreach ($pagePreviewQuery as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                    @endforeach
 
-                <p
-                    class="mt-1 text-sm text-gray-600"
-                    v-pre
-                >
-                    {{ trans('shop::app.search.suggest') }}
-
-                    <button
-                        type="submit"
-                        class="text-blue-600 hover:text-blue-800 hover:underline"
-                        aria-label="{{ trans('shop::app.components.layouts.header.desktop.bottom.submit') }}"
+                    <input
+                        type="text"
+                        name="query"
+                        class="hidden"
+                        value="{{ $searchInstead }}"
                     >
-                        {{ $searchInstead }}
-                    </button>
-                </p>
-            </form>
-        @endif
-    </div>
+
+                    <input
+                        type="text"
+                        name="suggest"
+                        class="hidden"
+                        value="0"
+                    >
+
+                    <p
+                        class="mt-1 text-sm text-gray-600"
+                        v-pre
+                    >
+                        {{ trans('shop::app.search.suggest') }}
+
+                        <button
+                            type="submit"
+                            class="text-blue-600 hover:text-blue-800 hover:underline"
+                            aria-label="{{ trans('shop::app.components.layouts.header.desktop.bottom.submit') }}"
+                        >
+                            {{ $searchInstead }}
+                        </button>
+                    </p>
+                </form>
+            @endif
+        </div>
+    </x-slot:storefrontIntro>
 
     <!-- Product Listing -->
     <v-search>
@@ -191,6 +202,10 @@
     </script>
 
         <script type="module">
+            const previewQuery = @js(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::catalogQuery());
+            const pagePreviewQuery = @js($pagePreviewQuery);
+            const searchQuery = @js($searchQuery);
+
             app.component('v-search', {
                 template: '#v-search-template',
 
@@ -224,13 +239,13 @@
 
                 computed: {
                     queryParams() {
-                        let queryParams = Object.assign({}, this.filters.filter, this.filters.toolbar.applied);
+                        let queryParams = Object.assign({}, this.filters.filter, this.filters.toolbar.applied, searchQuery);
 
                         return this.removeJsonEmptyValues(queryParams);
                     },
 
                     queryString() {
-                        return this.jsonToQueryString(this.queryParams);
+                        return this.jsonToQueryString({ ...this.queryParams, ...pagePreviewQuery });
                     },
                 },
 
@@ -263,7 +278,7 @@
                         const requestedQuery = this.queryString;
 
                         this.$axios.get(("{{ route('shop.api.products.index') }}"), {
-                            params: this.queryParams
+                            params: { ...this.queryParams, ...previewQuery },
                         })
                             .then(response => {
                                 if (requestedQuery !== this.queryString) {
@@ -284,7 +299,7 @@
                         if (this.links.next) {
                             const requestedQuery = this.queryString;
 
-                            this.$axios.get(this.links.next).then(response => {
+                            this.$axios.get(this.links.next, { params: previewQuery }).then(response => {
                                 if (requestedQuery !== this.queryString) {
                                     return;
                                 }

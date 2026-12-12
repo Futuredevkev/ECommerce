@@ -333,6 +333,14 @@ abstract class AbstractType
     }
 
     /**
+     * Whether inventory can be committed after stock runs out.
+     */
+    public function allowsBackorders(): bool
+    {
+        return (bool) core()->getConfigData('catalog.inventory.stock_options.back_orders');
+    }
+
+    /**
      * Return true if this product can have inventory.
      *
      * @return bool

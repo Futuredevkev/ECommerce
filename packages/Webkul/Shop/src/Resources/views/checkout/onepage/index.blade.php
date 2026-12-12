@@ -12,6 +12,7 @@
 @endPush
 
 <x-shop::layouts
+    storefront-area="checkout"
     :has-header="false"
     :has-feature="false"
     :has-footer="false"
@@ -21,33 +22,35 @@
         @lang('shop::app.checkout.onepage.index.checkout')
     </x-slot>
 
-    {!! view_render_event('bagisto.shop.checkout.onepage.header.before') !!}
+    <x-slot:storefrontIntro>
+        {!! view_render_event('bagisto.shop.checkout.onepage.header.before') !!}
 
-    <!-- Page Header -->
-    <div class="flex-wrap">
-        <div class="flex w-full justify-between border border-b border-l-0 border-r-0 border-t-0 px-15 py-4 max-lg:px-8 max-sm:px-4">
-            <div class="flex items-center gap-x-14 max-1180:gap-x-9">
-                <a
-                    href="{{ route('shop.home.index') }}"
-                    class="flex min-h-7.5"
-                    aria-label="@lang('shop::app.checkout.onepage.index.home')"
-                >
-                    <img
-                        src="{{ core()->getCurrentChannel()->logo_url ?? bagisto_asset('images/logo.svg') }}"
-                        alt="{{ core()->getCurrentChannel()->logo_alt ?: config('app.name') }}"
-                        width="131"
-                        height="29"
+        <!-- Page Header -->
+        <div class="flex-wrap">
+            <div class="flex w-full justify-between border border-b border-l-0 border-r-0 border-t-0 px-15 py-4 max-lg:px-8 max-sm:px-4">
+                <div class="flex items-center gap-x-14 max-1180:gap-x-9">
+                    <a
+                        href="{{ route('shop.home.index') }}"
+                        class="flex min-h-7.5"
+                        aria-label="@lang('shop::app.checkout.onepage.index.home')"
                     >
-                </a>
+                        <img
+                            src="{{ app(\Webkul\Theme\Sections\Brand::class)->logo() }}"
+                            alt="{{ app(\Webkul\Theme\Sections\Brand::class)->logoAlt() }}"
+                            width="131"
+                            height="29"
+                        >
+                    </a>
+                </div>
+
+                @guest('customer')
+                    @include('shop::checkout.login')
+                @endguest
             </div>
-
-            @guest('customer')
-                @include('shop::checkout.login')
-            @endguest
         </div>
-    </div>
 
-    {!! view_render_event('bagisto.shop.checkout.onepage.header.after') !!}
+        {!! view_render_event('bagisto.shop.checkout.onepage.header.after') !!}
+    </x-slot:storefrontIntro>
 
     <!-- Page Content -->
     <div class="container px-15 wrap-anywhere max-lg:px-8 max-sm:px-4">
@@ -136,6 +139,7 @@
                                     type="button"
                                     class="primary-button w-max rounded-2xl bg-navyBlue px-11 py-3 max-md:mb-4 max-md:w-full max-md:max-w-full max-md:rounded-lg max-sm:py-1.5"
                                     :title="trans('shop::app.checkout.onepage.summary.place-order')"
+                                    :style="\Illuminate\Support\Arr::toCssStyles(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('checkout', 'place_order'))"
                                     ::disabled="isPlacingOrder"
                                     ::loading="isPlacingOrder"
                                     @click="placeOrder"
@@ -347,6 +351,11 @@
                             })
                             .catch(error => {
                                 this.isPlacingOrder = false;
+
+                                if (error.response?.status === 409 && error.response.data.shipping) {
+                                    this.stepForward('shipping');
+                                    this.stepProcessed(error.response.data.shipping);
+                                }
 
                                 this.$emitter.emit('add-flash', { type: 'error', message: error.response?.data?.message ?? error.message });
                             });

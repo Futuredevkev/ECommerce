@@ -116,6 +116,10 @@ class EventServiceProvider extends ServiceProvider
             [CatalogCache::class, 'flush'],
         ],
 
+        'checkout.order.payment_reservation.confirmed' => [
+            [Order::class, 'afterCreated'],
+        ],
+
         'sales.order.cancel.after' => [
             [Order::class, 'afterCanceled'],
             [CatalogCache::class, 'flush'],

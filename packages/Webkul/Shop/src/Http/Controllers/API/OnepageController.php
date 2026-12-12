@@ -9,6 +9,7 @@ use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Checkout\Cart as BaseCart;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Customer\Repositories\CustomerRepository;
+use Webkul\Food\Exceptions\FulfillmentUnavailable;
 use Webkul\Payment\Facades\Payment;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Transformers\OrderResource;
@@ -195,9 +196,9 @@ class OnepageController extends APIController
 
         if (
             $cart->is_buy_now
-            && ($order = $this->orderRepository->findOneWhere(['cart_id' => $cart->id]))
+            && ($order = $this->orderRepository->findPlacedCartOrder($cart->id))
         ) {
-            session()->flash('order_id', $order->id);
+            session()->put('order_id', $order->id);
 
             return new JsonResource([
                 'redirect' => true,
@@ -216,6 +217,11 @@ class OnepageController extends APIController
 
         try {
             $order = $this->orderRepository->create($data);
+        } catch (FulfillmentUnavailable $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'shipping' => Shipping::collectRates() ?: ['shippingMethods' => []],
+            ], 409);
         } catch (CouponUsageLimitExceededException $e) {
             cart()->removeCouponCode();
 
@@ -229,7 +235,7 @@ class OnepageController extends APIController
 
         Cart::deActivateCart();
 
-        session()->flash('order_id', $order->id);
+        session()->put('order_id', $order->id);
 
         return new JsonResource([
             'redirect' => true,

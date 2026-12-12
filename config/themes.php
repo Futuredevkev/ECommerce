@@ -1,6 +1,9 @@
 <?php
 
 use Webkul\Theme\Enums\SectionTypeEnum;
+use Webkul\Theme\Sections\Brand;
+use Webkul\Theme\Sections\Hero;
+use Webkul\Theme\Sections\NativeLayout;
 
 return [
 
@@ -67,6 +70,9 @@ return [
                 */
 
                 'sections' => [
+                    Brand::class,
+                    NativeLayout::class,
+                    Hero::class,
                     SectionTypeEnum::IMAGE_CAROUSEL,
                     SectionTypeEnum::PRODUCT_CAROUSEL,
                     SectionTypeEnum::CATEGORY_CAROUSEL,

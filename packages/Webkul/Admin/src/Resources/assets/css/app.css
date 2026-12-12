@@ -8,6 +8,7 @@
  * The section types name their editor icons in the Theme package's classes, outside `src/`.
  */
 @source "../../../../../Theme/src/Sections";
+@source "../../../../../Food/src/Resources/views/admin";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

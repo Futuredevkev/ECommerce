@@ -34,7 +34,10 @@
                 <ul class="grid gap-5 wrap-break-word text-sm">
                     @foreach ($footerLinkSection as $link)
                         <li>
-                            <a href="{{ url($link['url']) }}">
+                            <a
+                                href="{{ url($link['url']) }}"
+                                @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('footer', 'links'))
+                            >
                                 {{ $link['title'] }}
                             </a>
                         </li>
@@ -63,6 +66,7 @@
                                 <a
                                     href="{{ url($link['url']) }}"
                                     class="text-sm font-medium max-sm:text-xs"
+                                    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('footer', 'links'))
                                 >
                                     {{ $link['title'] }}
                                 </a>
@@ -114,6 +118,7 @@
     
                             <button
                                 type="submit"
+                                @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('footer', 'subscribe'))
                                 class="absolute top-1.5 flex w-max items-center rounded-xl bg-white px-7 py-2.5 font-medium hover:bg-zinc-100 ltr:right-2 rtl:left-2 max-md:top-1 max-md:px-5 max-md:text-xs max-sm:mt-0 max-sm:rounded-lg max-sm:px-4 max-sm:py-2"
                             >
                                 @lang('shop::app.components.layouts.footer.subscribe')

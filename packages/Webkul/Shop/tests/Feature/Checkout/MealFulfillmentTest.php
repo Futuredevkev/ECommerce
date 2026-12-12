@@ -1,0 +1,304 @@
+<?php
+
+use Illuminate\Support\Facades\Event;
+use Webkul\CartRule\Models\CartRule;
+use Webkul\CartRule\Models\CartRuleCoupon;
+use Webkul\Checkout\Facades\Cart;
+use Webkul\Food\Exceptions\FulfillmentUnavailable;
+use Webkul\Food\Fulfillment;
+use Webkul\Food\Repositories\DishScheduleRepository;
+use Webkul\Food\Repositories\IngredientRepository;
+use Webkul\Food\Repositories\ModifierGroupRepository;
+use Webkul\Product\Models\Product;
+use Webkul\Product\Models\ProductInventory;
+use Webkul\Sales\Repositories\OrderRepository;
+use Webkul\Sales\Transformers\OrderResource;
+use Webkul\Shipping\Facades\Shipping;
+use Webkul\Theme\Repositories\SectionRepository;
+
+use function Pest\Laravel\deleteJson;
+use function Pest\Laravel\get;
+use function Pest\Laravel\postJson;
+use function Pest\Laravel\put;
+
+/**
+ * Create an indexed dish with normal Bagisto product inventory.
+ */
+function stockedDish(float $price): Product
+{
+    $dish = test()->createProduct('dish', ['price' => ['float_value' => $price]]);
+
+    ProductInventory::factory()->create([
+        'product_id' => $dish->id,
+        'inventory_source_id' => 1,
+        'qty' => 20,
+    ]);
+
+    Event::dispatch('catalog.product.update.after', $dish);
+
+    return $dish->fresh();
+}
+
+// ============================================================================
+// Food Fulfillment
+// ============================================================================
+
+it('places a local food order and releases its last slot after cancellation', function (bool $freeShipping) {
+    $this->travelTo(now()->startOfDay()->addHours(10));
+
+    $this->setConfig('sales.carriers.meal.active', '1');
+    $this->setConfig('sales.carriers.meal.capacity', '1');
+    $this->setConfig('sales.carriers.meal.delivery', '1');
+    $this->setConfig('sales.carriers.meal.delivery_fee', '4.25');
+    $address = $this->storefrontAddress();
+    $this->setConfig('sales.carriers.meal.country', $address['country']);
+    $this->setConfig('sales.carriers.meal.postcodes', $address['postcode']);
+    $this->setConfig('sales.carriers.meal.opening_time', '10:30');
+    $this->setConfig('sales.carriers.meal.closing_time', '11:00');
+
+    $this->loginAsCustomer();
+    $dish = stockedDish(15);
+    $groups = app(ModifierGroupRepository::class);
+    $ingredients = app(IngredientRepository::class);
+    $ingredient = $ingredients->create(['name' => 'Fresh mushrooms', 'stock' => 6]);
+    $choice = [
+        'id' => 'mushrooms',
+        'label' => 'Mushrooms',
+        'price' => 2.5,
+        'active' => true,
+        'ingredient_id' => $ingredient->id,
+        'ingredient_units' => 2,
+    ];
+    $group = $groups->saveGroup(null, [
+        'name' => 'Toppings',
+        'minimum' => 1,
+        'maximum' => 3,
+        'choices' => [$choice],
+    ], [$dish->id]);
+    $choices = [$group->id => ['mushrooms' => 2]];
+
+    postJson(route('shop.api.checkout.cart.store'), [
+        'product_id' => $dish->id,
+        'quantity' => 1,
+        'food_choices' => $choices,
+    ])->assertOk();
+
+    expect((float) Cart::getCart()->items->first()->base_price)->toBePrice(20);
+
+    $cartId = Cart::getCart()->id;
+
+    postJson(route('shop.checkout.onepage.addresses.store'), [
+        'billing' => array_merge($address, ['use_for_shipping' => true]),
+    ])->assertOk();
+
+    $rates = Shipping::collectRates()['shippingMethods'];
+    expect(array_keys($rates))->toBe(['meal']);
+
+    $fulfillment = app(Fulfillment::class);
+    $channel = core()->getCurrentChannel();
+    $sections = app(SectionRepository::class);
+    $layout = $sections->create([
+        'type' => 'native_layout',
+        'status' => true,
+        'channel_id' => $channel->id,
+        'theme_code' => $channel->theme,
+        'sort_order' => 900,
+        'name' => 'Restaurant page layout',
+    ]);
+    $layout->translateOrNew(app()->getLocale())->options = [
+        'cart' => ['intro', 'page', 'related', 'sections'],
+        'checkout' => ['intro', 'page', 'sections'],
+    ];
+    $layout->save();
+
+    foreach (['cart' => '<v-cart ref="vCart">', 'checkout' => '<v-checkout>'] as $area => $nativeBlock) {
+        $label = 'Restaurant '.$area.' information';
+        $section = $sections->create([
+            'type' => 'hero',
+            'status' => true,
+            'channel_id' => $channel->id,
+            'theme_code' => $channel->theme,
+            'sort_order' => 901,
+            'name' => $label,
+        ]);
+        $section->translateOrNew(app()->getLocale())->options = ['title' => $label, 'placement' => $area];
+        $section->save();
+
+        $page = $area === 'cart' ? 'shop.checkout.cart.index' : 'shop.checkout.onepage.index';
+        get(route($page))->assertOk()->assertSeeInOrder([$nativeBlock, $label], false);
+    }
+
+    $slot = $fulfillment->available($channel->id, $channel->code)->first();
+    $method = $fulfillment->method('delivery', $slot);
+
+    postJson(route('shop.checkout.onepage.shipping_methods.store'), ['shipping_method' => $method])->assertOk();
+    postJson(route('shop.checkout.onepage.payment_methods.store'), ['payment' => ['method' => 'cashondelivery']])->assertOk();
+
+    $rule = CartRule::factory()->create([
+        'coupon_type' => 1,
+        'action_type' => 'by_percent',
+        'discount_amount' => $freeShipping ? 0 : 10,
+        'free_shipping' => $freeShipping,
+        'ends_till' => now()->subMinute(),
+    ]);
+    $rule->cart_rule_channels()->attach($channel->id);
+    $rule->cart_rule_customer_groups()->attach(Cart::getCart()->customer->customer_group_id);
+    $coupon = CartRuleCoupon::factory()->create([
+        'cart_rule_id' => $rule->id,
+        'code' => 'MEALOFFLINE',
+        'usage_limit' => 1,
+        'times_used' => 0,
+    ]);
+
+    postJson(route('shop.api.checkout.cart.coupon.apply'), ['code' => 'UNRECOGNIZED-FOOD'])->assertUnprocessable();
+    postJson(route('shop.api.checkout.cart.coupon.apply'), ['code' => $coupon->code])->assertUnprocessable();
+    $rule->update(['ends_till' => now()->addHour()]);
+    postJson(route('shop.api.checkout.cart.coupon.apply'), ['code' => $coupon->code])->assertOk();
+    deleteJson(route('shop.api.checkout.cart.coupon.remove'))->assertOk();
+    expect(Cart::getCart()->coupon_code)->toBeNull()
+        ->and((float) Cart::getCart()->base_shipping_amount)->toBePrice(4.25);
+    postJson(route('shop.api.checkout.cart.coupon.apply'), ['code' => $coupon->code])->assertOk();
+
+    $pending = (new OrderResource(Cart::getCart()))->jsonSerialize();
+
+    postJson(route('shop.checkout.onepage.orders.store'))->assertOk()->assertJsonPath('data.redirect', true);
+
+    $orders = app(OrderRepository::class);
+    $order = $orders->findOneWhere(['cart_id' => $cartId]);
+
+    get(route('shop.checkout.onepage.summary'));
+    get(route('shop.checkout.onepage.success'))->assertOk()->assertSee($order->increment_id);
+
+    expect(fn () => $orders->create(array_replace($pending, ['cart_id' => null])))
+        ->toThrow(FulfillmentUnavailable::class);
+
+    $groups->update(['choices' => [array_replace($choice, ['label' => 'New recipe', 'price' => 7])]], $group->id);
+    $snapshot = $order->items->first()->additional['food_snapshot'][$group->id][0];
+
+    expect($order->shipping_method)->toBe($method)
+        ->and((float) $order->base_shipping_amount)->toBePrice($freeShipping ? 0 : 4.25)
+        ->and((float) $order->base_grand_total)->toBePrice($freeShipping ? 20 : 22.25)
+        ->and($order->coupon_code)->toBe($coupon->code)
+        ->and($coupon->fresh()->times_used)->toBe(1)
+        ->and($snapshot['label'])->toBe('Mushrooms')
+        ->and($snapshot['quantity'])->toBe(2)
+        ->and((float) $snapshot['price'])->toBePrice(2.5)
+        ->and($ingredient->fresh()->stock)->toBe(2)
+        ->and($fulfillment->available($channel->id, $channel->code)->has($slot->timestamp))->toBeFalse();
+
+    $this->assertDatabaseHas('meal_reservations', [
+        'order_id' => $order->id,
+        'mode' => 'delivery',
+        'status' => 'received',
+    ]);
+
+    expect($orders->cancel($order, true))->toBeTrue()
+        ->and($fulfillment->available($channel->id, $channel->code)->has($slot->timestamp))->toBeTrue()
+        ->and($ingredient->fresh()->stock)->toBe(6);
+})->with(['percentage coupon' => [false], 'free delivery coupon' => [true]]);
+
+it('offers pickup but excludes delivery outside the configured zone', function () {
+    $this->travelTo(now()->startOfDay()->addHours(10));
+
+    $this->setConfig('sales.carriers.meal.active', '1');
+    $this->setConfig('sales.carriers.meal.delivery', '1');
+    $this->setConfig('sales.carriers.meal.country', 'UY');
+    $this->setConfig('sales.carriers.meal.postcodes', '11*');
+
+    $this->loginAsCustomer();
+    $this->addProductToCart($this->createSimpleProduct()->id)->assertOk();
+
+    postJson(route('shop.checkout.onepage.addresses.store'), [
+        'billing' => array_merge($this->storefrontAddress(), ['use_for_shipping' => true]),
+    ])->assertOk();
+
+    $rates = collect(Shipping::collectRates()['shippingMethods']['meal']['rates'])->pluck('method');
+
+    expect($rates)->not->toBeEmpty()
+        ->and($rates->every(fn ($code) => str_starts_with($code, 'meal_pickup_')))->toBeTrue();
+});
+
+it('validates extras, keeps different selections distinct and reprices edited cart lines', function () {
+    $this->setConfig('sales.carriers.meal.active', '1');
+
+    $dish = stockedDish(20);
+    $groups = app(ModifierGroupRepository::class);
+    $choice = ['id' => 'sauce', 'label' => 'Sauce', 'price' => 2, 'active' => true];
+    $group = $groups->saveGroup(null, [
+        'name' => 'Sauces',
+        'minimum' => 1,
+        'maximum' => 3,
+        'choices' => [$choice],
+    ], [$dish->id]);
+
+    $add = fn ($qty) => postJson(route('shop.api.checkout.cart.store'), [
+        'product_id' => $dish->id,
+        'quantity' => 1,
+        'food_choices' => [$group->id => ['sauce' => $qty]],
+    ]);
+
+    $add(4)->assertBadRequest();
+    $add(1)->assertOk();
+    $add(2)->assertOk();
+
+    $cart = Cart::getCart();
+    expect($cart->items)->toHaveCount(2);
+
+    $id = $cart->items->first()->id;
+    $groups->update(['choices' => [array_replace($choice, ['price' => 5])]], $group->id);
+
+    put(route('shop.checkout.food_modifiers.update', $id), [
+        'food_choices' => [$group->id => ['sauce' => 3]],
+    ])->assertRedirect(route('shop.checkout.cart.index'));
+
+    expect((float) $cart->items->firstWhere('id', $id)->fresh()->base_price)->toBePrice(35);
+
+    $groups->update(['choices' => [array_replace($choice, ['active' => false])]], $group->id);
+
+    $add(1)->assertBadRequest();
+});
+
+it('only offers slots in the dish menu hours and requires the selected size for dependent extras', function () {
+    $this->travelTo(now()->startOfDay()->addHours(10));
+    $this->setConfig('sales.carriers.meal.active', '1');
+
+    $dish = stockedDish(20);
+    $groups = app(ModifierGroupRepository::class);
+    $size = $groups->saveGroup(null, [
+        'name' => 'Size',
+        'minimum' => 1,
+        'maximum' => 1,
+        'choices' => [
+            ['id' => 'regular', 'label' => 'Regular', 'price' => 0, 'active' => true],
+            ['id' => 'large', 'label' => 'Large', 'price' => 4, 'active' => true],
+        ],
+    ], [$dish->id]);
+    $sides = $groups->saveGroup(null, [
+        'name' => 'Sides',
+        'minimum' => 0,
+        'maximum' => 1,
+        'choices' => [
+            ['id' => 'salad', 'label' => 'Salad', 'price' => 3, 'active' => true, 'requires_choice' => 'large'],
+        ],
+    ], [$dish->id]);
+
+    app(DishScheduleRepository::class)->persist($dish->id, [
+        now()->dayOfWeekIso => ['opens' => '12:00', 'closes' => '12:30'],
+    ]);
+
+    $this->addProductToCart($dish->id, 1, [
+        'food_choices' => [$size->id => ['regular' => 1], $sides->id => ['salad' => 1]],
+    ])->assertBadRequest();
+
+    $this->addProductToCart($dish->id, 1, [
+        'food_choices' => [$size->id => ['large' => 1], $sides->id => ['salad' => 1]],
+    ])->assertOk();
+
+    postJson(route('shop.checkout.onepage.addresses.store'), [
+        'billing' => array_merge($this->storefrontAddress(), ['use_for_shipping' => true]),
+    ])->assertOk();
+
+    $rates = collect(Shipping::collectRates()['shippingMethods']['meal']['rates']);
+    expect($rates)->toHaveCount(1)
+        ->and($rates->first()->method_title)->toContain('12:00');
+});

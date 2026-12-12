@@ -12,6 +12,7 @@ use Webkul\Shop\Http\Controllers\ProductsCategoriesProxyController;
 use Webkul\Shop\Http\Controllers\SearchController;
 use Webkul\Shop\Http\Controllers\SitemapController;
 use Webkul\Shop\Http\Controllers\SubscriptionController;
+use Webkul\Shop\Http\Middleware\PreviewStorefrontPage;
 
 /**
  * EU Withdrawal — public guest flow (Directive (EU) 2023/2673, Art. 11a).
@@ -45,14 +46,14 @@ Route::prefix('withdraw')->middleware([NoCacheMiddleware::class])->group(functio
  */
 Route::get('page/{slug}', [PageController::class, 'view'])
     ->name('shop.cms.page')
-    ->middleware('cache.response');
+    ->middleware([PreviewStorefrontPage::class, 'cache.response']);
 
 /**
  * Fallback route.
  */
 Route::fallback(ProductsCategoriesProxyController::class.'@index')
     ->name('shop.product_or_category.index')
-    ->middleware('cache.response');
+    ->middleware([PreviewStorefrontPage::class, 'cache.response']);
 
 /**
  * Search-engine and agent discovery.
@@ -91,7 +92,7 @@ Route::post('contact-us/send-mail', [HomeController::class, 'sendContactUsMail']
  */
 Route::get('search', [SearchController::class, 'index'])
     ->name('shop.search.index')
-    ->middleware('cache.response');
+    ->middleware([PreviewStorefrontPage::class, 'cache.response']);
 
 Route::post('search/upload', [SearchController::class, 'upload'])
     ->middleware('throttle:10,1')

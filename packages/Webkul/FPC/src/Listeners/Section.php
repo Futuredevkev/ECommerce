@@ -5,6 +5,7 @@ namespace Webkul\FPC\Listeners;
 use Spatie\ResponseCache\Facades\ResponseCache;
 use Webkul\FPC\Concerns\ForgetsPages;
 use Webkul\Theme\Repositories\SectionRepository;
+use Webkul\Theme\SectionPlacement;
 
 class Section
 {
@@ -57,12 +58,30 @@ class Section
      */
     protected function forget($section): void
     {
-        if ($section?->getTypeInstance()?->rendersInLayout()) {
+        if ($this->affectsSharedPages($section)) {
             ResponseCache::clear();
 
             return;
         }
 
         $this->forgetPages([$this->homePath()]);
+    }
+
+    /**
+     * Clear every page if a block was or is placed outside the home page.
+     */
+    protected function affectsSharedPages($section): bool
+    {
+        if ($section?->getTypeInstance()?->rendersInLayout()) {
+            return true;
+        }
+
+        if (! in_array($section?->type, SectionPlacement::TYPES, true)) {
+            return false;
+        }
+
+        return $section->translations->pluck('options')
+            ->merge(array_values($section->previous_publication['options'] ?? []))
+            ->contains(fn ($options) => ($options['placement'] ?? 'home') !== 'home');
     }
 }

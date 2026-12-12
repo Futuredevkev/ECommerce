@@ -8,7 +8,7 @@ Route::controller(StripeController::class)
     ->middleware(['web', 'cart.buy_now'])
     ->prefix('stripe')
     ->group(function () {
-        Route::get('redirect', 'redirect')->name('stripe.standard.redirect');
+        Route::get('redirect', 'redirect')->block()->name('stripe.standard.redirect');
 
         Route::get('success', 'success')->name('stripe.payment.success');
 

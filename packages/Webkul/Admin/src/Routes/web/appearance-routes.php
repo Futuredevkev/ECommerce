@@ -29,6 +29,10 @@ Route::prefix('appearance')->group(function () {
 
         Route::post('themes/{code}/sections/discard', 'discard')->name('admin.appearance.sections.discard');
 
+        Route::post('themes/{code}/sections/templates', 'applyTemplate')->name('admin.appearance.sections.apply_template');
+
+        Route::post('themes/{code}/sections/restore', 'restore')->name('admin.appearance.sections.restore');
+
         Route::prefix('sections')->group(function () {
             Route::post('edit/{id}', 'update')->name('admin.appearance.sections.update');
 

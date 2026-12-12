@@ -8,7 +8,7 @@
     $showWishlist = (bool) core()->getConfigData('customer.settings.wishlist.wishlist_option');
 @endphp
 
-<div class="flex flex-wrap gap-4 px-4 pt-6 pb-4 shadow-xs lg:hidden">
+<div class="flex flex-wrap gap-4 px-4 pt-6 pb-4 shadow-xs 1180:hidden">
     <div class="flex items-center justify-between w-full">
         <!-- Left Navigation -->
         <div class="flex items-center gap-x-1.5">
@@ -28,8 +28,8 @@
             >
                 <img
                     class="block"
-                    src="{{ core()->getCurrentChannel()->logo_url ?? bagisto_asset('images/logo.svg') }}"
-                    alt="{{ core()->getCurrentChannel()->logo_alt ?: config('app.name') }}"
+                    src="{{ app(\Webkul\Theme\Sections\Brand::class)->logo() }}"
+                    alt="{{ app(\Webkul\Theme\Sections\Brand::class)->logoAlt() }}"
                     width="131"
                     height="29"
                 >
@@ -232,6 +232,7 @@
                 id="mobile-organic-search"
                 class="block w-full rounded-xl border border-['#E3E3E3'] px-11 py-3.5 text-sm font-medium text-gray-900 max-md:rounded-lg max-md:px-10 max-md:py-3 max-md:font-normal max-sm:text-xs"
                 name="query"
+                @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('header', 'search'))
                 value="{{ request('query') }}"
                 minlength="{{ $minQueryLength }}"
                 maxlength="{{ $maxQueryLength }}"
@@ -268,8 +269,8 @@
                     <div class="flex items-center justify-between">
                         <a href="{{ route('shop.home.index') }}">
                             <img
-                                src="{{ core()->getCurrentChannel()->logo_url ?? bagisto_asset('images/logo.svg') }}"
-                                alt="{{ core()->getCurrentChannel()->logo_alt ?: config('app.name') }}"
+                                src="{{ app(\Webkul\Theme\Sections\Brand::class)->logo() }}"
+                                alt="{{ app(\Webkul\Theme\Sections\Brand::class)->logoAlt() }}"
                                 width="131"
                                 height="29"
                             >

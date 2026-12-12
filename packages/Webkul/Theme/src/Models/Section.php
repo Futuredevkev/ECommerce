@@ -104,7 +104,9 @@ class Section extends TranslatableModel implements SectionContract
         'draft_status' => 'boolean',
         'options' => 'array',
         'draft_options' => 'array',
+        'previous_publication' => 'array',
         'status' => 'boolean',
+        'template_managed' => 'boolean',
     ];
 
     /**

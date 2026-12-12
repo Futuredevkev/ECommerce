@@ -16,13 +16,14 @@ use Webkul\Shop\Http\Controllers\Customer\ResetPasswordController;
 use Webkul\Shop\Http\Controllers\Customer\SessionController;
 use Webkul\Shop\Http\Controllers\DataGridController;
 use Webkul\Shop\Http\Middleware\EnsureGDPRIsEnabled;
+use Webkul\Shop\Http\Middleware\PreviewStorefrontPage;
 
 Route::prefix('customer')->group(function () {
     /**
      * Forgot password routes.
      */
     Route::controller(ForgotPasswordController::class)->prefix('forgot-password')->group(function () {
-        Route::get('', 'create')->name('shop.customers.forgot_password.create');
+        Route::get('', 'create')->name('shop.customers.forgot_password.create')->middleware(PreviewStorefrontPage::class);
 
         Route::post('', 'store')
             ->middleware('throttle:6,1')
@@ -42,7 +43,7 @@ Route::prefix('customer')->group(function () {
      * Login routes.
      */
     Route::controller(SessionController::class)->prefix('login')->group(function () {
-        Route::get('', 'index')->name('shop.customer.session.index');
+        Route::get('', 'index')->name('shop.customer.session.index')->middleware(PreviewStorefrontPage::class);
 
         Route::post('', 'store')->name('shop.customer.session.create');
     });
@@ -52,7 +53,7 @@ Route::prefix('customer')->group(function () {
      */
     Route::controller(RegistrationController::class)->group(function () {
         Route::prefix('register')->group(function () {
-            Route::get('', 'index')->name('shop.customers.register.index');
+            Route::get('', 'index')->name('shop.customers.register.index')->middleware(PreviewStorefrontPage::class);
 
             Route::post('', 'store')->name('shop.customers.register.store');
         });
@@ -87,7 +88,7 @@ Route::prefix('customer')->group(function () {
          * customer account details.
          */
         Route::prefix('account')->group(function () {
-            Route::get('', [CustomerController::class, 'account'])->name('shop.customers.account.index');
+            Route::get('', [CustomerController::class, 'account'])->name('shop.customers.account.index')->middleware(PreviewStorefrontPage::class);
 
             /**
              * Wishlist.

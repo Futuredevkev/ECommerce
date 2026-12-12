@@ -535,7 +535,7 @@ it('should file an upload under the theme the section belongs to', function () {
         ->toStartWith('themes/'.$section->theme_code.'/sections/'.$section->id.'/');
 });
 
-it('should clear a section media directory when the section is deleted', function () {
+it('should stage deletion without removing a published section before publish', function () {
     Storage::fake();
 
     $section = makeSection();
@@ -548,9 +548,15 @@ it('should clear a section media directory when the section is deleted', functio
 
     Storage::assertExists($path);
 
-    deleteJson(route('admin.appearance.sections.delete', $section->id))->assertOk();
+    deleteJson(route('admin.appearance.sections.delete', $section->id))
+        ->assertOk()
+        ->assertJsonPath('section.pending_removal', true);
 
-    Storage::assertMissing($path);
+    expect($section->fresh()->status)->toBeTrue();
+
+    publishDrafts($section)->assertOk();
+
+    expect($section->fresh()->status)->toBeFalse();
 });
 
 // ============================================================================
@@ -966,7 +972,7 @@ it('should delete the uploads a discarded draft brought with it', function () {
     Storage::assertExists($published);
 });
 
-it('should delete the upload a published draft replaced', function () {
+it('should keep published media until its version is no longer recoverable', function () {
     Storage::fake();
 
     $section = makeSection(['type' => SectionTypeEnum::IMAGE_CAROUSEL->value]);
@@ -991,9 +997,13 @@ it('should delete the upload a published draft replaced', function () {
 
     $new = $stage('new.jpg');
 
-    Storage::assertMissing($old);
+    Storage::assertExists($old);
 
     Storage::assertExists($new);
+
+    $stage('latest.jpg');
+
+    Storage::assertMissing($old);
 });
 
 it('should keep a fresh upload that a draft saved before it reached the server does not name', function () {

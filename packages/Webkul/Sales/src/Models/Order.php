@@ -330,6 +330,10 @@ class Order extends Model implements OrderContract
      */
     public function canShip(): bool
     {
+        if ($this->isAwaitingCheckoutPayment()) {
+            return false;
+        }
+
         foreach ($this->items as $item) {
             if (
                 $item->canShip()
@@ -350,6 +354,10 @@ class Order extends Model implements OrderContract
      */
     public function canInvoice(): bool
     {
+        if ($this->isAwaitingCheckoutPayment()) {
+            return false;
+        }
+
         foreach ($this->items as $item) {
             if (
                 $item->canInvoice()
@@ -374,6 +382,10 @@ class Order extends Model implements OrderContract
      */
     public function canCancel(bool $force = false): bool
     {
+        if ($this->isAwaitingCheckoutPayment()) {
+            return false;
+        }
+
         foreach ($this->items as $item) {
             if (
                 $item->canCancel($force)
@@ -387,6 +399,15 @@ class Order extends Model implements OrderContract
         }
 
         return false;
+    }
+
+    /**
+     * Whether a hosted checkout still owns this order's payment decision.
+     */
+    public function isAwaitingCheckoutPayment(): bool
+    {
+        return $this->status === self::STATUS_PENDING_PAYMENT
+            && ($this->payment?->additional['checkout_reserved'] ?? false);
     }
 
     /**

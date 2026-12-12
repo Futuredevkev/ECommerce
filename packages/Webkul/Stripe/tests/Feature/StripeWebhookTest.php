@@ -1,15 +1,21 @@
 <?php
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Stripe\Exception\UnknownApiErrorException;
+use Webkul\CartRule\Models\CartRule;
+use Webkul\CartRule\Models\CartRuleCoupon;
+use Webkul\Checkout\Facades\Cart as CartFacade;
 use Webkul\Checkout\Models\Cart;
+use Webkul\Food\Fulfillment;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderComment;
 use Webkul\Sales\Models\OrderTransaction;
 use Webkul\Sales\Models\Refund;
 use Webkul\Sales\Repositories\RefundRepository;
+use Webkul\Stripe\Payment\MealCheckout;
 use Webkul\Stripe\Payment\Stripe;
 
 /**
@@ -92,6 +98,67 @@ function refundedStripeCharge(Order $order, float $refunded): array
     ];
 }
 
+/**
+ * Prepare a delivered restaurant cart using the native promotion and shipping APIs.
+ */
+function stripeMealCart(): array
+{
+    test()->travelTo(now()->startOfDay()->addHours(10));
+    $cart = test()->createCartWithItems('stripe', [], ['price' => ['float_value' => 20]]);
+    $address = $cart->shipping_address;
+
+    test()->setConfig([
+        'sales.carriers.meal.active' => '1',
+        'sales.carriers.meal.capacity' => '1',
+        'sales.carriers.meal.delivery' => '1',
+        'sales.carriers.meal.delivery_fee' => '4.25',
+        'sales.carriers.meal.country' => $address->country,
+        'sales.carriers.meal.postcodes' => $address->postcode,
+        'sales.carriers.meal.opening_time' => '12:00',
+        'sales.carriers.meal.closing_time' => '12:30',
+    ]);
+    test()->actingAs($cart->customer, 'customer');
+
+    $rule = CartRule::factory()->create([
+        'coupon_type' => 1, 'action_type' => 'by_percent', 'discount_amount' => 25,
+        'status' => 1, 'usage_per_customer' => 1, 'times_used' => 0,
+    ]);
+    $rule->cart_rule_channels()->attach($cart->channel_id);
+    $rule->cart_rule_customer_groups()->attach($cart->customer->customer_group_id);
+    $coupon = CartRuleCoupon::factory()->create([
+        'cart_rule_id' => $rule->id, 'code' => 'MEALSTRIPE', 'usage_limit' => 1,
+        'usage_per_customer' => 1, 'times_used' => 0, 'is_primary' => 1,
+    ]);
+
+    $food = app(Fulfillment::class);
+    $slot = $food->available($cart->channel_id, $cart->channel->code)->first();
+    $method = $food->method('delivery', $slot);
+
+    test()->postJson(route('shop.checkout.onepage.shipping_methods.store'), ['shipping_method' => $method])->assertOk();
+    test()->postJson(route('shop.api.checkout.cart.coupon.apply'), ['code' => $coupon->code])->assertOk();
+    CartFacade::collectTotals();
+
+    return [$cart->fresh(), $coupon, $slot];
+}
+
+/**
+ * Create the Stripe Checkout fixture with the cart's expected total.
+ */
+function stripeMealSession(Cart $cart): array
+{
+    return [
+        'id' => 'cs_test_meal',
+        'object' => 'checkout.session',
+        'url' => 'https://checkout.stripe.test/pay/cs_test_meal',
+        'status' => 'open',
+        'payment_status' => 'unpaid',
+        'payment_intent' => null,
+        'amount_total' => (int) round($cart->base_grand_total * 10 ** core()->getBaseCurrency()->decimal),
+        'currency' => strtolower($cart->base_currency_code),
+        'expires_at' => now()->addMinutes(31)->timestamp,
+    ];
+}
+
 beforeEach(function () {
     $this->setConfig([
         'sales.payment_methods.stripe.active' => '1',
@@ -105,6 +172,108 @@ beforeEach(function () {
         'GET /v1/checkout/sessions' => [200, stripeCheckoutSessionList()],
     ]);
 });
+
+// ============================================================================
+// Reserved Meal Payments
+// ============================================================================
+
+it('reserves the last meal slot and a limited coupon before redirecting to Stripe and settles it once', function () {
+    [$cart, $coupon, $slot] = stripeMealCart();
+    $session = stripeMealSession($cart);
+    $client = $this->fakeStripeApi([
+        'POST /v1/checkout/sessions' => [200, $session],
+        'GET /v1/checkout/sessions/cs_test_meal' => [200, $session],
+    ]);
+    $this->get(route('stripe.standard.redirect'))->assertRedirect(route('shop.checkout.cart.index'));
+    expect($client->requestsTo('POST', '/v1/checkout/sessions'))->toBeEmpty();
+
+    $redirect = $this->postJson(route('shop.checkout.onepage.orders.store'))->assertOk()->json('data.redirect_url');
+    $this->get($redirect)->assertRedirect($session['url']);
+    $order = Order::query()->where('cart_id', $cart->id)->sole();
+    $request = $client->requestsTo('POST', '/v1/checkout/sessions')[0]['params'];
+    $session['metadata'] = $request['metadata'];
+
+    expect($order->status)->toBe(Order::STATUS_PENDING_PAYMENT)
+        ->and($order->coupon_code)->toBe($coupon->code)
+        ->and((float) $order->base_discount_amount)->toBePrice(5)
+        ->and((float) $order->base_shipping_amount)->toBePrice(4.25)
+        ->and($request['line_items'][0]['price_data']['unit_amount'])->toBe(1925)
+        ->and($order->canCancel())->toBeFalse()
+        ->and($order->canInvoice())->toBeFalse()
+        ->and($order->canShip())->toBeFalse()
+        ->and($coupon->fresh()->times_used)->toBe(1)
+        ->and(app(Fulfillment::class)->available($cart->channel_id, $cart->channel->code)->has($slot->timestamp))->toBeFalse();
+
+    $this->assertDatabaseHas('meal_reservations', ['order_id' => $order->id, 'status' => 'awaiting']);
+
+    $this->deleteJson(route('shop.api.checkout.cart.coupon.remove'))->assertConflict();
+    $retry = $this->postJson(route('shop.checkout.onepage.orders.store'))->assertOk()->json('data.redirect_url');
+    $this->get($retry)->assertRedirect($session['url']);
+    expect($client->requestsTo('POST', '/v1/checkout/sessions'))->toHaveCount(1);
+
+    $paid = array_replace($session, ['status' => 'complete', 'payment_status' => 'paid', 'payment_intent' => 'pi_test_meal']);
+    postStripeWebhookEvent('checkout.session.completed', $paid, 'incorrect')->assertStatus(400);
+    postStripeWebhookEvent('checkout.session.completed', array_replace($paid, ['amount_total' => 100]))->assertStatus(500);
+    $invoiceAttempt = 0;
+    Event::listen('sales.invoice.save.before', function () use (&$invoiceAttempt) {
+        if (++$invoiceAttempt === 1) {
+            throw new RuntimeException('Test invoice interruption');
+        }
+    });
+    postStripeWebhookEvent('checkout.session.completed', $paid)->assertStatus(500);
+    expect($order->fresh()->status)->toBe(Order::STATUS_PENDING_PAYMENT);
+    $this->assertDatabaseHas('meal_reservations', ['order_id' => $order->id, 'status' => 'awaiting']);
+    postStripeWebhookEvent('checkout.session.completed', $paid)->assertOk()->assertJsonPath('status', 'order_placed');
+    postStripeWebhookEvent('checkout.session.completed', $paid)->assertOk()->assertJsonPath('status', 'order_placed');
+    postStripeWebhookEvent('checkout.session.expired', array_replace($session, ['status' => 'expired']))
+        ->assertOk()->assertJsonPath('status', 'ignored');
+
+    expect(OrderTransaction::query()->where('order_id', $order->id)->count())->toBe(1)
+        ->and($order->invoices()->count())->toBe(1)
+        ->and($cart->fresh()->is_active)->toBeFalsy()
+        ->and($coupon->fresh()->times_used)->toBe(1);
+    $this->assertDatabaseHas('meal_reservations', ['order_id' => $order->id, 'status' => 'received']);
+
+    $this->fakeStripeApi(['GET /v1/checkout/sessions/cs_test_meal' => [200, $paid]]);
+    $this->get(route('stripe.payment.success', ['session_id' => $paid['id']]))
+        ->assertRedirect(route('shop.checkout.onepage.success'));
+});
+
+it('rolls back a failed gateway request and releases a closed meal checkout without consuming a coupon', function (bool $abandoned) {
+    [$cart, $coupon, $slot] = stripeMealCart();
+    $session = stripeMealSession($cart);
+    $this->fakeStripeApi(['POST /v1/checkout/sessions' => [500, ['error' => ['message' => 'Expected test failure']]]]);
+
+    $redirect = $this->postJson(route('shop.checkout.onepage.orders.store'))->assertOk()->json('data.redirect_url');
+    $this->get($redirect)->assertRedirect(route('shop.checkout.cart.index'));
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(0)
+        ->and($coupon->fresh()->times_used)->toBe(0);
+
+    $client = $this->fakeStripeApi(['POST /v1/checkout/sessions' => [200, $session]]);
+    $this->get($redirect)->assertRedirect($session['url']);
+    $order = Order::query()->where('cart_id', $cart->id)->sole();
+    $session['metadata'] = $client->requestsTo('POST', '/v1/checkout/sessions')[0]['params']['metadata'];
+    $expired = array_replace($session, ['status' => 'expired', 'url' => null]);
+    $this->fakeStripeApi([
+        'GET /v1/checkout/sessions/cs_test_meal' => [200, $abandoned ? $expired : $session],
+        'POST /v1/checkout/sessions/cs_test_meal/expire' => [200, $expired],
+    ]);
+
+    if ($abandoned) {
+        $this->travel(32)->minutes();
+        app(MealCheckout::class)->reconcile();
+    } else {
+        $cancel = $client->requestsTo('POST', '/v1/checkout/sessions')[0]['params']['cancel_url'];
+        $this->get($cancel)->assertRedirect(route('shop.checkout.cart.index'));
+    }
+
+    postStripeWebhookEvent('checkout.session.expired', $expired)->assertOk()->assertJsonPath('status', 'ignored');
+
+    expect($order->fresh()->status)->toBe(Order::STATUS_CANCELED)
+        ->and($coupon->fresh()->times_used)->toBe(0)
+        ->and($cart->fresh()->is_active)->toBeTruthy()
+        ->and(app(Fulfillment::class)->available($cart->channel_id, $cart->channel->code)->has($slot->timestamp))->toBeTrue();
+})->with(['cancelled' => [false], 'abandoned' => [true]]);
 
 // ============================================================================
 // Signatures

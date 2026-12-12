@@ -2,7 +2,27 @@
     'hasHeader'  => true,
     'hasFeature' => true,
     'hasFooter'  => true,
+    'storefrontArea' => null,
 ])
+
+@php
+    $brandOptions = app(\Webkul\Theme\Sections\Brand::class);
+    $brand = $brandOptions->current();
+    $palette = $brandOptions->palette($brand);
+    $fonts = \Webkul\Theme\SectionAppearance::FONTS;
+    $bodyFont = $fonts[$brand['font'] ?? ''] ?? null;
+    $headingFont = $fonts[$brand['heading_font'] ?? ''] ?? null;
+    $accentInk = $palette ? \Webkul\Theme\SectionAppearance::foreground($palette[0]) : null;
+    $shellAccent = $accentInk === '#ffffff' ? $palette[0] : '#060c3b';
+    $sectionRepository = app(\Webkul\Theme\Repositories\SectionRepository::class);
+    $channel = core()->getCurrentChannel();
+    $pageDesignPreview = request()->attributes->get(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::class, false);
+    $pageBlocks = $sectionRepository->pageBlocks($channel->id, $channel->theme ?: config('themes.shop-default'), app()->getLocale(), request()->decodedPath());
+    $nativeLayout = app(\Webkul\Theme\Sections\NativeLayout::class)->current();
+    $areaAppearance = $nativeLayout[$storefrontArea.'_appearance'] ?? [];
+    $nativeSlots = ['intro' => $storefrontIntro ?? null, 'related' => $storefrontRelated ?? null, 'page' => $slot];
+    $pagePreviewBridge = $pageDesignPreview ? view('shop::home.preview-bridge')->render() : '';
+@endphp
 
 <!DOCTYPE html>
 
@@ -49,7 +69,7 @@
         <link
             rel="icon"
             sizes="16x16"
-            href="{{ core()->getCurrentChannel()->favicon_url ?? bagisto_asset('images/favicon.ico') }}"
+            href="{{ bagisto_theme_storage()->url($brand['favicon'] ?? null) ?? core()->getCurrentChannel()->favicon_url ?? bagisto_asset('images/favicon.ico') }}"
         />
 
         @bagistoVite(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'])
@@ -101,7 +121,22 @@
 
     </head>
 
-    <body>
+    <body
+        @if ($brand)
+            data-brand-font="{{ $brand['font'] }}"
+            data-brand-corners="{{ $brand['corners'] }}"
+            data-brand-spacing="{{ $brand['spacing'] }}"
+        @endif
+        @style([
+            '--color-navyBlue: '.$shellAccent => $palette,
+            '--color-lightOrange: '.($palette[1] ?? '') => $palette,
+            '--storefront-background: '.($palette[1] ?? '') => $palette,
+            '--storefront-accent: '.($palette[0] ?? '') => $palette,
+            '--storefront-accent-ink: '.$accentInk => $palette,
+            '--font-poppins: '.$bodyFont => $bodyFont,
+            '--font-dmserif: '.$headingFont => $headingFont,
+        ])
+    >
         {!! view_render_event('bagisto.shop.layout.body.before') !!}
 
         <a
@@ -121,7 +156,13 @@
 
             <!-- Page Header Blade Component -->
             @if ($hasHeader)
-                <x-shop::layouts.header />
+                @foreach ($nativeLayout['header'] as $block)
+                    @if ($block === 'navigation')
+                        <x-shop::layouts.header :appearance="$nativeLayout['header_appearance'] ?? []" />
+                    @else
+                        @include('shop::home.sections.placement', ['blocks' => $pageBlocks->get('header', [])])
+                    @endif
+                @endforeach
             @endif
 
             @if(
@@ -136,23 +177,41 @@
             <!-- Page Content Blade Component -->
             <main
                 id="main"
-                class="bg-white"
+                @class(['bg-white', 'storefront-section storefront-region' => $areaAppearance])
+                data-section-spacing="{{ $areaAppearance['section_spacing'] ?? 'default' }}"
+                data-section-weight="{{ $areaAppearance['section_weight'] ?? 'default' }}"
+                @style(\Webkul\Theme\SectionAppearance::style($areaAppearance))
             >
-                {{ $slot }}
+                @foreach ($nativeLayout[$storefrontArea] ?? ['page'] as $block)
+                    @if ($block === 'sections')
+                        @include('shop::home.sections.placement', ['blocks' => $pageBlocks->get($storefrontArea, [])])
+                    @elseif ($nativeSlots[$block]?->isNotEmpty())
+                        @if ($pageDesignPreview)
+                            <div inert>{{ $nativeSlots[$block] }}</div>
+                        @else
+                            {{ $nativeSlots[$block] }}
+                        @endif
+                    @endif
+                @endforeach
+                {{ $storefrontAfter ?? '' }}
             </main>
 
             {!! view_render_event('bagisto.shop.layout.content.after') !!}
 
-            <!-- Page Services Blade Component -->
-            @if ($hasFeature)
-                <x-shop::layouts.services />
-            @endif
-
-            <!-- Page Footer Blade Component -->
-            @if ($hasFooter)
-                <x-shop::layouts.footer />
-            @endif
+            <x-shop::storefront.region :appearance="($hasFeature || $hasFooter) ? ($nativeLayout['footer_appearance'] ?? []) : []">
+                @foreach ($nativeLayout['footer'] as $block)
+                    @if ($block === 'services' && $hasFeature)
+                        <x-shop::layouts.services />
+                    @elseif ($block === 'sections' && $hasFooter)
+                        @include('shop::home.sections.placement', ['blocks' => $pageBlocks->get('footer', [])])
+                    @elseif ($block === 'footer-links' && $hasFooter)
+                        <x-shop::layouts.footer />
+                    @endif
+                @endforeach
+            </x-shop::storefront.region>
         </div>
+
+        {!! $pagePreviewBridge !!}
 
         {!! view_render_event('bagisto.shop.layout.body.after') !!}
 

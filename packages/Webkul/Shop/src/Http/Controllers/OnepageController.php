@@ -45,7 +45,7 @@ class OnepageController extends Controller
 
         if (
             $cart?->is_buy_now
-            && ($order = $orderRepository->findOneWhere(['cart_id' => $cart->id]))
+            && ($order = $orderRepository->findPlacedCartOrder($cart->id))
         ) {
             session()->flash('order_id', $order->id);
 
@@ -66,7 +66,11 @@ class OnepageController extends Controller
      */
     public function success(OrderRepository $orderRepository)
     {
-        if (! $order = $orderRepository->find(session('order_id'))) {
+        if (! $orderId = session()->pull('order_id')) {
+            return redirect()->route('shop.checkout.cart.index');
+        }
+
+        if (! $order = $orderRepository->find($orderId)) {
             return redirect()->route('shop.checkout.cart.index');
         }
 

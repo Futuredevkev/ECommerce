@@ -5,6 +5,7 @@ namespace Webkul\FPC\CacheProfiles;
 use Illuminate\Http\Request;
 use Spatie\ResponseCache\CacheProfiles\CacheAllSuccessfulGetRequests;
 use Throwable;
+use Webkul\Theme\Repositories\SectionRepository;
 
 class FullPageCacheProfile extends CacheAllSuccessfulGetRequests
 {
@@ -17,6 +18,7 @@ class FullPageCacheProfile extends CacheAllSuccessfulGetRequests
         if (
             ! config('responsecache.enabled')
             || auth()->guard('customer')->check()
+            || $request->attributes->get(SectionRepository::PREVIEWING)
         ) {
             return false;
         }

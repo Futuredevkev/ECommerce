@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Webkul\Attribute\Enums\AttributeTypeEnum;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Category\Contracts\Category;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Product\Enums\SearchContextEnum;
 use Webkul\Product\Repositories\ProductRepository;
@@ -73,19 +74,22 @@ class CategoryController extends APIController
      */
     public function getAttributes(): JsonResource
     {
-        if (! request('category_id')) {
-            $filterableAttributes = $this->attributeRepository->getFilterableAttributes();
+        $categoryId = request('category_id');
+        $category = filled($categoryId) ? $this->findStorefrontCategory($categoryId) : null;
 
-            return AttributeResource::collection($filterableAttributes);
+        if ($category?->filterableAttributes->isNotEmpty()) {
+            return AttributeResource::collection($category->filterableAttributes);
         }
 
-        $category = $this->categoryRepository->findOrFail(request('category_id'));
+        $root = core()->getCurrentChannel()->root_category;
 
-        if (empty($filterableAttributes = $category->filterableAttributes)) {
-            $filterableAttributes = $this->attributeRepository->getFilterableAttributes();
+        if ($root?->filterableAttributes->isNotEmpty()) {
+            return AttributeResource::collection($root->filterableAttributes);
         }
 
-        return AttributeResource::collection($filterableAttributes);
+        return AttributeResource::collection(
+            $category?->filterableAttributes ?? $this->attributeRepository->getFilterableAttributes()
+        );
     }
 
     /**
@@ -103,7 +107,7 @@ class CategoryController extends APIController
 
         $query = $attribute->options()
             ->with([
-                'translation' => fn ($query) => $query->where('locale', core()->getCurrentLocale()->code),
+                'translation' => fn ($query) => $query->where('locale', app()->getLocale()),
             ]);
 
         if ($search = request('search')) {
@@ -123,15 +127,39 @@ class CategoryController extends APIController
      */
     public function getProductMaxPrice($categoryId = null): JsonResource
     {
+        $category = $categoryId === null ? null : $this->findStorefrontCategory($categoryId);
+
         $maxPrice = $this->productRepository
             ->setSearchContext(SearchContextEnum::STOREFRONT)
             ->getMaxPrice([
-                'category_id' => $categoryId,
+                'category_id' => $category?->id,
                 'attribute_code' => request('attribute_code', 'price'),
             ]);
 
         return new JsonResource([
             'max_price' => core()->convertPrice($maxPrice),
         ]);
+    }
+
+    /**
+     * Resolve a visible category within the active storefront channel.
+     */
+    protected function findStorefrontCategory(mixed $id): Category
+    {
+        abort_unless(
+            is_scalar($id)
+            && ctype_digit((string) $id),
+            404
+        );
+
+        $category = $this->categoryRepository->findOrFail($id);
+
+        abort_unless(
+            $category->status
+            && $category->isAvailableInChannel(),
+            404
+        );
+
+        return $category;
     }
 }

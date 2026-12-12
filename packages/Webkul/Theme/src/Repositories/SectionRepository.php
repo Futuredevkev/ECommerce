@@ -8,10 +8,14 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
+use Throwable;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Theme\Contracts\Section;
 use Webkul\Theme\Enums\SectionTypeEnum;
+use Webkul\Theme\SectionPlacement;
 use Webkul\Theme\SectionSchema;
+use Webkul\Theme\StorefrontTemplates;
 
 class SectionRepository extends Repository
 {
@@ -20,6 +24,11 @@ class SectionRepository extends Repository
      * visitor cannot ask a storefront page for unpublished drafts.
      */
     public const PREVIEWING = 'appearance_previewing';
+
+    /**
+     * The transient sections shown during a protected template preview.
+     */
+    public const TEMPLATE_PREVIEW = 'appearance_template_preview';
 
     /**
      * How long a draft save leaves an upload it does not name, since the draft that names it
@@ -33,6 +42,158 @@ class SectionRepository extends Repository
     public function model(): string
     {
         return Section::class;
+    }
+
+    /**
+     * Stage a storefront template or an empty home page while retaining the public layout.
+     */
+    public function stageTemplate(int $channelId, string $theme, ?string $template, iterable $locales, string $storeName): Collection
+    {
+        return DB::transaction(function () use ($channelId, $theme, $template, $locales, $storeName) {
+            $sections = $this->lockedSections($channelId, $theme);
+
+            $this->requireCleanDraft($sections);
+
+            $removed = $sections->filter(fn ($section) => $section->removal !== 'published'
+                && ($this->isHomeSection($section) || (
+                    $template !== null
+                    && $section->template_managed
+                    && ! $section->getTypeInstance()?->rendersInLayout()
+                )));
+
+            foreach ($removed as $section) {
+                $section->removal = 'pending';
+                $section->save();
+            }
+
+            if ($template === null) {
+                return $removed;
+            }
+
+            $created = collect();
+            $position = (int) $sections->max('sort_order');
+            $shared = $sections->reject(fn ($section) => $section->removal === 'published')
+                ->whereIn('type', ['brand', 'native_layout'])
+                ->keyBy('type');
+
+            foreach ($locales as $locale) {
+                foreach (app(StorefrontTemplates::class)->sections($template, $locale, $storeName) as $index => $block) {
+                    $section = $created->get($index) ?? $shared->get($block['type']);
+
+                    if (! $section) {
+                        $section = $this->create([
+                            'channel_id' => $channelId,
+                            'theme_code' => $theme,
+                            'type' => $block['type'],
+                            'name' => $block['name'],
+                            'status' => false,
+                            'draft_status' => true,
+                            'sort_order' => ++$position,
+                        ]);
+
+                        $section->template_managed = true;
+                    }
+
+                    $created->put($index, $section);
+                    $translation = $section->translateOrNew($locale);
+                    $translation->draft_options = $this->sanitizeOptions(
+                        $block['type'],
+                        $block['options'] + ($translation->options ?? []),
+                        $theme,
+                    );
+                    $section->draft_status = $section->status ? null : true;
+                    $section->save();
+                }
+            }
+
+            return $created;
+        }, 3);
+    }
+
+    /**
+     * Build transient sections for the protected template preview.
+     */
+    public function previewTemplate(string $theme, string $template, string $locale, string $storeName): Collection
+    {
+        return collect(app(StorefrontTemplates::class)->sections($template, $locale, $storeName))
+            ->map(function (array $block) use ($theme, $locale) {
+                $section = $this->model->newInstance([
+                    'theme_code' => $theme,
+                    'name' => $block['name'],
+                    'type' => $block['type'],
+                ]);
+
+                $section->translateOrNew($locale)->options = $this->sanitizeOptions($block['type'], $block['options'], $theme);
+
+                return $section;
+            });
+    }
+
+    /**
+     * Promote the latest drafts and retain the immediately preceding publication.
+     */
+    public function publishDesign(int $channelId, string $theme): Collection
+    {
+        [$published, $retired] = DB::transaction(function () use ($channelId, $theme) {
+            $sections = $this->lockedSections($channelId, $theme);
+            $drafts = $sections->filter(fn ($section) => $this->hasDraft($section));
+
+            if ($drafts->isEmpty()) {
+                return [$drafts, collect()];
+            }
+
+            $retired = $sections->whereNotNull('previous_publication');
+
+            foreach ($sections as $section) {
+                $section->previous_publication = $drafts->has($section->id) ? $this->publicationOf($section) : null;
+                $section->save();
+            }
+
+            return [$drafts->map(fn ($section) => $this->publishDraft($section->id, false)), $retired];
+        }, 3);
+
+        $published->union($retired)->each(fn ($section) => $this->purgeUnreferencedMedia($section));
+
+        return $published;
+    }
+
+    /**
+     * Swap the public design with the previous one for this theme and channel.
+     */
+    public function restoreDesign(int $channelId, string $theme): Collection
+    {
+        return DB::transaction(function () use ($channelId, $theme) {
+            $sections = $this->lockedSections($channelId, $theme);
+
+            $this->requireCleanDraft($sections);
+
+            return $sections->whereNotNull('previous_publication')->map(function ($section) {
+                $previous = $section->previous_publication;
+                $section->previous_publication = $this->publicationOf($section);
+                $section->status = $previous['status'];
+                $section->sort_order = $previous['sort_order'];
+                $section->removal = $previous['removal'] ?? null;
+
+                foreach ($section->translations as $translation) {
+                    $translation->options = $previous['options'][$translation->locale] ?? null;
+                }
+
+                $section->save();
+
+                return $section;
+            })->values();
+        }, 3);
+    }
+
+    /**
+     * Whether this design has a publication that can be restored.
+     */
+    public function hasPreviousDesign(int $channelId, string $theme): bool
+    {
+        return $this->model->where('channel_id', $channelId)
+            ->where('theme_code', $theme)
+            ->whereNotNull('previous_publication')
+            ->exists();
     }
 
     /**
@@ -150,13 +311,17 @@ class SectionRepository extends Repository
      */
     public function saveDraft($id, string $locale, array $options): Section
     {
-        $section = $this->findOrFail($id);
+        $section = DB::transaction(function () use ($id, $locale, $options) {
+            $section = $this->model->newQuery()->lockForUpdate()->findOrFail($id);
+            abort_if($section->removal === 'published', 404);
 
-        $options = $section->getTypeInstance()?->prepareForStorage($options) ?? $options;
+            $options = $section->getTypeInstance()?->prepareForStorage($options) ?? $options;
+            $options = $this->scopeStructuredImages($section, $options);
+            $section->translateOrNew($locale)->draft_options = $this->sanitizeOptions($section->type, $options, $section->theme_code);
+            $section->save();
 
-        $section->translateOrNew($locale)->draft_options = $this->sanitizeOptions($section->type, $options, $section->theme_code);
-
-        $section->save();
+            return $section;
+        }, 3);
 
         $this->purgeUnreferencedMedia($section, now()->subMinutes(self::UNSAVED_UPLOAD_GRACE_MINUTES));
 
@@ -210,9 +375,22 @@ class SectionRepository extends Repository
      */
     public function hasDraft($section): bool
     {
-        return ! is_null($section->draft_status)
+        return $section->removal === 'pending'
+            || ! is_null($section->draft_status)
             || ! is_null($section->draft_sort_order)
             || $section->translations->contains(fn ($translation) => ! is_null($translation->draft_options));
+    }
+
+    /**
+     * Hide a section in the preview until the merchant publishes the draft.
+     */
+    public function stageRemoval(int $id): Section
+    {
+        $section = $this->findOrFail($id);
+        $section->removal = 'pending';
+        $section->save();
+
+        return $section;
     }
 
     /**
@@ -220,7 +398,7 @@ class SectionRepository extends Repository
      *
      * @param  int  $id
      */
-    public function publishDraft($id): Section
+    public function publishDraft($id, bool $cleanMedia = true): Section
     {
         $section = $this->findOrFail($id);
 
@@ -244,13 +422,25 @@ class SectionRepository extends Repository
             $section->sort_order = $section->draft_sort_order;
         }
 
+        if ($section->removal === 'pending') {
+            $section->status = false;
+            $section->removal = 'published';
+
+            foreach ($section->translations as $translation) {
+                $translation->options = null;
+                $translation->save();
+            }
+        }
+
         $section->draft_status = null;
 
         $section->draft_sort_order = null;
 
         $section->save();
 
-        $this->purgeUnreferencedMedia($section);
+        if ($cleanMedia) {
+            $this->purgeUnreferencedMedia($section);
+        }
 
         return $section->refresh();
     }
@@ -274,6 +464,10 @@ class SectionRepository extends Repository
             $translation->save();
         }
 
+        $section->removal = $section->removal === 'pending' ? null : $section->removal;
+        if ($this->isUnpublishedTemplateSection($section)) {
+            $section->removal = 'published';
+        }
         $section->draft_status = null;
 
         $section->draft_sort_order = null;
@@ -362,6 +556,35 @@ class SectionRepository extends Repository
     }
 
     /**
+     * Resolve the reusable blocks for the stock layout's named page areas.
+     */
+    public function pageBlocks(int $channelId, string $theme, string $locale, string $path): Collection
+    {
+        $criteria = [
+            'channel_id' => $channelId,
+            'theme_code' => $theme,
+            ['type', 'in', SectionPlacement::TYPES],
+        ];
+
+        $sections = $this->isPreviewing() ? $this->drafted($criteria, $locale) : $this->live($criteria);
+
+        if ($template = request()->attributes->get(self::TEMPLATE_PREVIEW)) {
+            $sections = $sections->reject(fn ($section) => $section->template_managed)
+                ->concat($template->whereIn('type', SectionPlacement::TYPES));
+        }
+
+        return $sections
+            ->filter(function ($section) use ($path) {
+                $options = $section->options ?? [];
+                $target = $options['page_path'] ?? '';
+
+                return ($options['placement'] ?? 'home') !== 'home'
+                    && ($target === '' || $target === $path);
+            })
+            ->groupBy(fn ($section) => $section->options['placement']);
+    }
+
+    /**
      * Sections a channel renders, each resolved to its draft where one exists, for the preview.
      *
      * @return Collection
@@ -381,25 +604,35 @@ class SectionRepository extends Repository
      */
     public function duplicate($id): Section
     {
-        $section = $this->findOrFail($id);
+        $target = null;
 
-        $this->makeRoomBelow($section);
+        try {
+            return DB::transaction(function () use ($id, &$target) {
+                $section = $this->findOrFail($id);
+                $this->makeRoomBelow($section);
 
-        $copy = $section->replicateWithTranslations();
+                $copy = $section->replicateWithTranslations();
+                $copy->name = mb_substr($section->name.' '.trans('admin::app.appearance.sections.index.copy-suffix'), 0, 255);
+                $copy->sort_order = $section->sort_order + 1;
+                $copy->status = false;
+                $copy->draft_status = true;
+                $copy->draft_sort_order = null;
+                $copy->previous_publication = null;
+                $copy->removal = null;
+                $copy->save();
 
-        $copy->name = $section->name.' '.trans('admin::app.appearance.sections.index.copy-suffix');
+                $target = $this->mediaDirectory($copy);
+                $this->copyMedia($section, $copy, $target);
 
-        $copy->sort_order = $section->sort_order + 1;
+                return $copy;
+            });
+        } catch (Throwable $exception) {
+            if ($target) {
+                Storage::deleteDirectory($target);
+            }
 
-        $copy->status = 0;
-
-        $copy->draft_status = true;
-
-        $copy->draft_sort_order = null;
-
-        $copy->save();
-
-        return $copy;
+            throw $exception;
+        }
     }
 
     /**
@@ -493,6 +726,62 @@ class SectionRepository extends Repository
     }
 
     /**
+     * Serialize design changes on the channel even when it has no sections yet.
+     */
+    protected function lockedSections(int $channelId, string $theme): Collection
+    {
+        DB::table('channels')->where('id', $channelId)->lockForUpdate()->first();
+
+        return $this->model->where('channel_id', $channelId)
+            ->where('theme_code', $theme)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+    }
+
+    /**
+     * Keep shared layout blocks and non-home content when a template replaces the homepage.
+     */
+    protected function isHomeSection(Section $section): bool
+    {
+        return $section->status
+            && ! $section->getTypeInstance()?->rendersInLayout()
+            && $section->translations->every(fn ($translation) => ($translation->options['placement'] ?? 'home') === 'home');
+    }
+
+    /**
+     * Keep template-created rows with no earlier publication out of the editor after discard or restore.
+     */
+    protected function isUnpublishedTemplateSection(Section $section): bool
+    {
+        return $section->template_managed
+            && ! $section->status
+            && $section->translations->every(fn ($translation) => $translation->options === null);
+    }
+
+    /**
+     * Keep a template or restoration from overwriting pending edits.
+     */
+    protected function requireCleanDraft(Collection $sections): void
+    {
+        abort_if($sections->contains(fn ($section) => $this->hasDraft($section)), 409, trans('admin::storefront.pending'));
+    }
+
+    /**
+     * Capture a section's public state including every translation.
+     */
+    protected function publicationOf(Section $section): array
+    {
+        return [
+            'status' => $section->status,
+            'sort_order' => $section->sort_order,
+            'removal' => $section->removal === 'published' || $this->isUnpublishedTemplateSection($section) ? 'published' : null,
+            'options' => $section->translations->pluck('options', 'locale')->all(),
+        ];
+    }
+
+    /**
      * The sections matching the criteria that are live on the storefront.
      */
     protected function live(array $criteria)
@@ -542,6 +831,10 @@ class SectionRepository extends Repository
             $section->status = $section->draft_status;
         }
 
+        if ($section->removal === 'pending') {
+            $section->status = false;
+        }
+
         if (! is_null($section->draft_sort_order)) {
             $section->sort_order = $section->draft_sort_order;
         }
@@ -561,7 +854,9 @@ class SectionRepository extends Repository
             return;
         }
 
-        $referenced = $section->refresh()->translations
+        $section->refresh();
+
+        $referenced = json_encode($section->previous_publication).$section->translations
             ->map(fn ($translation) => json_encode([$translation->options, $translation->draft_options]))
             ->implode(' ');
 
@@ -594,6 +889,68 @@ class SectionRepository extends Repository
     protected function mediaDirectory($section): string
     {
         return 'themes/'.$section->theme_code.'/sections/'.$section->id;
+    }
+
+    /**
+     * Restrict structured image references to uploads belonging to the current section.
+     */
+    protected function ownsImage(Section $section, mixed $path): bool
+    {
+        if (! is_string($path) || ! str_starts_with($path, $this->mediaDirectory($section).'/')) {
+            return false;
+        }
+
+        return preg_match('/\A[A-Za-z0-9]+\.webp\z/', basename($path))
+            && substr_count($path, '/') === 4;
+    }
+
+    /**
+     * Scope uploaded brand and banner assets to the section being edited.
+     */
+    protected function scopeStructuredImages(Section $section, array $options): array
+    {
+        if (! in_array($section->type, ['brand', 'hero'], true)) {
+            return $options;
+        }
+
+        foreach (['image', 'logo', 'favicon'] as $field) {
+            if (
+                isset($options[$field])
+                && ! $this->ownsImage($section, $options[$field])
+            ) {
+                $options[$field] = '';
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * Give a duplicate its own uploads so retiring an older version cannot break it.
+     */
+    protected function copyMedia(Section $section, Section $copy, string $target): void
+    {
+        $source = $this->mediaDirectory($section);
+        $replace = function (mixed $value) use (&$replace, $source, $target): mixed {
+            return match (true) {
+                is_array($value) => array_map($replace, $value),
+                is_string($value) => str_replace($source.'/', $target.'/', $value),
+                default => $value,
+            };
+        };
+
+        foreach (Storage::files($source) as $file) {
+            if (! Storage::copy($file, $target.'/'.basename($file))) {
+                throw new RuntimeException('Unable to duplicate section media.');
+            }
+        }
+
+        foreach ($copy->translations as $translation) {
+            $translation->options = $replace($translation->options);
+            $translation->draft_options = $replace($translation->draft_options);
+        }
+
+        $copy->save();
     }
 
     /**

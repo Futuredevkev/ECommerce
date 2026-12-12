@@ -54,7 +54,7 @@ function retiredSection(): Section
 
 it('should offer the default theme every core section type', function () {
     expect(app(SectionSchema::class)->types('default')->keys()->all())
-        ->toBe(SectionTypeEnum::getValues());
+        ->toBe(['brand', 'native_layout', 'hero', ...SectionTypeEnum::getValues()]);
 });
 
 it('should offer only the section types a theme declares, in its order', function () {

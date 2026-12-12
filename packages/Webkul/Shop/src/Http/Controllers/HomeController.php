@@ -10,6 +10,7 @@ use Webkul\Core\Http\Middleware\SecureHeaders;
 use Webkul\ImageCache\TemplateRegistry;
 use Webkul\Shop\Http\Middleware\PreviewChannel;
 use Webkul\Shop\Http\Middleware\PreviewImageTheme;
+use Webkul\Shop\Http\Middleware\PreviewStorefrontPage;
 use Webkul\Shop\Http\Requests\ContactRequest;
 use Webkul\Shop\Http\Resources\CategoryTreeResource;
 use Webkul\Shop\Mail\ContactUs;
@@ -83,6 +84,10 @@ class HomeController extends Controller
             $themeCode,
             app()->getLocale()
         );
+
+        if (request()->has('template')) {
+            $sections = app(PreviewStorefrontPage::class)->previewTemplate(request(), $themeCode);
+        }
 
         $categories = CategoryTreeResource::collection(
             $this->categoryRepository->getVisibleCategoryTree($channel->root_category_id)

@@ -1,15 +1,22 @@
+@props(['appearance' => []])
+
 {!! view_render_event('bagisto.shop.layout.header.before') !!}
 
 @if(core()->getCurrentChannel()->locales()->count() > 1 || core()->getCurrentChannel()->currencies()->count() > 1 )
-    <div class="max-lg:hidden">
+    <div class="max-1180:hidden">
         <x-shop::layouts.header.desktop.top />
     </div>
 @endif
 
-<header class="shadow-gray sticky top-0 z-10 bg-white shadow-xs max-lg:shadow-none">
+<header
+    class="storefront-section shadow-gray sticky top-0 z-10 bg-white shadow-xs max-lg:shadow-none"
+    data-section-spacing="{{ $appearance['section_spacing'] ?? 'default' }}"
+    data-section-weight="{{ $appearance['section_weight'] ?? 'default' }}"
+    @style(\Webkul\Theme\SectionAppearance::style($appearance))
+>
     <v-header-switcher>
         <!-- Desktop Header Shimmer -->
-        <div class="flex flex-wrap max-lg:hidden">
+        <div class="flex flex-wrap max-1180:hidden">
             <div class="flex min-h-19.5 w-full justify-between border border-b border-l-0 border-r-0 border-t-0 px-15 max-1180:px-8">
                 <!-- Left Navigation Section -->
                 <div class="flex items-center gap-x-10 max-1180:gap-x-5">
@@ -81,7 +88,7 @@
         </div>
 
         <!-- Mobile Header Shimmer -->
-        <div class="flex flex-wrap gap-4 px-4 pb-4 pt-6 shadow-xs lg:hidden">
+        <div class="flex flex-wrap gap-4 px-4 pb-4 pt-6 shadow-xs 1180:hidden">
             <div class="flex w-full items-center justify-between">
                 <!-- Left Navigation -->
                 <div class="flex items-center gap-x-1.5">
@@ -152,23 +159,23 @@
     </script>
 
     <script type="module">
+        const desktopHeader = window.matchMedia('(min-width: 1180px)');
+
         app.component('v-header-switcher', {
             template: '#v-header-switcher-template',
 
             data() {
                 return {
-                    isDesktop: window.innerWidth >= 1024
+                    isDesktop: desktopHeader.matches,
                 }
             },
 
             mounted() {
-                this.media = window.matchMedia('(min-width: 1024px)');
-
-                this.media.addEventListener('change', this.handleMedia);
+                desktopHeader.addEventListener('change', this.handleMedia);
             },
 
             beforeUnmount() {
-                this.media.removeEventListener('change', this.handleMedia);
+                desktopHeader.removeEventListener('change', this.handleMedia);
             },
 
             methods: {

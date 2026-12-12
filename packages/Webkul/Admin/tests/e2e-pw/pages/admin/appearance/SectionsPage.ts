@@ -88,7 +88,9 @@ export class SectionsPage extends BasePage {
     }
 
     private get htmlMediaInput() {
-        return this.page.locator('input[type="file"][accept="image/*,video/*"]');
+        return this.page.locator(
+            'input[type="file"][accept="image/*,video/*"]',
+        );
     }
 
     private get htmlEditor() {
@@ -110,8 +112,7 @@ export class SectionsPage extends BasePage {
     private readHtml(): Promise<string> {
         return this.htmlEditor.evaluate((editor) => {
             const codeMirror = editor.querySelector(".CodeMirror") as
-                | (Element & { CodeMirror: { getValue: () => string } })
-                | null;
+                (Element & { CodeMirror: { getValue: () => string } }) | null;
 
             return (
                 codeMirror?.CodeMirror.getValue() ??
@@ -123,8 +124,9 @@ export class SectionsPage extends BasePage {
     private waitForMediaResponse() {
         return this.page.waitForResponse(
             (response) =>
-                /\/admin\/appearance\/sections\/\d+\/media(\?|$)/.test(response.url())
-                && response.request().method() === "POST",
+                /\/admin\/appearance\/sections\/\d+\/media(\?|$)/.test(
+                    response.url(),
+                ) && response.request().method() === "POST",
         );
     }
 
@@ -136,10 +138,12 @@ export class SectionsPage extends BasePage {
 
         const draftSaved = this.page.waitForResponse(
             (response) =>
-                /\/admin\/appearance\/sections\/\d+\/draft(\?|$)/.test(response.url())
-                && response.request().method() === "POST"
-                && storedName !== ""
-                && (response.request().postData() ?? "").includes(storedName),
+                /\/admin\/appearance\/sections\/\d+\/draft(\?|$)/.test(
+                    response.url(),
+                ) &&
+                response.request().method() === "POST" &&
+                storedName !== "" &&
+                (response.request().postData() ?? "").includes(storedName),
         );
 
         const [upload] = await Promise.all([
@@ -147,7 +151,10 @@ export class SectionsPage extends BasePage {
             input.setInputFiles(file),
         ]);
 
-        storedName = String((await upload.json()).path).split("/").pop() ?? "";
+        storedName =
+            String((await upload.json()).path)
+                .split("/")
+                .pop() ?? "";
 
         await draftSaved;
     }
@@ -177,6 +184,15 @@ export class SectionsPage extends BasePage {
     async openSection(name: string): Promise<void> {
         await this.open();
         await this.sectionName(name).click();
+
+        await expect(this.closeDrawerButton).toHaveCount(1);
+    }
+
+    async openPageLayout(): Promise<void> {
+        await this.open();
+        await this.sectionRows
+            .getByRole("button", { name: /Page layout$/ })
+            .click();
 
         await expect(this.closeDrawerButton).toHaveCount(1);
     }
@@ -218,8 +234,9 @@ export class SectionsPage extends BasePage {
     async fillField(label: string, value: string): Promise<void> {
         const draftSaved = this.page.waitForResponse(
             (response) =>
-                /\/admin\/appearance\/sections\/\d+\/draft(\?|$)/.test(response.url())
-                && response.request().method() === "POST",
+                /\/admin\/appearance\/sections\/\d+\/draft(\?|$)/.test(
+                    response.url(),
+                ) && response.request().method() === "POST",
         );
 
         await this.field(label).fill(value);
@@ -255,7 +272,9 @@ export class SectionsPage extends BasePage {
         const box = await target.boundingBox();
 
         if (!box) {
-            throw new Error(`Section "${targetName}" has no bounding box to drop onto`);
+            throw new Error(
+                `Section "${targetName}" has no bounding box to drop onto`,
+            );
         }
 
         await this.dragHandle(name).dragTo(target, {
@@ -283,10 +302,160 @@ export class SectionsPage extends BasePage {
         await row.getByText("Delete", { exact: true }).click();
         await this.agreeButton.click();
 
-        await expect(
-            this.page.getByText("Section deleted successfully"),
-        ).toBeVisible();
+        await this.expectUnpublishedChanges(name);
+        await this.publishAll();
         await expect(row).toHaveCount(0);
+    }
+
+    async openTemplates(): Promise<void> {
+        await this.page
+            .getByText("Store templates and publication history", {
+                exact: true,
+            })
+            .click();
+    }
+
+    async applyTemplate(template: string): Promise<void> {
+        await this.openTemplates();
+        const applied = this.page.waitForResponse(
+            (response) =>
+                new URL(response.url()).pathname.endsWith(
+                    "/sections/templates",
+                ) && response.request().method() === "POST",
+        );
+        await this.page
+            .locator(`[data-template="${template}"]`)
+            .getByRole("button", { name: "Apply as draft" })
+            .click();
+        expect((await applied).status()).toBe(302);
+        await expect(this.publishAllButton).toBeEnabled();
+    }
+
+    async expectTemplateInPreview(): Promise<void> {
+        const frame = this.page.frameLocator("iframe");
+        await expect(frame.locator("body")).toHaveAttribute(
+            "data-brand-corners",
+            "rounded",
+        );
+        await this.page
+            .getByRole("button", { name: "Mobile", exact: true })
+            .click();
+        await expect
+            .poll(() => frame.locator("body").evaluate(() => innerWidth))
+            .toBe(390);
+        await this.page
+            .getByRole("button", { name: "Desktop", exact: true })
+            .click();
+        await expect
+            .poll(() => frame.locator("body").evaluate(() => innerWidth))
+            .toBe(1440);
+    }
+
+    async publishedAccent(): Promise<string> {
+        const storefront = await this.page.context().newPage();
+
+        try {
+            await storefront.goto("/");
+            return await storefront
+                .locator("body")
+                .evaluate((body) =>
+                    body.style.getPropertyValue("--storefront-accent").trim(),
+                );
+        } finally {
+            await storefront.close();
+        }
+    }
+
+    async expectPublishedAccent(accent: string): Promise<void> {
+        expect(await this.publishedAccent()).toBe(accent);
+    }
+
+    async changeTemplateAccent(accent: string): Promise<void> {
+        await this.sectionRows
+            .getByRole("button", { name: /Store branding$/ })
+            .click();
+
+        const color = this.page.getByRole("textbox", {
+            name: "Button color (HEX)",
+            exact: true,
+        });
+        const saved = this.page.waitForResponse(
+            (response) =>
+                new URL(response.url()).pathname.endsWith("/draft") &&
+                response.request().method() === "POST" &&
+                response.ok(),
+        );
+
+        await color.fill(accent);
+        await color.press("Tab");
+        await saved;
+
+        await expect(
+            this.page.frameLocator("iframe").locator("body"),
+        ).toHaveAttribute(
+            "style",
+            new RegExp(`--storefront-accent: ${accent}`),
+        );
+        await this.closeSection();
+    }
+
+    async moveSectionUp(name: string): Promise<void> {
+        const control = this.sectionRow(name)
+            .filter({
+                has: this.page.getByRole("button", {
+                    name: "Active",
+                    exact: true,
+                }),
+            })
+            .getByRole("button", { name: `Move up ${name}`, exact: true });
+        await control.focus();
+        await control.press("Enter");
+    }
+
+    async reorderNativeCatalog(): Promise<void> {
+        const region = this.page.getByRole("group", {
+            name: "Catalog",
+            exact: true,
+        });
+        const labels = region.locator("li span.flex-1");
+        const moveUp = region.getByRole("button", {
+            name: "Move up Catalog",
+            exact: true,
+        });
+
+        await expect(labels).toHaveText(["Custom blocks", "Header", "Catalog"]);
+        await moveUp.focus();
+        await moveUp.press("Enter");
+        await expect(labels).toHaveText(["Custom blocks", "Catalog", "Header"]);
+
+        const target = region.getByRole("listitem").first();
+        await region
+            .getByRole("listitem")
+            .last()
+            .locator(".order-handle")
+            .dragTo(target, {
+                targetPosition: { x: 20, y: 4 },
+            });
+        await expect(labels).toHaveText(["Header", "Custom blocks", "Catalog"]);
+    }
+
+    async restorePreviousDesign(): Promise<void> {
+        await this.openTemplates();
+        await this.page
+            .getByRole("checkbox", {
+                name: "Publish the previous design immediately.",
+            })
+            .check();
+        const restored = this.page.waitForResponse(
+            (response) =>
+                response.url().includes("/restore") &&
+                response.request().method() === "POST",
+        );
+        await this.page
+            .getByRole("button", { name: "Restore previous publication" })
+            .click();
+        expect((await restored).status()).toBe(302);
+        await this.page.waitForLoadState();
     }
 
     async deleteSectionsIfPresent(names: string[]): Promise<void> {
@@ -351,7 +520,9 @@ export class SectionsPage extends BasePage {
     async expectEditorFields(labels: string[]): Promise<void> {
         for (const label of labels) {
             await expect(
-                this.page.locator("p").filter({ hasText: new RegExp(`^${label}$`) }),
+                this.page
+                    .locator("p")
+                    .filter({ hasText: new RegExp(`^${label}$`) }),
             ).toBeVisible();
         }
     }
@@ -376,8 +547,17 @@ export class SectionsPage extends BasePage {
         await expect(this.sectionName(name)).not.toHaveClass(/line-through/);
     }
 
-    async expectOrderedBefore(first: string, second: string): Promise<void> {
-        const order = await this.readOrder();
+    async expectOrderedBefore(
+        first: string,
+        second: string,
+        activeOnly = false,
+    ): Promise<void> {
+        const names = activeOnly
+            ? this.sectionRows.locator(
+                  "span.truncate.font-medium:not(.line-through)",
+              )
+            : this.sectionNames;
+        const order = (await names.allInnerTexts()).map((name) => name.trim());
 
         expect(order.indexOf(first)).toBeGreaterThanOrEqual(0);
         expect(order.indexOf(second)).toBeGreaterThan(order.indexOf(first));

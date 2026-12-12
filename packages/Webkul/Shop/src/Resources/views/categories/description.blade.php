@@ -9,13 +9,19 @@
         @if ($isCollapsible)
             <div class="container mt-8.5 px-15 max-lg:px-8 max-md:mt-4 max-md:px-4 max-md:text-sm max-sm:text-xs">
                 <v-category-description>
-                    <div class="rich-text">
+                    <div
+                        class="rich-text"
+                        @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('category', 'description'))
+                    >
                         {!! $category->description !!}
                     </div>
                 </v-category-description>
             </div>
         @else
-            <div class="rich-text container mt-8.5 px-15 max-lg:px-8 max-md:mt-4 max-md:px-4 max-md:text-sm max-sm:text-xs">
+            <div
+                class="rich-text container mt-8.5 px-15 max-lg:px-8 max-md:mt-4 max-md:px-4 max-md:text-sm max-sm:text-xs"
+                @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('category', 'description'))
+            >
                 {!! $category->description !!}
             </div>
         @endif

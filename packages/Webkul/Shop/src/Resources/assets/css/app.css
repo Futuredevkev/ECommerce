@@ -3,6 +3,7 @@
  * `src/DataGrids` — the menu and datagrid icons — are seen too.
  */
 @import "tailwindcss" source("../../../");
+@source "../../../../../Food/src/Resources/views/shop";
 
 @theme {
     /**
@@ -52,6 +53,174 @@
 
     @variant 2xl {
         max-width: 1440px;
+    }
+}
+
+@layer utilities {
+    body[data-brand-font="system"] {
+        --font-poppins: system-ui, sans-serif;
+        --font-dmserif: system-ui, sans-serif;
+    }
+
+    body[data-brand-font="serif"] {
+        --font-poppins: Georgia, serif;
+        --font-dmserif: "DM Serif Display", Georgia, serif;
+    }
+
+    body[style*="--font-dmserif:"] :is(h1, h2, h3, h4, [role="heading"]) {
+        font-family: var(--font-dmserif);
+    }
+
+    body[data-brand-corners="square"] :is(.primary-button, .secondary-button) {
+        border-radius: 0;
+    }
+
+    body[data-brand-corners="rounded"] :is(.primary-button, .secondary-button) {
+        border-radius: 9999px;
+    }
+
+    body[data-brand-spacing="compact"] {
+        --storefront-section-spacing: clamp(2rem, 5vw, 5rem);
+    }
+
+    body[data-brand-spacing="roomy"] {
+        --storefront-section-spacing: clamp(4rem, 12vw, 10rem);
+    }
+
+    body[data-brand-font] #main {
+        background-color: var(--section-background, var(--storefront-background, white));
+    }
+
+    body[data-brand-font] :is(.primary-button, .secondary-button) {
+        border-color: var(--storefront-accent, currentColor);
+    }
+
+    body[data-brand-font] .primary-button {
+        background-color: var(--storefront-accent, var(--color-navyBlue));
+        color: var(--storefront-accent-ink, white);
+    }
+
+    .storefront-section[style*="--section-background"] {
+        background-color: var(--section-background);
+    }
+
+    .storefront-region[style*="--section-background"] > footer {
+        background-color: var(--section-background);
+    }
+
+    .storefront-section[style*="--section-foreground"] {
+        color: var(--section-foreground);
+    }
+
+    .storefront-section[style*="--section-foreground"] :is(h1, h2, h3, h4) {
+        color: var(--section-foreground, inherit);
+    }
+
+    .storefront-section[style*="--section-font"] {
+        --font-poppins: var(--section-font);
+        --font-dmserif: var(--section-font);
+        font-family: var(--section-font);
+    }
+
+    .storefront-section[style*="--section-font"] :is(h1, h2, h3, h4) {
+        font-family: var(--section-font, var(--font-dmserif));
+    }
+
+    .storefront-section[data-section-weight="regular"] { font-weight: 400; }
+    .storefront-section[data-section-weight="bold"] { font-weight: 700; }
+
+    @media (width >= 48rem) {
+        [style][style*="--storefront-font-size-desktop:"] {
+            font-size: var(--storefront-font-size-desktop);
+            line-height: 1.25;
+        }
+    }
+
+    @media (width < 48rem) {
+        [style][style*="--storefront-font-size-mobile:"] {
+            font-size: var(--storefront-font-size-mobile);
+            line-height: 1.25;
+        }
+    }
+
+    .storefront-section:is([data-section-weight="regular"], [data-section-weight="bold"]) :is(h1, h2, h3, h4, p) {
+        font-weight: inherit;
+    }
+
+    .storefront-section[data-section-spacing="compact"] {
+        --storefront-section-spacing: clamp(1.25rem, 3vw, 3rem);
+    }
+
+    .storefront-section[data-section-spacing="roomy"] {
+        --storefront-section-spacing: clamp(3rem, 8vw, 7rem);
+    }
+
+    .storefront-section:is([data-section-spacing="compact"], [data-section-spacing="roomy"]):not([data-section-type="hero"]) {
+        padding-block: var(--storefront-section-spacing);
+    }
+
+    .storefront-section[data-section-spacing="default"] > .storefront-catalog-section {
+        padding-block: clamp(2rem, 4vw, 3.5rem);
+    }
+
+    .storefront-section[data-section-spacing="default"]:has(> .storefront-catalog-section)
+        + .storefront-section[data-section-spacing="default"] > .storefront-catalog-section {
+        padding-block-start: clamp(0.75rem, 1.5vw, 1.5rem);
+    }
+
+    .storefront-carousel-dot {
+        position: relative;
+        width: max(24px, var(--carousel-dot-size));
+        height: max(24px, var(--carousel-dot-size));
+        padding: 0;
+        background: none !important;
+    }
+
+    .storefront-carousel-dot::after {
+        position: absolute;
+        inset: 50% auto auto 50%;
+        width: var(--carousel-dot-size);
+        height: var(--carousel-dot-size);
+        transform: translate(-50%, -50%);
+        background-color: var(--carousel-dot-color, var(--color-navyBlue));
+        border-radius: inherit;
+        content: "";
+    }
+
+    .storefront-catalog-items {
+        --catalog-columns: var(--catalog-desktop-columns, 4);
+        --catalog-gap: 1rem;
+        display: grid;
+        gap: var(--catalog-gap);
+        white-space: normal;
+    }
+
+    .storefront-catalog-items[data-layout="grid"] {
+        grid-template-columns: repeat(var(--catalog-columns), minmax(0, 1fr));
+        overflow: visible;
+    }
+
+    .storefront-catalog-items[data-layout="slider"] {
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - (var(--catalog-columns) - 1) * var(--catalog-gap)) / var(--catalog-columns));
+        scroll-snap-type: inline mandatory;
+    }
+
+    .storefront-catalog-items > * {
+        min-width: 0;
+        max-width: none;
+        scroll-snap-align: start;
+    }
+
+    .storefront-catalog-items > :first-child {
+        margin-inline: 0;
+    }
+
+    @media (width < 768px) {
+        .storefront-catalog-items {
+            --catalog-columns: var(--catalog-mobile-columns, 2);
+            --catalog-gap: 0.75rem;
+        }
     }
 }
 

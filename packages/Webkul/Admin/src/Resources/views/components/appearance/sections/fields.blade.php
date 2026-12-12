@@ -8,8 +8,22 @@
     >
         <div class="grid min-w-0 gap-4">
             <template v-for="field in schema" :key="field.key">
+                <details v-if="field.type === 'group'" class="rounded border p-3 dark:border-gray-800">
+                    <summary class="cursor-pointer text-sm font-semibold" v-text="field.label"></summary>
+                    <v-section-fields
+                        v-if="model[field.key]"
+                        class="mt-3"
+                        :schema="field.fields"
+                        :model="model[field.key]"
+                        :section-id="sectionId"
+                        :media-url="mediaUrl"
+                        :media-base="mediaBase"
+                        @change="bubble"
+                    ></v-section-fields>
+                </details>
+
                 <!-- Repeating Rows -->
-                <div v-if="field.type === 'repeater'">
+                <div v-else-if="field.type === 'repeater'">
                     <p class="mb-2 text-sm font-semibold text-gray-800 dark:text-white">
                         @{{ field.label }}
                     </p>
@@ -160,6 +174,90 @@
                     </div>
                 </div>
 
+                <fieldset v-else-if="field.type === 'order'">
+                    <legend class="mb-2 text-sm font-semibold" v-text="field.label"></legend>
+
+                    <draggable
+                        tag="ol"
+                        class="grid gap-1"
+                        ghost-class="draggable-ghost"
+                        :list="model[field.key]"
+                        :item-key="block => block"
+                        handle=".order-handle"
+                        @end="bubble"
+                    >
+                        <template #item="{ element: block, index }">
+                            <li class="flex items-center gap-2 rounded border p-2 dark:border-gray-800">
+                                <span class="order-handle icon-drag cursor-grab text-lg" aria-hidden="true"></span>
+                                <span class="flex-1 text-sm" v-text="field.options[block]"></span>
+
+                                <button
+                                    type="button"
+                                    class="min-h-8 min-w-8 rounded aria-disabled:opacity-40"
+                                    :aria-label="@js(trans('admin::storefront.move-up')) + ' ' + field.options[block]"
+                                    :aria-disabled="index === 0"
+                                    @click="moveBlock(field, index, -1)"
+                                >↑</button>
+
+                                <button
+                                    type="button"
+                                    class="min-h-8 min-w-8 rounded aria-disabled:opacity-40"
+                                    :aria-label="@js(trans('admin::storefront.move-down')) + ' ' + field.options[block]"
+                                    :aria-disabled="index === model[field.key].length - 1"
+                                    @click="moveBlock(field, index, 1)"
+                                >↓</button>
+                            </li>
+                        </template>
+                    </draggable>
+                </fieldset>
+
+                <label v-else-if="field.type === 'select'" class="grid gap-1.5 text-xs font-medium">
+                    @{{ field.label }}
+
+                    <select
+                        class="w-full rounded-md border px-3 py-2.5 text-sm dark:border-gray-800 dark:bg-gray-900"
+                        v-model="model[field.key]"
+                        @change="bubble"
+                    >
+                        <option
+                            v-for="(label, value) in field.options"
+                            :key="value"
+                            :value="value"
+                            v-text="label"
+                        ></option>
+                    </select>
+                </label>
+
+                <fieldset v-else-if="field.type === 'color'" class="grid gap-2">
+                    <legend class="mb-1 text-xs font-medium" v-text="field.label"></legend>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input
+                            type="color"
+                            class="h-9 w-16 rounded border p-1 dark:border-gray-800"
+                            :aria-label="field.label"
+                            :value="model[field.key] || field.fallback"
+                            @input="model[field.key] = $event.target.value; bubble()"
+                        />
+                        <input
+                            type="text"
+                            class="w-28 rounded border px-2 py-1 font-mono dark:border-gray-800 dark:bg-gray-900"
+                            maxlength="7"
+                            :aria-label="field.label + ' (HEX)'"
+                            :placeholder="field.fallback"
+                            :value="model[field.key]"
+                            @change="setHex(field, $event)"
+                        />
+                        <button
+                            type="button"
+                            class="secondary-button"
+                            :disabled="! model[field.key]"
+                            @click="model[field.key] = ''; bubble()"
+                        >
+                            @lang('admin::storefront.default')
+                        </button>
+                    </div>
+                </fieldset>
+
                 <!-- Source Code -->
                 <div v-else-if="field.type === 'code'">
                     <p class="mb-1.5 text-xs font-medium text-gray-800 dark:text-white">
@@ -177,19 +275,22 @@
                 </div>
 
                 <!-- Whole Number -->
-                <div v-else-if="field.type === 'number'">
-                    <p class="mb-1.5 text-xs font-medium text-gray-800 dark:text-white">
+                <label v-else-if="field.type === 'number'" class="grid gap-1.5">
+                    <span class="text-xs font-medium text-gray-800 dark:text-white">
                         @{{ field.label }}
-                    </p>
+                    </span>
 
                     <input
                         type="number"
-                        min="0"
+                        :min="field.min ?? 0"
+                        :max="field.max"
+                        :placeholder="field.fallback"
                         class="w-full rounded-md border px-3 py-2.5 text-sm text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400"
-                        v-model="model[field.key]"
-                        @input="bubble"
+                        :value="model[field.key]"
+                        @input="! field.optionalOverride && setNumber(field, $event)"
+                        @change="field.optionalOverride && setNumber(field, $event)"
                     />
-                </div>
+                </label>
 
                 <!-- Long Text -->
                 <div v-else-if="field.type === 'textarea'">
@@ -245,6 +346,41 @@
             },
 
             methods: {
+                setNumber(field, event) {
+                    const input = event.target;
+
+                    if (field.optionalOverride && ! input.reportValidity()) {
+                        return;
+                    }
+
+                    this.model[field.key] = input.value === '' ? '' : input.valueAsNumber;
+                    this.bubble();
+                },
+
+                setHex(field, event) {
+                    const input = event.target;
+                    const value = input.value.trim().replace(/^#?([a-f\d]{6})$/i, '#$1').toLowerCase();
+
+                    if (value === '' || /^#[a-f\d]{6}$/.test(value)) {
+                        this.model[field.key] = value;
+                        this.bubble();
+                    } else {
+                        input.value = this.model[field.key] || '';
+                    }
+                },
+
+                moveBlock(field, index, direction) {
+                    const blocks = this.model[field.key];
+                    const target = index + direction;
+
+                    if (target < 0 || target >= blocks.length) {
+                        return;
+                    }
+
+                    blocks.splice(target, 0, ...blocks.splice(index, 1));
+                    this.bubble();
+                },
+
                 /**
                  * Rows held by a repeater, creating the list on first use.
                  */

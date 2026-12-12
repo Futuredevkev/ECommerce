@@ -18,6 +18,10 @@ class EventServiceProvider extends ServiceProvider
             [Order::class, 'manageCartRule'],
         ],
 
+        'checkout.order.payment_reservation.expired' => [
+            [Order::class, 'releaseReservedCartRule'],
+        ],
+
         'checkout.cart.collect.totals.before' => [
             [Cart::class, 'applyCartRules'],
         ],

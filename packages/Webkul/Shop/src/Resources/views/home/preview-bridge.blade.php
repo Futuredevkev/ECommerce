@@ -26,6 +26,7 @@
             font-size: 13px;
             font-weight: 600;
             text-align: center;
+            overflow-wrap: anywhere;
         }
 
         /**
@@ -122,11 +123,14 @@
         window.addEventListener('load', markEmptySections);
 
         window.addEventListener('message', event => {
-            if (event.origin !== window.location.origin) {
+            if (
+                event.origin !== window.location.origin
+                || event.source !== window.parent
+            ) {
                 return;
             }
 
-            if (event.data?.type === 'section-focus') {
+            if (event.data?.type === 'section-focus' && (event.data.id === null || Number.isSafeInteger(event.data.id))) {
                 focusSection(event.data.id);
             }
         });

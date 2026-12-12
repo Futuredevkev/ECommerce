@@ -17,6 +17,10 @@ class Order extends Base
      */
     public function afterCreated(OrderContract $order)
     {
+        if ($order->isAwaitingCheckoutPayment()) {
+            return;
+        }
+
         try {
             if (! core()->getConfigData('emails.general.notifications.emails.general.notifications.new_order')) {
                 return;
@@ -36,6 +40,11 @@ class Order extends Base
      */
     public function afterCanceled($order)
     {
+        $payment = $order->payment?->additional ?? [];
+        if (($payment['checkout_reserved'] ?? false) && ! ($payment['checkout_confirmed'] ?? false)) {
+            return;
+        }
+
         try {
             if (! core()->getConfigData('emails.general.notifications.emails.general.notifications.cancel_order')) {
                 return;

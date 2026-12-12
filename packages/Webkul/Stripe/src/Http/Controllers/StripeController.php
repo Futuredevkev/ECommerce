@@ -10,6 +10,8 @@ use Stripe\Dispute;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
+use Webkul\Food\Exceptions\FulfillmentUnavailable;
+use Webkul\Food\ReservedCheckout;
 use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\InvoiceRepository;
@@ -19,6 +21,7 @@ use Webkul\Sales\Repositories\OrderTransactionRepository;
 use Webkul\Sales\Repositories\RefundRepository;
 use Webkul\Sales\Transformers\OrderResource;
 use Webkul\Shop\Http\Controllers\Controller;
+use Webkul\Stripe\Payment\MealCheckout;
 use Webkul\Stripe\Payment\Stripe;
 
 class StripeController extends Controller
@@ -62,11 +65,24 @@ class StripeController extends Controller
         }
 
         try {
+            if ($redirect = app(MealCheckout::class)->redirect($cart)) {
+                return $redirect;
+            }
+
             $checkoutSession = $this->stripe->createCheckoutSession($cart);
 
             return redirect($checkoutSession->url);
+        } catch (FulfillmentUnavailable $e) {
+            session()->flash('error', $e->getMessage());
+
+            return redirect()->route('shop.checkout.cart.index');
         } catch (\Exception $e) {
-            session()->flash('error', trans('stripe::app.response.payment-failed').': '.$e->getMessage());
+            if (app(ReservedCheckout::class)->applies($cart)) {
+                report($e);
+                session()->flash('error', trans('stripe::app.response.payment-failed'));
+            } else {
+                session()->flash('error', trans('stripe::app.response.payment-failed').': '.$e->getMessage());
+            }
 
             return redirect()->route('shop.checkout.cart.index');
         }
@@ -79,19 +95,35 @@ class StripeController extends Controller
     {
         $sessionId = request()->input('session_id');
 
-        if (! $sessionId) {
+        if (! is_string($sessionId) || $sessionId === '') {
             session()->flash('error', trans('stripe::app.response.invalid-session'));
 
             return redirect()->route('shop.checkout.cart.index');
         }
 
         try {
-            $session = $this->stripe->retrieveCheckoutSession($sessionId);
+            $mealSession = app(MealCheckout::class)->returningSession($sessionId);
+            $session = $mealSession ?? $this->stripe->retrieveCheckoutSession($sessionId);
 
             if (! $session) {
                 session()->flash('error', trans('stripe::app.response.session-invalid'));
 
                 return redirect()->route('shop.checkout.cart.index');
+            }
+
+            if ($session->metadata->food_order_id ?? null) {
+                $order = $mealSession ? app(MealCheckout::class)->settle($session) : null;
+
+                if (! $order) {
+                    session()->flash('error', trans('stripe::app.response.session-invalid'));
+
+                    return redirect()->route('shop.checkout.cart.index');
+                }
+
+                session()->flash('order_id', $order->id);
+                session()->flash('success', trans('stripe::app.response.payment-success'));
+
+                return redirect()->route('shop.checkout.onepage.success');
             }
 
             $cartId = $session->metadata->cart_id ?? null;
@@ -118,7 +150,8 @@ class StripeController extends Controller
 
             return redirect()->route('shop.checkout.onepage.success');
         } catch (\Exception $e) {
-            session()->flash('error', trans('stripe::app.response.verification-failed').': '.$e->getMessage());
+            report($e);
+            session()->flash('error', trans('stripe::app.response.verification-failed'));
 
             return redirect()->route('shop.checkout.cart.index');
         }
@@ -129,6 +162,18 @@ class StripeController extends Controller
      */
     public function cancel(): RedirectResponse
     {
+        if (request()->hasValidSignature()) {
+            try {
+                if ($order = app(MealCheckout::class)->cancel(request()->integer('order'))) {
+                    session()->flash('order_id', $order->id);
+
+                    return redirect()->route('shop.checkout.onepage.success');
+                }
+            } catch (\Exception $exception) {
+                report($exception);
+            }
+        }
+
         session()->flash('error', trans('stripe::app.response.payment-cancelled'));
 
         return redirect()->route('shop.checkout.cart.index');
@@ -139,7 +184,12 @@ class StripeController extends Controller
      */
     public function webhook(): JsonResponse
     {
-        $event = $this->stripe->constructWebhookEvent(request()->getContent(), request()->header('Stripe-Signature'));
+        $payload = request()->getContent();
+        $signature = request()->header('Stripe-Signature');
+        $channel = data_get(json_decode($payload, true), 'data.object.metadata.food_channel');
+        $event = is_string($channel) && core()->getAllChannels()->contains('code', $channel)
+            ? $this->stripe->constructWebhookEvent($payload, $signature, $channel)
+            : $this->stripe->constructWebhookEvent($payload, $signature);
 
         if (! $event) {
             return response()->json(['status' => 'invalid_signature'], 400);
@@ -148,6 +198,7 @@ class StripeController extends Controller
         try {
             $status = match ($event->type) {
                 'checkout.session.completed', 'checkout.session.async_payment_succeeded' => $this->settleSession($event->data->object),
+                'checkout.session.expired' => app(MealCheckout::class)->expired($event->data->object) ? 'reservation_released' : 'ignored',
                 'charge.refunded' => $this->recordRefund($event->data->object),
                 'charge.dispute.created', 'charge.dispute.closed' => $this->recordDispute($event->type, $event->data->object),
                 default => 'ignored',
@@ -166,6 +217,10 @@ class StripeController extends Controller
      */
     protected function settleSession(object $session): string
     {
+        if ($session->metadata->food_order_id ?? null) {
+            return app(MealCheckout::class)->settle($session) ? 'order_placed' : 'order_not_placed';
+        }
+
         if ($session->payment_status !== 'paid') {
             return 'payment_not_confirmed';
         }
@@ -178,6 +233,10 @@ class StripeController extends Controller
      */
     protected function placeOrder(object $session): ?OrderContract
     {
+        if ($session->metadata->food_order_id ?? null) {
+            return app(MealCheckout::class)->settle($session);
+        }
+
         $cartId = (int) ($session->metadata->cart_id ?? 0);
 
         if (! $cartId) {

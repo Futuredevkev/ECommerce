@@ -76,6 +76,8 @@ class CartRule
         if (
             ! $this->haveCartRules()
             && ! (float) $cart->base_discount_amount
+            && ! $cart->coupon_code
+            && ! $cart->applied_cart_rule_ids
         ) {
             return;
         }

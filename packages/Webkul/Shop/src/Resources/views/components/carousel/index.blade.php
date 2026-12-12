@@ -29,7 +29,8 @@
 
     $firstImagePreload = data_get($carouselImages, '0.preload');
 
-    $firstImageTitle = data_get($carouselImages, '0.title');
+    $firstImageTitle = data_get($carouselImages, '0.alt') ?? data_get($carouselImages, '0.title');
+    $presentation = \Illuminate\Support\Arr::only($options, ['transition', 'transition_ms', 'autoplay_seconds', 'dot_active', 'dot_inactive', 'dot_size', 'dot_shape']);
 @endphp
 
 @if ($firstImage)
@@ -51,7 +52,7 @@
     @endpush
 @endif
 
-<v-carousel :images="{{ json_encode($carouselImages) }}">
+<v-carousel :images="{{ json_encode($carouselImages) }}" :appearance='@json((object) $presentation)'>
     <div class="overflow-hidden">
         @if ($firstImage)
             {{--
@@ -86,10 +87,20 @@
         type="text/x-template"
         id="v-carousel-template"
     >
-        <div class="relative m-auto flex w-full overflow-hidden">
+        <div
+            class="relative m-auto flex w-full overflow-hidden"
+            @mouseenter="hovered = true; play()"
+            @mouseleave="hovered = false; play()"
+            @focusin="focused = true; play()"
+            @focusout="focused = $event.currentTarget.contains($event.relatedTarget); play()"
+            @keydown.left.prevent="navigate('prev')"
+            @keydown.right.prevent="navigate('next')"
+        >
             <!-- Slider -->
             <div
-                class="inline-flex translate-x-0 cursor-pointer transition-transform duration-700 ease-out will-change-transform"
+                class="translate-x-0 cursor-pointer ease-out"
+                :class="appearance.transition === 'fade' ? 'grid' : 'inline-flex transition-transform motion-reduce:transition-none'"
+                :style="{ transitionDuration: duration + 'ms' }"
                 ref="sliderContainer"
             >
                 <div
@@ -98,15 +109,19 @@
                     :key="index"
                     @click="visitLink(image)"
                     ref="slide"
+                    :inert="index !== Math.abs(currentIndex)"
+                    :class="appearance.transition === 'fade' ? 'col-start-1 row-start-1 transition-opacity motion-reduce:transition-none' : ''"
+                    :style="appearance.transition === 'fade' ? { opacity: index === Math.abs(currentIndex) ? 1 : 0, transitionDuration: duration + 'ms' } : {}"
                 >
                     <x-shop::media.images.lazy
-                        class="aspect-[2.743/1] max-h-full w-full max-w-full select-none transition-transform duration-300 ease-in-out will-change-transform"
+                        class="aspect-[2.743/1] max-h-full w-full max-w-full select-none object-cover transition-transform duration-300 ease-in-out will-change-transform"
                         ::lazy="index === 0 ? false : true"
                         ::src="image.url"
                         ::srcset="image.srcset"
                         sizes="100vw"
-                        ::alt="image?.title || 'Carousel Image ' + (index + 1)"
+                        ::alt="image?.alt ?? image?.title ?? ''"
                         tabindex="0"
+                        @keydown.enter.prevent="visitLink(image)"
                         ::fetchpriority="index === 0 ? 'high' : 'low'"
                         ::decoding="index === 0 ? 'sync' : 'async'"
                     />
@@ -141,18 +156,34 @@
             </button>
 
             <!-- Pagination -->
-            <div class="absolute bottom-5 left-0 flex w-full justify-center max-md:bottom-3.5 max-sm:bottom-2.5">
+            <div v-if="images.length > 1 && appearance.dot_size !== 0" class="absolute bottom-5 left-0 flex w-full justify-center max-md:bottom-3.5 max-sm:bottom-2.5">
                 <button
                     type="button"
                     v-for="(image, index) in images"
                     :key="index"
                     class="sm:p-2.5 mx-1 h-3 w-3 cursor-pointer rounded-full max-md:h-2 max-md:w-2 max-sm:h-1.5 max-sm:w-1.5 p-2 transition-all duration-300 focus-visible:ring-2 focus-visible:ring-navyBlue focus-visible:ring-offset-2 focus-visible:outline-hidden"
-                    :class="{ 'bg-navyBlue': index === Math.abs(currentIndex), 'opacity-30 bg-gray-500': index !== Math.abs(currentIndex) }"
+                    :class="{
+                        'bg-navyBlue': index === Math.abs(currentIndex),
+                        'opacity-30 bg-gray-500': index !== Math.abs(currentIndex),
+                        'storefront-carousel-dot': appearance.dot_size,
+                    }"
+                    :style="dotStyle(index)"
+                    :aria-current="index === Math.abs(currentIndex) ? 'true' : null"
                     :aria-label="'Go to slide ' + (index + 1)"
                     @click="navigateByPagination(index)"
                 >
                 </button>
             </div>
+
+            <button
+                v-if="autoplayDelay > 0 && images.length > 1 && ! reducedMotion"
+                type="button"
+                class="absolute end-3 bottom-3 rounded bg-black/80 px-3 py-2 text-sm text-white"
+                :aria-label="paused ? @js(trans('admin::storefront.carousel-play')) : @js(trans('admin::storefront.carousel-pause'))"
+                @click="paused = ! paused; play()"
+            >
+                @{{ paused ? '▶' : '❚❚' }}
+            </button>
         </div>
     </script>
 
@@ -160,7 +191,7 @@
         app.component("v-carousel", {
             template: '#v-carousel-template',
 
-            props: ['images'],
+            props: ['images', 'appearance'],
 
             data() {
                 return {
@@ -175,10 +206,32 @@
                     autoPlayInterval: null,
                     direction: 'ltr',
                     startFrom: 1,
+                    paused: false,
+                    hovered: false,
+                    focused: false,
+                    motionPreference: null,
+                    reducedMotion: false,
+                    startTimer: null,
+                    idleCallback: null,
                 };
             },
 
+            computed: {
+                duration() {
+                    return this.appearance.transition === 'none' || this.reducedMotion ? 0 : this.appearance.transition_ms ?? 700;
+                },
+
+                autoplayDelay() {
+                    const seconds = this.appearance.autoplay_seconds ?? 5;
+
+                    return seconds > 0 ? Math.max(3, seconds) * 1000 : 0;
+                },
+            },
+
             mounted() {
+                this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+                this.updateMotionPreference();
+                this.motionPreference.addEventListener('change', this.updateMotionPreference);
                 this.slider = this.$refs.sliderContainer;
 
                 if (
@@ -188,21 +241,10 @@
                     this.slides = Array.from(this.$refs.slide);
                 }
 
-                // Use requestIdleCallback for non-critical initialization
                 if ('requestIdleCallback' in window) {
-                    requestIdleCallback(() => {
-                        this.init();
-                        setTimeout(() => {
-                            this.play();
-                        }, 4000);
-                    });
+                    this.idleCallback = requestIdleCallback(this.start);
                 } else {
-                    setTimeout(() => {
-                        this.init();
-                        setTimeout(() => {
-                            this.play();
-                        }, 4000);
-                    });
+                    this.start();
                 }
             },
 
@@ -211,6 +253,27 @@
             },
 
             methods: {
+                start() {
+                    this.init();
+                    this.startTimer = setTimeout(this.play, 4000);
+                },
+
+                updateMotionPreference() {
+                    this.reducedMotion = this.motionPreference.matches;
+                    this.play();
+                },
+
+                dotStyle(index) {
+                    const color = index === Math.abs(this.currentIndex) ? this.appearance.dot_active : this.appearance.dot_inactive;
+                    const size = this.appearance.dot_size;
+
+                    return {
+                        ...(color ? { backgroundColor: color, '--carousel-dot-color': color, opacity: 1 } : {}),
+                        ...(size ? { '--carousel-dot-size': size + 'px' } : {}),
+                        borderRadius: this.appearance.dot_shape === 'square' ? '0' : null,
+                    };
+                },
+
                 init() {
                     this.direction = document.dir;
 
@@ -320,7 +383,7 @@
                 },
 
                 setSliderPosition() {
-                    if (this.slider) {
+                    if (this.slider && this.appearance.transition !== 'fade') {
                         this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
                     }
                 },
@@ -370,16 +433,25 @@
                 play() {
                     clearInterval(this.autoPlayInterval);
 
+                    if (! this.autoplayDelay || this.images.length < 2 || this.paused || this.hovered || this.focused || this.reducedMotion) {
+                        return;
+                    }
+
                     this.autoPlayInterval = setInterval(() => {
                         this.currentIndex = (this.currentIndex + this.startFrom) % this.images.length;
 
                         this.setPositionByIndex();
-                    }, 5000);
+                    }, this.autoplayDelay);
                 },
 
                 cleanup() {
                     // Clear intervals and animation frames
                     clearInterval(this.autoPlayInterval);
+                    clearTimeout(this.startTimer);
+                    if (this.idleCallback !== null) {
+                        cancelIdleCallback(this.idleCallback);
+                    }
+                    this.motionPreference?.removeEventListener('change', this.updateMotionPreference);
                     cancelAnimationFrame(this.animationID);
 
                     // Remove event listeners

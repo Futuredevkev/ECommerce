@@ -12,6 +12,7 @@
 @endPush
 
 <x-shop::layouts
+    storefront-area="account"
     :has-header="false"
     :has-feature="false"
     :has-footer="false"
@@ -29,11 +30,10 @@
             <a
                 href="{{ route('shop.home.index') }}"
                 class="mx-auto mb-5"
-                aria-label="@lang('shop::app.customers.signup-form.bagisto')"
             >
                 <img
-                    src="{{ core()->getCurrentChannel()->logo_url ?? bagisto_asset('images/logo.svg') }}"
-                    alt="{{ core()->getCurrentChannel()->logo_alt ?: config('app.name') }}"
+                    src="{{ app(\Webkul\Theme\Sections\Brand::class)->logo() }}"
+                    alt="{{ app(\Webkul\Theme\Sections\Brand::class)->logoAlt() }}"
                     width="131"
                     height="29"
                 >
@@ -44,7 +44,10 @@
 
         <!-- Form Container -->
 		<div class="m-auto w-full max-w-217.5 rounded-xl border border-zinc-200 p-16 px-22.5 max-md:px-8 max-md:py-8 max-sm:border-none max-sm:p-0">
-			<h1 class="font-dmserif text-4xl max-md:text-3xl max-sm:text-xl">
+			<h1
+			    class="font-dmserif text-4xl max-md:text-3xl max-sm:text-xl"
+			    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('account', 'title'))
+			>
                 @lang('shop::app.customers.signup-form.page-title')
             </h1>
 
@@ -246,6 +249,7 @@
                         <!-- Save Button -->
                         <button
                             class="primary-button m-0 mx-auto block w-full max-w-93.5 rounded-2xl px-11 py-4 text-center text-base max-md:max-w-full max-md:rounded-lg max-md:py-3 max-sm:py-1.5 ltr:ml-0 rtl:mr-0"
+                            @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('account', 'submit'))
                             type="submit"
                         >
                             @lang('shop::app.customers.signup-form.button-title')

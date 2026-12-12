@@ -88,6 +88,7 @@
             "Webkul\\DebugBar\\": "packages/Webkul/DebugBar/src",
             "Webkul\\EUWithdrawal\\": "packages/Webkul/EUWithdrawal/src",
             "Webkul\\FPC\\": "packages/Webkul/FPC/src",
+            "Webkul\\Food\\": "packages/Webkul/Food/src",
             "Webkul\\GDPR\\": "packages/Webkul/GDPR/src",
             "Webkul\\ImageCache\\": "packages/Webkul/ImageCache/src",
             "Webkul\\Installer\\": "packages/Webkul/Installer/src",

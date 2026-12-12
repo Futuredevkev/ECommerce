@@ -1,7 +1,15 @@
+@php
+    $presentation = (array) ($presentation ?? []);
+    $displayPresentation = (object) (\Illuminate\Support\Arr::only($presentation, ['layout', 'desktop', 'mobile', 'scroll_motion']) + [
+        'titleStyle' => \Webkul\Theme\SectionAppearance::elementStyleString($presentation['title_appearance'] ?? null, 64),
+    ]);
+@endphp
+
 <v-products-carousel
     src="{{ $src }}"
     title="{{ $title }}"
     navigation-link="{{ $navigationLink ?? '' }}"
+    :presentation='@json($displayPresentation)'
 >
     <x-shop::shimmer.products.carousel :navigation-link="$navigationLink ?? false" />
 </v-products-carousel>
@@ -12,19 +20,23 @@
         id="v-products-carousel-template"
     >
         <div
-            class="container mt-20 max-lg:px-8 max-md:mt-8 max-sm:mt-7 max-sm:px-4!"
+            class="container max-lg:px-8 max-sm:px-4!"
+            :class="presentation.layout ? 'storefront-catalog-section' : 'mt-20 max-md:mt-8 max-sm:mt-7'"
             v-if="! isLoading && products.length"
         >
-            <div class="flex justify-between">
-                <h2 class="font-dmserif text-3xl max-md:text-2xl max-sm:text-xl">
+            <div class="flex items-start justify-between gap-4">
+                <h2
+                    class="min-w-0 font-dmserif text-3xl wrap-anywhere max-md:text-2xl max-sm:text-xl"
+                    :style="presentation.titleStyle"
+                >
                     @{{ title }}
                 </h2>
 
-                <div class="flex items-center justify-between gap-8">
+                <div class="flex shrink-0 items-center justify-between gap-8">
                     <a
                         :href="navigationLink"
                         class="hidden max-lg:flex"
-                        v-if="navigationLink"
+                        v-if="navigationLink && ! presentation.layout"
                     >
                         <p class="items-center text-xl max-md:text-base max-sm:text-sm">
                             @lang('shop::app.components.products.carousel.view-all')
@@ -33,24 +45,28 @@
                         </p>
                     </a>
 
-                    <template v-if="products.length > 3">
+                    <template v-if="presentation.layout === 'slider' || (! presentation.layout && products.length > 3)">
                         <span
-                            v-if="products.length > 4 || (products.length > 3 && isScreenMax2xl)"
+                            v-if="presentation.layout || products.length > 4 || (products.length > 3 && isScreenMax2xl)"
                             class="icon-arrow-left-stylish rtl:icon-arrow-right-stylish inline-block cursor-pointer text-2xl max-lg:hidden"
                             role="button"
                             aria-label="@lang('shop::app.components.products.carousel.previous')"
                             tabindex="0"
                             @click="swipeLeft"
+                            @keydown.enter.prevent="swipeLeft"
+                            @keydown.space.prevent="swipeLeft"
                         >
                         </span>
 
                         <span
-                            v-if="products.length > 4 || (products.length > 3 && isScreenMax2xl)"
+                            v-if="presentation.layout || products.length > 4 || (products.length > 3 && isScreenMax2xl)"
                             class="icon-arrow-right-stylish rtl:icon-arrow-left-stylish inline-block cursor-pointer text-2xl max-lg:hidden"
                             role="button"
                             aria-label="@lang('shop::app.components.products.carousel.next')"
                             tabindex="0"
                             @click="swipeRight"
+                            @keydown.enter.prevent="swipeRight"
+                            @keydown.space.prevent="swipeRight"
                         >
                         </span>
                     </template>
@@ -60,6 +76,9 @@
             <div
                 ref="swiperContainer"
                 class="flex gap-8 pb-2.5 [&>*]:flex-0 mt-10 overflow-auto scroll-smooth scrollbar-hide max-md:gap-7 max-md:mt-5 max-sm:gap-4 max-md:pb-0 max-md:whitespace-nowrap"
+                :class="presentation.layout ? 'storefront-catalog-items' : ''"
+                :data-layout="presentation.layout"
+                :style="presentation.layout ? { '--catalog-desktop-columns': Number(presentation.desktop), '--catalog-mobile-columns': Number(presentation.mobile) } : null"
             >
                 <x-shop::products.card
                     class="min-w-72.75 max-md:h-fit max-md:min-w-56 max-sm:min-w-48"
@@ -69,8 +88,8 @@
 
             <a
                 :href="navigationLink"
-                class="secondary-button mx-auto mt-5 block w-max rounded-2xl px-11 py-3 text-center text-base max-lg:mt-0 max-lg:hidden max-lg:py-3.5 max-md:rounded-lg"
-                :aria-label="title"
+                class="secondary-button mx-auto block w-fit max-w-full rounded-2xl px-6 py-3 text-center text-base max-md:rounded-lg"
+                :class="presentation.layout ? 'mt-7 md:mt-9' : 'mt-5 max-lg:mt-0 max-lg:hidden max-lg:py-3.5'"
                 v-if="navigationLink"
             >
                 @lang('shop::app.components.products.carousel.view-all')
@@ -87,11 +106,12 @@
         app.component('v-products-carousel', {
             template: '#v-products-carousel-template',
 
-            props: [
-                'src',
-                'title',
-                'navigationLink',
-            ],
+            props: {
+                src: String,
+                title: String,
+                navigationLink: String,
+                presentation: { type: Object, default: () => ({}) },
+            },
 
             data() {
                 return {
@@ -113,7 +133,7 @@
                 window.addEventListener('resize', this.updateScreenSize);
             },
 
-            beforeDestroy() {
+            beforeUnmount() {
                 window.removeEventListener('resize', this.updateScreenSize);
             },
 
@@ -124,9 +144,9 @@
                             this.isLoading = false;
 
                             this.products = response.data.data;
-                        }).catch(error => {
-                            console.log(error);
-                        });
+                        })
+                        .catch(() => this.products = [])
+                        .finally(() => this.isLoading = false);
                 },
 
                 updateScreenSize() {
@@ -136,11 +156,17 @@
                 swipeLeft() {
                     const container = this.$refs.swiperContainer;
 
-                    container.scrollLeft -= this.offset;
+                    container.scrollBy({ left: (container.dir === 'rtl' || document.dir === 'rtl' ? 1 : -1) * (this.presentation.layout ? container.clientWidth : this.offset), behavior: this.presentation.scroll_motion === 'motion-none' || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'auto' });
                 },
 
                 swipeRight() {
                     const container = this.$refs.swiperContainer;
+
+                    if (this.presentation.layout) {
+                        container.scrollBy({ left: (document.dir === 'rtl' ? -1 : 1) * container.clientWidth, behavior: this.presentation.scroll_motion === 'motion-none' || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'auto' });
+
+                        return;
+                    }
 
                     // Check if scroll reaches the end
                     if (container.scrollLeft + container.clientWidth >= container.scrollWidth) {

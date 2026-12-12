@@ -7,6 +7,7 @@
 
     <x-admin::appearance.sections.editor
         :sections="$sections"
+        :has-previous-design="$hasPreviousDesign"
         :section-types="$sectionTypes"
         :theme-name="$scopedThemeName"
         :channels="$channels->map(fn ($channel) => [
@@ -37,7 +38,9 @@
         :publish-url="$publishUrl"
         :discard-url="$discardUrl"
         :urls="$urls"
-    />
+    >
+        @include('admin::appearance.sections.templates')
+    </x-admin::appearance.sections.editor>
 
     {!! view_render_event('bagisto.admin.appearance.sections.index.after') !!}
 </x-admin::layouts>

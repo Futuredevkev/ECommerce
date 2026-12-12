@@ -1,5 +1,8 @@
 <!-- Header -->
-<h1 class="text-2xl font-medium max-md:py-4 max-md:text-base">
+<h1
+    class="text-2xl font-medium max-md:py-4 max-md:text-base"
+    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('checkout', 'summary'))
+>
     @lang('shop::app.checkout.onepage.summary.cart-summary')
 </h1>
 

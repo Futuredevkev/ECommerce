@@ -13,7 +13,9 @@ class OrderEventsHandler
      */
     public function onOrderPlaced($order): void
     {
-        Cart::removeBuyNowItemsFromBasket($order->cart_id);
+        if (! $order->isAwaitingCheckoutPayment()) {
+            Cart::removeBuyNowItemsFromBasket($order->cart_id);
+        }
     }
 
     /**
@@ -25,5 +27,6 @@ class OrderEventsHandler
     public function subscribe($events)
     {
         $events->listen('checkout.order.save.after', [self::class, 'onOrderPlaced']);
+        $events->listen('checkout.order.payment_reservation.confirmed', [self::class, 'onOrderPlaced']);
     }
 }

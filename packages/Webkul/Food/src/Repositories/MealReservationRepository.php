@@ -1,0 +1,164 @@
+<?php
+
+namespace Webkul\Food\Repositories;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Webkul\Core\Eloquent\Repository;
+use Webkul\Food\Contracts\MealReservation;
+
+class MealReservationRepository extends Repository
+{
+    /**
+     * Specify the reservation contract.
+     */
+    public function model(): string
+    {
+        return MealReservation::class;
+    }
+
+    /**
+     * Apply a local reservation transition with retries for conflicting row locks.
+     */
+    public function transaction(callable $operation): mixed
+    {
+        return DB::transaction($operation, 3);
+    }
+
+    /**
+     * Lock an existing channel row to serialize checkout even for a previously unused slot.
+     */
+    public function lockChannel(int $channelId): void
+    {
+        DB::table('channels')->where('id', $channelId)->lockForUpdate()->first();
+    }
+
+    /**
+     * Count confirmed reservations for the slots in the requested range.
+     */
+    public function occupancy(int $channelId, CarbonImmutable $first, CarbonImmutable $last): Collection
+    {
+        return $this->model->newQuery()
+            ->where('channel_id', $channelId)
+            ->whereBetween('slot_at', [$this->utc($first), $this->utc($last)])
+            ->where('status', '!=', 'cancelled')
+            ->get(['slot_at'])
+            ->countBy(fn ($reservation) => CarbonImmutable::parse($reservation->getRawOriginal('slot_at'), 'UTC')->timestamp);
+    }
+
+    /**
+     * Use a current row read while holding the channel lock.
+     */
+    public function occupied(int $channelId, CarbonImmutable $slot): int
+    {
+        return $this->model->newQuery()
+            ->where('channel_id', $channelId)
+            ->where('slot_at', $this->utc($slot))
+            ->where('status', '!=', 'cancelled')
+            ->lockForUpdate()
+            ->get(['id'])
+            ->count();
+    }
+
+    /**
+     * Check whether the cart has already consumed a reservation.
+     */
+    public function hasCart(int $cartId): bool
+    {
+        return $this->forCart($cartId) !== null;
+    }
+
+    /**
+     * Read the current reservation under the checkout lock.
+     */
+    public function forCart(int $cartId): ?MealReservation
+    {
+        return $this->model->newQuery()->where('cart_id', $cartId)->lockForUpdate()->first();
+    }
+
+    /**
+     * Serialize changes to an existing payment hold inside a database transaction.
+     */
+    public function forOrder(int $orderId): ?MealReservation
+    {
+        return $this->model->newQuery()->where('order_id', $orderId)->lockForUpdate()->first();
+    }
+
+    /**
+     * Process due payment holds in bounded batches.
+     */
+    public function eachDuePayment(callable $callback): void
+    {
+        $this->model->newQuery()->where('status', 'awaiting')
+            ->where('payment_expires_at', '<=', $this->utc(CarbonImmutable::now()))
+            ->eachById($callback, 100);
+    }
+
+    /**
+     * Save the provider's deadline as a UTC timestamp.
+     */
+    public function setPaymentDeadline(MealReservation $reservation, int $timestamp): void
+    {
+        $reservation->payment_expires_at = $this->utc(CarbonImmutable::createFromTimestampUTC($timestamp));
+        $reservation->save();
+    }
+
+    /**
+     * Store the chosen fulfillment mode and slot with the order.
+     */
+    public function reserve(int $orderId, ?int $cartId, int $channelId, CarbonImmutable $slot, string $mode, string $status = 'received'): MealReservation
+    {
+        return $this->create([
+            'order_id' => $orderId,
+            'cart_id' => $cartId,
+            'channel_id' => $channelId,
+            'slot_at' => $this->utc($slot),
+            'mode' => $mode,
+            'status' => $status,
+        ]);
+    }
+
+    /**
+     * Save the next fulfillment stage only if the order is still at the expected stage.
+     */
+    public function advance(int $orderId, string $current, string $next): bool
+    {
+        return (bool) $this->model->newQuery()->where('order_id', $orderId)
+            ->where('status', $current)
+            ->update(['status' => $next]);
+    }
+
+    /**
+     * Release a reservation when its order is cancelled before handoff.
+     */
+    public function release(int $orderId, callable $returnIngredients): void
+    {
+        DB::transaction(function () use ($orderId, $returnIngredients) {
+            $reservation = $this->model->newQuery()->where('order_id', $orderId)->lockForUpdate()->first();
+
+            if (! in_array($reservation?->status, ['awaiting', 'received', 'preparing', 'ready'], true)) {
+                return;
+            }
+
+            if (in_array($reservation->status, ['awaiting', 'received'], true)) {
+                $returnIngredients();
+            }
+
+            if ($reservation->status === 'awaiting') {
+                $reservation->cart_id = null;
+            }
+
+            $reservation->status = 'cancelled';
+            $reservation->save();
+        }, 3);
+    }
+
+    /**
+     * Format the UTC instant without relying on the application timezone.
+     */
+    protected function utc(CarbonImmutable $time): string
+    {
+        return $time->utc()->format('Y-m-d H:i:s');
+    }
+}

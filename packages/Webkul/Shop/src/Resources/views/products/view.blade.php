@@ -47,7 +47,7 @@
 @endPush
 
 <!-- Page Layout -->
-<x-shop::layouts>
+<x-shop::layouts storefront-area="product">
     <!-- Page Title -->
     <x-slot:title>
         {{ trim($product->meta_title) != "" ? $product->meta_title : $product->name }}
@@ -259,9 +259,13 @@
         </x-shop::accordion>
     </div>
 
-    <v-product-associations></v-product-associations>
+    <x-slot:storefrontRelated>
+        <v-product-associations></v-product-associations>
+    </x-slot:storefrontRelated>
 
-    {!! view_render_event('bagisto.shop.products.view.after', ['product' => $product]) !!}
+    <x-slot:storefrontAfter>
+        {!! view_render_event('bagisto.shop.products.view.after', ['product' => $product]) !!}
+    </x-slot:storefrontAfter>
 
     @pushOnce('scripts')
         <script
@@ -298,7 +302,10 @@
                                 {!! view_render_event('bagisto.shop.products.name.before', ['product' => $product]) !!}
 
                                 <div class="flex justify-between gap-4">
-                                    <h1 class="wrap-anywhere text-3xl font-medium max-sm:text-xl" v-pre>
+                                    <h1
+                                        class="wrap-anywhere text-3xl font-medium max-sm:text-xl" v-pre
+                                        @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('product', 'title'))
+                                    >
                                         {{ $product->name }}
                                     </h1>
 
@@ -411,6 +418,7 @@
                                             button-type="secondary-button"
                                             :loading="false"
                                             :title="trans('shop::app.products.view.add-to-cart')"
+                                            :style="\Illuminate\Support\Arr::toCssStyles(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('product', 'add_to_cart'))"
                                             :disabled="! $product->isSaleable(1)"
                                             ::loading="isStoring.addToCart"
                                             ::disabled="isStoring.addToCart"
@@ -439,6 +447,7 @@
                                             class="primary-button mt-5 w-full max-w-117.5 max-md:py-3 max-sm:mt-3 max-sm:rounded-lg max-sm:py-1.5"
                                             button-type="primary-button"
                                             :title="trans('shop::app.products.view.buy-now')"
+                                            :style="\Illuminate\Support\Arr::toCssStyles(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('product', 'buy_now'))"
                                             :disabled="! $product->isSaleable(1)"
                                             ::loading="isStoring.buyNow"
                                             @click="is_buy_now=1;"

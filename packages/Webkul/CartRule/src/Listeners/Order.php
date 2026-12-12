@@ -37,13 +37,38 @@ class Order
      */
     public function manageCartRule($order)
     {
-        if (! $order->discount_amount) {
+        if (! $this->usesPromotion($order)) {
             return;
         }
 
         $this->processCartRuleUsage($order);
 
         $this->processCouponUsage($order);
+    }
+
+    /**
+     * Return the promotion usage held by an order the gateway can no longer charge.
+     */
+    public function releaseReservedCartRule($order): void
+    {
+        $couponId = $order->payment?->additional['checkout_coupon_id'] ?? null;
+
+        if ($order->discount_amount || $couponId) {
+            $this->cartRuleRepository->releaseReservedUsage(
+                (string) $order->applied_cart_rule_ids,
+                $couponId,
+                $order->customer_id,
+            );
+        }
+    }
+
+    /**
+     * Count priced discounts and applied free delivery promotions with a coupon.
+     */
+    protected function usesPromotion($order): bool
+    {
+        return (bool) $order->discount_amount
+            || ($order->coupon_code && $this->cartRuleRepository->hasFreeShipping((string) $order->applied_cart_rule_ids));
     }
 
     /**
@@ -168,6 +193,11 @@ class Order
          * All limits validated under lock — safe to increment.
          */
         $coupon->increment('times_used');
+
+        if ($order->payment?->additional['checkout_reserved'] ?? false) {
+            $order->payment->additional += ['checkout_coupon_id' => $coupon->id];
+            $order->payment->save();
+        }
 
         if (! $order->customer_id) {
             return;

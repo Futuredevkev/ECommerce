@@ -43,7 +43,10 @@
                     @foreach ($menuItem->getChildren() as $subMenuItem)
                         <a href="{{ $subMenuItem->getUrl() }}">
                             <div class="flex justify-between px-6 py-5 border-t border-zinc-200 hover:bg-zinc-100 cursor-pointer max-md:p-4 max-md:border-0 max-md:py-3 max-md:px-0 {{ $subMenuItem->isActive() ? 'bg-zinc-100' : '' }}">
-                                <p class="flex items-center text-lg font-medium gap-x-4 max-sm:text-base">
+                                <p
+                                    class="flex items-center text-lg font-medium gap-x-4 max-sm:text-base"
+                                    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('account', 'navigation'))
+                                >
                                     <span class="{{ $subMenuItem->getIcon() }} text-2xl"></span>
 
                                     {{ $subMenuItem->getName() }}

@@ -36,12 +36,15 @@
 
     <!-- Storefront Sections -->
     @foreach ($sections as $section)
+        @continue($section->getTypeInstance()?->rendersInLayout())
+
         @php
             $data = $section->options;
 
-            $marks = ($preview ?? false)
-                && ! $section->getTypeInstance()?->rendersInLayout();
+            $marks = ($preview ?? false) && $section->exists;
         @endphp
+
+        @continue(in_array($section->type, \Webkul\Theme\SectionPlacement::TYPES, true) && ($data['placement'] ?? 'home') !== 'home')
 
         @if ($marks)
             <div
@@ -50,53 +53,7 @@
             >
         @endif
 
-        <!-- Static Content -->
-        @switch ($section->type)
-            @case (\Webkul\Theme\Enums\SectionTypeEnum::IMAGE_CAROUSEL->value)
-                <!-- Image Carousel -->
-                <x-shop::carousel
-                    :options="$section->getTypeInstance()?->sanitize((array) $data) ?? $data"
-                    aria-label="{{ trans('shop::app.home.index.image-carousel') }}"
-                />
-
-                @break
-            @case (\Webkul\Theme\Enums\SectionTypeEnum::STATIC_CONTENT->value)
-                <!-- Push Style -->
-                @if (! empty($data['css']))
-                    @push ('styles')
-                        <style>
-                            {!! bagisto_theme_storage()->resolveMarkup($data['css']) !!}
-                        </style>
-                    @endpush
-                @endif
-
-                <!-- Render HTML -->
-                @if (! empty($data['html']))
-                    {!! bagisto_theme_storage()->resolveMarkup($data['html']) !!}
-                @endif
-
-                @break
-            @case (\Webkul\Theme\Enums\SectionTypeEnum::CATEGORY_CAROUSEL->value)
-                <!-- Categories Carousel -->
-                <x-shop::categories.carousel
-                    :title="$data['title'] ?? ''"
-                    :src="route('shop.api.categories.index', array_merge((array) ($data['filters'] ?? []), $catalogQuery ?? []))"
-                    :navigation-link="route('shop.home.index')"
-                    aria-label="{{ trans('shop::app.home.index.categories-carousel') }}"
-                />
-
-                @break
-            @case (\Webkul\Theme\Enums\SectionTypeEnum::PRODUCT_CAROUSEL->value)
-                <!-- Product Carousel -->
-                <x-shop::products.carousel
-                    :title="$data['title'] ?? ''"
-                    :src="route('shop.api.products.index', array_merge((array) ($data['filters'] ?? []), $catalogQuery ?? []))"
-                    :navigation-link="route('shop.search.index', $data['filters'] ?? [])"
-                    aria-label="{{ trans('shop::app.home.index.product-carousel') }}"
-                />
-
-                @break
-        @endswitch
+        @include('shop::home.sections.block', ['data' => (array) $data])
 
         @if ($marks)
             </div>

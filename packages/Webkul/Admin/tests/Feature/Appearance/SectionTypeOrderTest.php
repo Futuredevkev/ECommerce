@@ -10,7 +10,10 @@ use Webkul\Core\Models\Channel;
 use Webkul\Theme\Enums\SectionTypeEnum;
 use Webkul\Theme\Exceptions\InvalidSectionType;
 use Webkul\Theme\Models\Section;
+use Webkul\Theme\Sections\Brand;
+use Webkul\Theme\Sections\Hero;
 use Webkul\Theme\Sections\ImageCarousel;
+use Webkul\Theme\Sections\NativeLayout;
 use Webkul\Theme\SectionSchema;
 
 use function Pest\Laravel\get;
@@ -40,9 +43,9 @@ function offeredCodes(string $themeCode = 'ordered'): array
 // Declared Order
 // ============================================================================
 
-it('should declare the default theme section types explicitly, in enum order', function () {
-    expect(config('themes.shop.default.customize.sections'))->toBe(SectionTypeEnum::cases())
-        ->and(offeredCodes('default'))->toBe(SectionTypeEnum::getValues());
+it('should offer the visual sections before the core sections in enum order', function () {
+    expect(config('themes.shop.default.customize.sections'))->toBe([Brand::class, NativeLayout::class, Hero::class, ...SectionTypeEnum::cases()])
+        ->and(offeredCodes('default'))->toBe(['brand', 'native_layout', 'hero', ...SectionTypeEnum::getValues()]);
 });
 
 it('should keep the enum order for a theme that declares no sections', function () {

@@ -3,6 +3,7 @@
 namespace Webkul\Shipping;
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Event;
 use Webkul\Checkout\Facades\Cart;
 
 class Shipping
@@ -21,7 +22,7 @@ class Shipping
      */
     public function collectRates()
     {
-        if (! Cart::getCart()) {
+        if (! $cart = Cart::getCart()) {
             return false;
         }
 
@@ -29,7 +30,10 @@ class Shipping
 
         $ratesList = [];
 
-        foreach (Config::get('carriers') as $shippingMethod) {
+        $carriers = Config::get('carriers');
+        $carriers = Event::until('checkout.shipping.carriers', [$cart, $carriers]) ?? $carriers;
+
+        foreach ($carriers as $shippingMethod) {
             $object = new $shippingMethod['class'];
 
             if ($rates = $object->calculate()) {

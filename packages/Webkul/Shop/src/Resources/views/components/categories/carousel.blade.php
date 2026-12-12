@@ -1,7 +1,15 @@
+@php
+    $presentation = (array) ($presentation ?? []);
+    $displayPresentation = (object) (\Illuminate\Support\Arr::only($presentation, ['layout', 'desktop', 'mobile', 'scroll_motion']) + [
+        'titleStyle' => \Webkul\Theme\SectionAppearance::elementStyleString($presentation['title_appearance'] ?? null, 64),
+    ]);
+@endphp
+
 <v-categories-carousel
     src="{{ $src }}"
     title="{{ $title }}"
     navigation-link="{{ $navigationLink ?? '' }}"
+    :presentation='@json($displayPresentation)'
 >
     <x-shop::shimmer.categories.carousel
         :count="8"
@@ -15,13 +23,25 @@
         id="v-categories-carousel-template"
     >
         <div
-            class="container mt-14 max-lg:px-8 max-md:mt-7 max-md:px-0! max-sm:mt-5"
+            class="container max-lg:px-8"
+            :class="presentation.layout ? 'storefront-catalog-section max-md:px-4!' : 'mt-14 max-md:mt-7 max-md:px-0! max-sm:mt-5'"
             v-if="! isLoading && categories?.length"
         >
+            <h2
+                class="font-dmserif text-3xl wrap-anywhere max-md:text-2xl"
+                :class="presentation.layout ? 'mb-6 md:mb-8' : 'mb-4 max-md:px-4'"
+                :style="presentation.titleStyle"
+                v-if="title"
+                v-text="title"
+            ></h2>
+
             <div class="relative">
                 <div
                     ref="swiperContainer"
                     class="scrollbar-hide flex gap-10 overflow-auto scroll-smooth max-lg:gap-4"
+                    :class="presentation.layout ? 'storefront-catalog-items' : ''"
+                    :data-layout="presentation.layout"
+                    :style="presentation.layout ? { '--catalog-desktop-columns': Number(presentation.desktop), '--catalog-mobile-columns': Number(presentation.mobile) } : null"
                 >
                     <div
                         class="grid min-w-30 max-w-30 grid-cols-1 justify-items-center gap-4 font-medium max-md:min-w-20 max-md:max-w-20 max-md:gap-2.5 max-md:first:ml-4 max-sm:min-w-15 max-sm:max-w-15 max-sm:gap-1.5"
@@ -63,6 +83,7 @@
 
                 <button
                     type="button"
+                    v-if="presentation.layout !== 'grid'"
                     class="icon-arrow-left-stylish absolute -left-10 top-9 flex h-12.5 w-12.5 cursor-pointer items-center justify-center rounded-full border border-black bg-white text-2xl transition hover:bg-black hover:text-white max-lg:-left-7 max-md:hidden"
                     aria-label="@lang('shop::app.components.carousel.previous')"
                     @click="swipeLeft"
@@ -71,6 +92,7 @@
 
                 <button
                     type="button"
+                    v-if="presentation.layout !== 'grid'"
                     class="icon-arrow-right-stylish absolute -right-6 top-9 flex h-12.5 w-12.5 cursor-pointer items-center justify-center rounded-full border border-black bg-white text-2xl transition hover:bg-black hover:text-white max-lg:-right-7 max-md:hidden"
                     aria-label="@lang('shop::app.components.carousel.next')"
                     @click="swipeRight"
@@ -92,11 +114,12 @@
         app.component('v-categories-carousel', {
             template: '#v-categories-carousel-template',
 
-            props: [
-                'src',
-                'title',
-                'navigationLink',
-            ],
+            props: {
+                src: String,
+                title: String,
+                navigationLink: String,
+                presentation: { type: Object, default: () => ({}) },
+            },
 
             data() {
                 return {
@@ -124,9 +147,9 @@
                             this.isLoading = false;
 
                             this.categories = response.data.data;
-                        }).catch(error => {
-                            console.log(error);
-                        });
+                        })
+                        .catch(() => this.categories = [])
+                        .finally(() => this.isLoading = false);
                 },
 
                 /**
@@ -135,7 +158,7 @@
                 swipeLeft() {
                     const container = this.$refs.swiperContainer;
 
-                    container.scrollLeft -= this.offset;
+                    container.scrollBy({ left: (document.dir === 'rtl' ? 1 : -1) * (this.presentation.layout ? container.clientWidth : this.offset), behavior: this.presentation.scroll_motion === 'motion-none' || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'auto' });
                 },
 
                 /**
@@ -144,7 +167,7 @@
                 swipeRight() {
                     const container = this.$refs.swiperContainer;
 
-                    container.scrollLeft += this.offset;
+                    container.scrollBy({ left: (document.dir === 'rtl' ? -1 : 1) * (this.presentation.layout ? container.clientWidth : this.offset), behavior: this.presentation.scroll_motion === 'motion-none' || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'auto' });
                 },
             },
         });

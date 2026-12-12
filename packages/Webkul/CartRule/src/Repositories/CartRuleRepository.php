@@ -17,6 +17,42 @@ use Webkul\Tax\Repositories\TaxCategoryRepository;
 class CartRuleRepository extends Repository
 {
     /**
+     * Identify free shipping among the cart rules applied to a priced order.
+     */
+    public function hasFreeShipping(string $ruleIds): bool
+    {
+        $ids = array_filter(explode(',', $ruleIds));
+
+        return $ids && $this->model->newQuery()->whereKey($ids)->where('free_shipping', true)->exists();
+    }
+
+    /**
+     * Return the rule and coupon counters held by an unpaid order.
+     */
+    public function releaseReservedUsage(string $ruleIds, ?int $couponId, ?int $customerId): void
+    {
+        foreach (array_unique(array_filter(explode(',', $ruleIds))) as $ruleId) {
+            $this->model->newQuery()->whereKey($ruleId)->where('times_used', '>', 0)->decrement('times_used');
+
+            if ($customerId) {
+                DB::table('cart_rule_customers')->where('cart_rule_id', $ruleId)
+                    ->where('customer_id', $customerId)->where('times_used', '>', 0)->decrement('times_used');
+            }
+        }
+
+        if (! $couponId) {
+            return;
+        }
+
+        DB::table('cart_rule_coupons')->where('id', $couponId)->where('times_used', '>', 0)->decrement('times_used');
+
+        if ($customerId) {
+            DB::table('cart_rule_coupon_usage')->where('cart_rule_coupon_id', $couponId)
+                ->where('customer_id', $customerId)->where('times_used', '>', 0)->decrement('times_used');
+        }
+    }
+
+    /**
      * Create a new repository instance.
      *
      * @return void

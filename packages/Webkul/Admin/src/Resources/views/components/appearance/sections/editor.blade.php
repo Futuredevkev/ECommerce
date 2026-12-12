@@ -1,6 +1,7 @@
 @props([
     'sections'     => [],
     'sectionTypes' => [],
+    'hasPreviousDesign' => false,
     'themeName'    => null,
     'channels'     => [],
     'channelId'    => null,
@@ -17,6 +18,7 @@
 <v-section-editor
     :sections='@json($sections)'
     :section-types='@json($sectionTypes)'
+    :initial-previous-design="@js($hasPreviousDesign)"
     :channels='@json($channels)'
     :locales='@json($locales)'
     publish-url="{{ $publishUrl }}"
@@ -118,6 +120,12 @@
                 </div>
             </div>
 
+            @if ($slot->isNotEmpty())
+                <div class="mt-4 max-h-[40vh] shrink-0 overflow-y-auto">
+                    {{ $slot }}
+                </div>
+            @endif
+
             <div class="mt-4 flex min-h-0 min-w-0 flex-1">
                 <div class="flex min-h-0 min-w-0 flex-1 gap-4 max-lg:flex-col">
                     <!-- Section List -->
@@ -166,6 +174,8 @@
                                 item-key="id"
                                 handle=".section-handle"
                                 :move="canMove"
+                                :disabled="isBusy || ! canEdit"
+                                @start="orderBeforeMove = items.slice()"
                                 @end="persistOrder"
                             >
                                 <template #item="{ element }">
@@ -187,6 +197,7 @@
                                         <button
                                             type="button"
                                             class="min-w-0 flex-1 text-left ltr:pr-1 rtl:pl-1"
+                                            :disabled="element.pending_removal"
                                             @click="select(element)"
                                         >
                                             <span class="flex items-center gap-1">
@@ -209,6 +220,26 @@
                                             </span>
                                         </button>
 
+                                        @if (bouncer()->hasPermission('appearance.sections.edit'))
+                                            <template v-if="! element.is_pinned">
+                                                <button
+                                                    type="button"
+                                                    class="shrink-0 px-1 disabled:opacity-30"
+                                                    :aria-label="@js(trans('admin::storefront.move-up')) + ' ' + element.name"
+                                                    :disabled="isBusy || ! canMoveBy(element, -1)"
+                                                    @click="moveBy(element, -1)"
+                                                >↑</button>
+
+                                                <button
+                                                    type="button"
+                                                    class="shrink-0 px-1 disabled:opacity-30"
+                                                    :aria-label="@js(trans('admin::storefront.move-down')) + ' ' + element.name"
+                                                    :disabled="isBusy || ! canMoveBy(element, 1)"
+                                                    @click="moveBy(element, 1)"
+                                                >↓</button>
+                                            </template>
+                                        @endif
+
                                         <!--
                                             A labelled switch rather than an icon: the section list is the
                                             only place a hidden section can be brought back, so the control
@@ -222,6 +253,7 @@
                                                 ? '@lang('admin::app.appearance.sections.edit.active')'
                                                 : '@lang('admin::app.appearance.sections.edit.inactive')'"
                                             @click.stop="toggleStatus(element)"
+                                            :disabled="element.pending_removal || ! canEdit"
                                         >
                                             <span
                                                 class="absolute top-0.5 h-4 w-4 rounded-full border border-gray-300 bg-white transition-all ltr:left-0.5 rtl:right-0.5"
@@ -300,6 +332,23 @@
                             </div>
                         </div>
 
+                        <form class="flex items-end gap-2 border-b px-4 py-2 dark:border-gray-800" @submit.prevent="previewPage">
+                            <label class="grid flex-1 gap-1 text-xs font-medium">
+                                @lang('admin::storefront.page-path')
+
+                                <input
+                                    type="text"
+                                    v-model="pagePath"
+                                    placeholder="/"
+                                    class="w-full rounded border px-2 py-1 dark:border-gray-800 dark:bg-gray-900"
+                                />
+                            </label>
+
+                            <button type="submit" class="secondary-button">
+                                @lang('admin::storefront.preview')
+                            </button>
+                        </form>
+
                         <div
                             class="relative min-h-0 flex-1 overflow-hidden bg-gray-100 p-4 dark:bg-gray-950"
                             ref="previewStage"
@@ -311,7 +360,7 @@
                                 <iframe
                                     class="border-0 bg-white"
                                     ref="preview"
-                                    :src="previewUrl"
+                                    :src="frameUrl"
                                     :style="frameStyle"
                                     @load="onPreviewLoad"
                                 ></iframe>
@@ -473,6 +522,7 @@
             props: [
                 'sections',
                 'sectionTypes',
+                'initialPreviousDesign',
                 'channels',
                 'channelId',
                 'locales',
@@ -498,11 +548,19 @@
                 window.removeEventListener('message', this.onPreviewMessage);
 
                 this.stageObserver?.disconnect();
+
+                clearTimeout(this.draftTimer);
             },
 
             data() {
                 return {
                     items: this.sections ?? [],
+
+                    hasPreviousDesign: this.initialPreviousDesign,
+
+                    orderBeforeMove: [],
+
+                    canEdit: @js((bool) bouncer()->hasPermission('appearance.sections.edit')),
 
                     channel: Number(this.channelId),
 
@@ -524,6 +582,10 @@
 
                     previewRetries: 0,
 
+                    pagePath: '/',
+
+                    pagePreviewUrl: '',
+
                     drawerWidth: 480,
 
                     active: null,
@@ -535,6 +597,12 @@
                     newType: null,
 
                     draftTimer: null,
+
+                    pendingDraft: null,
+
+                    draftSave: Promise.resolve(true),
+
+                    savingDraft: false,
 
                     devices: [
                         { key: 'desktop', label: "@lang('admin::app.appearance.sections.index.desktop')" },
@@ -556,7 +624,14 @@
                  * Path the frame is supposed to be sitting on.
                  */
                 previewPath() {
-                    return new URL(this.previewUrl, window.location.origin).pathname;
+                    return new URL(this.frameUrl, window.location.origin).pathname;
+                },
+
+                /**
+                 * Choose between the home preview and an authorized storefront page.
+                 */
+                frameUrl() {
+                    return this.pagePreviewUrl || this.previewUrl;
                 },
 
                 /**
@@ -636,10 +711,10 @@
                  * sections and may run a different theme, so this follows the theme that
                  * channel actually runs rather than staying on this one.
                  */
-                switchChannel() {
+                async switchChannel() {
                     const target = this.channels.find(option => option.id === this.channel);
 
-                    if (target) {
+                    if (target && await this.saveDraft()) {
                         window.location.href = target.url;
                     }
                 },
@@ -648,10 +723,10 @@
                  * Reload the editor against another locale. A section's content is stored
                  * per locale, so the whole editor and its preview move together.
                  */
-                switchLocale() {
+                async switchLocale() {
                     const target = this.locales.find(option => option.code === this.locale);
 
-                    if (target) {
+                    if (target && await this.saveDraft()) {
                         window.location.href = target.url;
                     }
                 },
@@ -659,7 +734,9 @@
                 /**
                  * Open a section for editing.
                  */
-                select(section) {
+                async select(section) {
+                    await this.saveDraft();
+
                     this.activeId = section.id;
 
                     this.active = section;
@@ -670,6 +747,10 @@
 
                     this.$axios.get(this.actionFor(section.id, 'fields'))
                         .then(response => {
+                            if (this.activeId !== section.id) {
+                                return;
+                            }
+
                             this.fields = response.data.schema;
 
                             this.options = response.data.options ?? {};
@@ -866,7 +947,7 @@
                     ) {
                         this.previewRetries++;
 
-                        frame.src = this.previewUrl;
+                        frame.src = this.frameUrl;
 
                         return;
                     }
@@ -905,6 +986,7 @@
                 onPreviewMessage(event) {
                     if (
                         event.origin !== window.location.origin
+                        || event.source !== this.$refs.preview?.contentWindow
                         || event.data?.type !== 'section-selected'
                         || ! this.isPanelOpen
                     ) {
@@ -923,6 +1005,16 @@
                  * Debounced so that typing does not post on every keystroke.
                  */
                 queueDraft() {
+                    if (! this.active) {
+                        return;
+                    }
+
+                    this.pendingDraft = {
+                        section: this.active,
+                        url: this.actionFor(this.active.id, 'draft'),
+                        options: JSON.parse(JSON.stringify(this.options)),
+                    };
+
                     clearTimeout(this.draftTimer);
 
                     this.draftTimer = setTimeout(() => this.saveDraft(), 600);
@@ -932,17 +1024,37 @@
                  * Write the current options to the section's draft.
                  */
                 saveDraft() {
-                    if (! this.active) {
-                        return;
+                    if (! this.pendingDraft) {
+                        return this.draftSave;
                     }
 
-                    this.$axios.post(this.actionFor(this.active.id, 'draft'), { options: this.options })
-                        .then(response => {
-                            this.active.has_draft = response.data.has_draft;
+                    clearTimeout(this.draftTimer);
+                    const { section, url, options } = this.pendingDraft;
+                    this.pendingDraft = null;
+                    this.savingDraft = true;
 
+                    const request = this.draftSave
+                        .then(() => this.$axios.post(url, { options }))
+                        .then(response => {
+                            section.has_draft = response.data.has_draft;
                             this.reloadPreview();
+
+                            return true;
                         })
-                        .catch(error => this.sectionError(error, this.active));
+                        .catch(error => {
+                            this.sectionError(error, section);
+
+                            return false;
+                        })
+                        .finally(() => {
+                            if (this.draftSave === request) {
+                                this.savingDraft = false;
+                            }
+                        });
+
+                    this.draftSave = request;
+
+                    return request;
                 },
 
                 /**
@@ -955,10 +1067,38 @@
                 },
 
                 /**
+                 * Whether a neighboring position accepts this section.
+                 */
+                canMoveBy(section, step) {
+                    const index = this.items.findIndex(item => item.id === section.id);
+                    const neighbor = this.items[index + step];
+
+                    return neighbor && ! neighbor.is_pinned;
+                },
+
+                /**
+                 * Move a section one position using the same draft action as dragging.
+                 */
+                moveBy(section, step) {
+                    if (! this.canMoveBy(section, step)) {
+                        return;
+                    }
+
+                    this.orderBeforeMove = this.items.slice();
+
+                    const index = this.items.findIndex(item => item.id === section.id);
+                    this.items.splice(index, 1);
+                    this.items.splice(index + step, 0, section);
+                    this.persistOrder();
+                },
+
+                /**
                  * Persist the order after a drag, then refresh the preview so the frame
                  * matches the list.
                  */
                 persistOrder() {
+                    this.isBusy = true;
+
                     this.$axios.post(this.reorderUrl, { sections: this.items.map(section => section.id) })
                         .then(response => {
                             this.items.forEach(section => {
@@ -969,7 +1109,11 @@
 
                             this.reloadPreview();
                         })
-                        .catch(error => this.flashError(error));
+                        .catch(error => {
+                            this.items = this.orderBeforeMove;
+                            this.flashError(error);
+                        })
+                        .finally(() => this.isBusy = false);
                 },
 
                 /**
@@ -1028,7 +1172,7 @@
                         agree: () => {
                             this.$axios.post(this.actionFor(section.id, 'delete'), { _method: 'DELETE' })
                                 .then(response => {
-                                    this.items = this.items.filter(item => item.id !== section.id);
+                                    Object.assign(section, response.data.section);
 
                                     if (this.activeId === section.id) {
                                         this.$refs.editDrawer.close();
@@ -1053,15 +1197,21 @@
                 /**
                  * Publish every section that holds unpublished edits.
                  */
-                publishAll() {
-                    this.runOnAll(this.publishUrl);
+                async publishAll() {
+                    if (await this.saveDraft() && await this.runOnAll(this.publishUrl)) {
+                        this.hasPreviousDesign = true;
+                    }
                 },
 
                 /**
                  * Throw away every unpublished edit.
                  */
-                discardAll() {
+                async discardAll() {
                     const active = this.active;
+
+                    clearTimeout(this.draftTimer);
+                    this.pendingDraft = null;
+                    await this.draftSave;
 
                     this.runOnAll(this.discardUrl)
                         .then(() => {
@@ -1080,7 +1230,7 @@
                  */
                 runOnAll(url) {
                     if (! this.pendingCount) {
-                        return Promise.resolve();
+                        return Promise.resolve(false);
                     }
 
                     this.isBusy = true;
@@ -1092,8 +1242,14 @@
                             }
 
                             this.reloadPreview();
+
+                            return true;
                         })
-                        .catch(error => this.flashError(error))
+                        .catch(error => {
+                            this.flashError(error);
+
+                            return false;
+                        })
                         .finally(() => this.isBusy = false);
                 },
 
@@ -1160,8 +1316,35 @@
                     try {
                         this.$refs.preview?.contentWindow?.location.reload();
                     } catch (error) {
-                        this.$refs.preview.src = this.previewUrl;
+                        this.$refs.preview.src = this.frameUrl;
                     }
+                },
+
+                /**
+                 * Request a protected preview of a local storefront page.
+                 */
+                previewPage() {
+                    const path = this.pagePath.trim().replace(/^\/+|\/+$/g, '');
+
+                    if (! path) {
+                        this.pagePreviewUrl = '';
+                        this.reloadPreview();
+
+                        return;
+                    }
+
+                    if (! /^[\p{L}\p{N}\p{M}_-]+(?:\/[\p{L}\p{N}\p{M}_-]+)*$/u.test(path)) {
+                        this.flashError({ message: @js(trans('admin::storefront.invalid-page')) });
+
+                        return;
+                    }
+
+                    const url = new URL(this.previewUrl, window.location.origin);
+                    const base = url.pathname.slice(0, url.pathname.lastIndexOf('/') + 1);
+                    url.pathname = base + path;
+                    url.searchParams.set('design_preview', '1');
+                    this.pagePreviewUrl = url.href;
+                    this.reloadPreview();
                 },
             },
         });

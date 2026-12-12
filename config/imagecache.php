@@ -1,5 +1,6 @@
 <?php
 
+use Webkul\Shop\CacheFilters\Hero;
 use Webkul\Shop\CacheFilters\Large;
 use Webkul\Shop\CacheFilters\Medium;
 use Webkul\Shop\CacheFilters\Small;
@@ -66,6 +67,7 @@ return [
         'small' => Small::class,
         'medium' => Medium::class,
         'large' => Large::class,
+        'hero' => Hero::class,
     ],
 
     /*

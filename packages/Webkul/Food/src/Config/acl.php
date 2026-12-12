@@ -1,0 +1,16 @@
+<?php
+
+return [
+    [
+        'key' => 'sales.orders.meal_status',
+        'name' => 'food::app.title',
+        'route' => 'admin.sales.orders.meal_status',
+        'sort' => 4,
+    ],
+    [
+        'key' => 'catalog.food_modifiers',
+        'name' => 'food::app.modifiers',
+        'route' => ['admin.catalog.food_modifiers.index', 'admin.catalog.food_modifiers.store', 'admin.catalog.food_modifiers.ingredients'],
+        'sort' => 6,
+    ],
+];

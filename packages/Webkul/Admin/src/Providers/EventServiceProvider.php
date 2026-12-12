@@ -41,6 +41,10 @@ class EventServiceProvider extends ServiceProvider
             [Order::class, 'afterCreated'],
         ],
 
+        'checkout.order.payment_reservation.confirmed' => [
+            [Order::class, 'afterCreated'],
+        ],
+
         'sales.order.cancel.after' => [
             [Order::class, 'afterCanceled'],
         ],

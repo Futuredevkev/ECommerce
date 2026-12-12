@@ -5,7 +5,7 @@ namespace Webkul\Theme\Sections;
 use Webkul\Theme\Enums\SectionTypeEnum;
 use Webkul\Theme\SectionSchema;
 
-class ProductCarousel extends SectionType
+class ProductCarousel extends CatalogCarousel
 {
     /**
      * Code the section is stored under.
@@ -36,6 +36,7 @@ class ProductCarousel extends SectionType
                 'add_label' => $this->label('add-filter-btn'),
                 'keys' => $this->filterKeys(),
             ],
+            ...$this->layoutFields(),
         ];
     }
 

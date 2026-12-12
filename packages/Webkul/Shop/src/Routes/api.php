@@ -26,13 +26,19 @@ Route::group(['prefix' => 'api'], function () {
 
         Route::get('tree', 'tree')->name('shop.api.categories.tree');
 
-        Route::get('attributes', 'getAttributes')->name('shop.api.categories.attributes');
+        Route::get('attributes', 'getAttributes')
+            ->middleware('preview')
+            ->name('shop.api.categories.attributes');
 
         Route::get('attributes/{attribute_id}/options', 'getAttributeOptions')
             ->whereNumber('attribute_id')
+            ->middleware('preview')
             ->name('shop.api.categories.attribute_options');
 
-        Route::get('max-price/{id?}', 'getProductMaxPrice')->name('shop.api.categories.max_price');
+        Route::get('max-price/{id?}', 'getProductMaxPrice')
+            ->whereNumber('id')
+            ->middleware('preview')
+            ->name('shop.api.categories.max_price');
     });
 
     Route::controller(ProductController::class)->prefix('products')->group(function () {

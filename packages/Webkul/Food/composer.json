@@ -1,0 +1,10 @@
+{
+    "name": "bagisto/laravel-food",
+    "description": "Optional meal customization and local fulfillment for Bagisto",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Webkul\\Food\\": "src/"
+        }
+    }
+}

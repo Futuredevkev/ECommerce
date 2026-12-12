@@ -1349,10 +1349,12 @@ return [
             'admin.appearance.sections.status',
             'admin.appearance.sections.draft',
             'admin.appearance.sections.publish',
+            'admin.appearance.sections.restore',
             'admin.appearance.sections.discard',
             'admin.appearance.sections.reorder',
             'admin.appearance.sections.media',
             'admin.appearance.sections.fields',
+            'admin.appearance.sections.apply_template',
         ],
         'sort' => 2,
     ], [

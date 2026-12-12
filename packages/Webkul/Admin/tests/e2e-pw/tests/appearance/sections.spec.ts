@@ -57,6 +57,30 @@ test.describe("section management", () => {
         });
     }
 
+    test("should preview publish and recover a storefront template", async () => {
+        const previousAccent = await sectionsPage.publishedAccent();
+        const accent = previousAccent === "#704467" ? "#2d6946" : "#704467";
+
+        await sectionsPage.open();
+        await sectionsPage.applyTemplate("mesa");
+        await sectionsPage.expectTemplateInPreview();
+        await sectionsPage.changeTemplateAccent(accent);
+        await sectionsPage.expectPublishedAccent(previousAccent);
+        await sectionsPage.moveSectionUp("Product Carousel");
+        await sectionsPage.expectOrderedBefore(
+            "Product Carousel",
+            "Category Carousel",
+            true,
+        );
+        await sectionsPage.openPageLayout();
+        await sectionsPage.reorderNativeCatalog();
+        await sectionsPage.closeSection();
+        await sectionsPage.publishAll();
+        await sectionsPage.expectPublishedAccent(accent);
+        await sectionsPage.restorePreviousDesign();
+        await sectionsPage.expectPublishedAccent(previousAccent);
+    });
+
     test("should hold typed content as a draft until it is published", async () => {
         const name = sectionName();
         const title = `Title ${uniqueStamp()}`;

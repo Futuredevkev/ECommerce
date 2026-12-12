@@ -17,28 +17,30 @@
     @endif
 @endPush
 
-<x-shop::layouts>
+<x-shop::layouts storefront-area="category">
     <!-- Page Title -->
     <x-slot:title>
         {{ trim($category->meta_title) != "" ? $category->meta_title : $category->name }}
     </x-slot>
 
-    {!! view_render_event('bagisto.shop.categories.view.banner_path.before') !!}
+    <x-slot:storefrontIntro>
+        {!! view_render_event('bagisto.shop.categories.view.banner_path.before') !!}
 
-    <!-- Hero Image -->
-    @if ($category->banner_path)
-        <div class="container mt-8 px-15 max-lg:px-8 max-md:mt-4 max-md:px-4">
-            <x-shop::media.images.lazy
-                class="aspect-4/1 max-h-full max-w-full rounded-xl"
-                src="{{ $category->banner_url }}"
-                alt="{{ $category->banner_alt ?: $category->name }}"
-                width="1320"
-                height="300"
-            />
-        </div>
-    @endif
+        <!-- Hero Image -->
+        @if ($category->banner_path)
+            <div class="container mt-8 px-15 max-lg:px-8 max-md:mt-4 max-md:px-4">
+                <x-shop::media.images.lazy
+                    class="aspect-4/1 max-h-full max-w-full rounded-xl"
+                    src="{{ $category->banner_url }}"
+                    alt="{{ $category->banner_alt ?: $category->name }}"
+                    width="1320"
+                    height="300"
+                />
+            </div>
+        @endif
 
-    {!! view_render_event('bagisto.shop.categories.view.banner_path.after') !!}
+        {!! view_render_event('bagisto.shop.categories.view.banner_path.after') !!}
+    </x-slot:storefrontIntro>
 
     @php
         $isDescriptionBelowProducts = core()->getConfigData('catalog.products.category_view_page.description_position') === 'bottom';
@@ -198,6 +200,9 @@
         </script>
 
         <script type="module">
+            const previewQuery = @js(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::catalogQuery());
+            const pagePreviewQuery = @js(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::pageQuery());
+
             app.component('v-category', {
                 template: '#v-category-template',
 
@@ -245,7 +250,7 @@
                      * The request parameters as a query string, which the page url follows.
                      */
                     queryString() {
-                        return this.jsonToQueryString(this.queryParams);
+                        return this.jsonToQueryString({ ...this.queryParams, ...pagePreviewQuery });
                     },
                 },
 
@@ -291,7 +296,7 @@
                         const requestedQuery = this.queryString;
 
                         this.$axios.get("{{ route('shop.api.products.index', ['category_id' => $category->id]) }}", {
-                            params: this.queryParams
+                            params: { ...this.queryParams, ...previewQuery },
                         })
                             .then(response => {
                                 if (requestedQuery !== this.queryString) {
@@ -320,7 +325,7 @@
 
                         const requestedQuery = this.queryString;
 
-                        this.$axios.get(this.links.next)
+                        this.$axios.get(this.links.next, { params: previewQuery })
                             .then(response => {
                                 if (requestedQuery !== this.queryString) {
                                     return;

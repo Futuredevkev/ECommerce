@@ -35,6 +35,7 @@ class CartItemResource extends JsonResource
             'base_image' => $this->getTypeInstance()->getBaseImage($this),
             'product_url_key' => $this->product->url_key,
             'options' => $this->formatAdditionalAttributes(),
+            'edit_options_url' => $this->type === 'dish' ? route('shop.checkout.food_modifiers.edit', $this->id) : null,
             'can_change_qty' => $this->product ? $this->product->getTypeInstance()->showQuantityBox() : false,
         ];
     }

@@ -15,6 +15,7 @@ use Webkul\Theme\Contracts\Section;
 use Webkul\Theme\Repositories\SectionRepository;
 use Webkul\Theme\Sections\SectionType;
 use Webkul\Theme\SectionSchema;
+use Webkul\Theme\StorefrontTemplates;
 use Webkul\Theme\ThemeCatalog;
 
 class SectionController extends Controller
@@ -57,6 +58,8 @@ class SectionController extends Controller
             'channels' => core()->getAllChannels(),
             'locales' => $channel->locales,
             'sections' => $this->editableSections($code, $channel->id),
+            'templates' => app(StorefrontTemplates::class)->catalog($code),
+            'hasPreviousDesign' => $this->sectionRepository->hasPreviousDesign($channel->id, $code),
             'sectionTypes' => $this->sectionSchema->types($code)
                 ->map(fn (SectionType $type) => $type->toArray())
                 ->values()
@@ -185,14 +188,15 @@ class SectionController extends Controller
     {
         $this->sectionOrFail($id);
 
-        Event::dispatch('section.delete.before', $id);
+        Event::dispatch('section.draft.save.before', $id);
 
-        $this->sectionRepository->delete($id);
+        $section = $this->sectionRepository->stageRemoval($id);
 
-        Event::dispatch('section.delete.after', $id);
+        Event::dispatch('section.draft.save.after', $section);
 
         return new JsonResponse([
-            'message' => trans('admin::app.appearance.sections.delete-success'),
+            'section' => $this->sectionRow($section),
+            'message' => trans('admin::app.appearance.sections.update-success'),
         ], 200);
     }
 
@@ -248,11 +252,13 @@ class SectionController extends Controller
      */
     public function uploadMedia(int $id): JsonResponse
     {
-        $this->validate(request(), [
-            'file' => 'required|mimes:bmp,jpeg,jpg,png,webp,mp4,webm,ogg|max:51200',
-        ]);
+        $section = $this->sectionOrFail($id);
 
-        $this->sectionOrFail($id);
+        $this->validate(request(), [
+            'file' => in_array($section->type, ['brand', 'hero'], true)
+                ? 'required|mimes:bmp,jpeg,jpg,png,webp|max:10240|dimensions:max_width=6000,max_height=6000'
+                : 'required|mimes:bmp,jpeg,jpg,png,webp,mp4,webm,ogg|max:51200',
+        ]);
 
         Event::dispatch('section.media.upload.before', $id);
 
@@ -279,7 +285,7 @@ class SectionController extends Controller
 
         $drafted->each(fn ($section) => Event::dispatch('section.update.before', $section->id));
 
-        $published = $this->sectionRepository->publishDrafts($drafted);
+        $published = $this->sectionRepository->publishDesign($channel->id, $code);
 
         $published->each(fn ($section) => Event::dispatch('section.update.after', $section));
 
@@ -288,6 +294,68 @@ class SectionController extends Controller
             'sections' => $this->editableSections($code, $channel->id),
             'message' => trans('admin::app.appearance.sections.update-success'),
         ]);
+    }
+
+    /**
+     * Stage a built-in layout or an empty home page for the selected channel.
+     */
+    public function applyTemplate(string $code, StorefrontTemplates $templates): RedirectResponse
+    {
+        abort_unless(bouncer()->hasPermission('appearance.sections.create'), 403);
+
+        $channel = $this->customizableChannel($code);
+        $validated = request()->validate([
+            'template' => ['required', Rule::in(['blank', ...array_keys($templates->catalog($code))])],
+            'confirmed' => ['exclude_unless:template,blank', 'required', 'accepted'],
+        ]);
+
+        $scope = [
+            'code' => $code,
+            'channel' => $channel->code,
+            'locale' => $this->requestedLocale($channel)->code,
+        ];
+
+        Event::dispatch('section.template.apply.before', [$channel, $validated['template']]);
+
+        $sections = $this->sectionRepository->stageTemplate(
+            $channel->id,
+            $code,
+            $validated['template'] === 'blank' ? null : $validated['template'],
+            $channel->locales->pluck('code')->push($this->requestedLocale($channel)->code)->unique(),
+            $channel->name,
+        );
+
+        Event::dispatch('section.template.apply.after', [$channel, $sections]);
+
+        return redirect()->route('admin.appearance.sections.index', $scope)
+            ->with('success', trans($validated['template'] === 'blank'
+                ? 'admin::storefront.start-blank'
+                : 'admin::storefront.applied'));
+    }
+
+    /**
+     * Recover the last public snapshot of the selected design.
+     */
+    public function restore(string $code): RedirectResponse
+    {
+        $this->themeOrFail($code);
+        $channel = $this->customizableChannel($code);
+
+        request()->validate(['confirmed' => 'accepted']);
+
+        Event::dispatch('section.publication.restore.before', $channel);
+
+        $restored = $this->sectionRepository->restoreDesign($channel->id, $code);
+
+        $restored->each(fn ($section) => Event::dispatch('section.update.after', $section));
+
+        Event::dispatch('section.publication.restore.after', [$channel, $restored]);
+
+        return redirect()->route('admin.appearance.sections.index', [
+            'code' => $code,
+            'channel' => $channel->code,
+            'locale' => $this->requestedLocale($channel)->code,
+        ])->with('success', trans('admin::storefront.restored'));
     }
 
     /**
@@ -361,10 +429,17 @@ class SectionController extends Controller
     {
         $this->validate(request(), [
             'sections' => 'required|array|min:1',
-            'sections.*' => 'required|integer',
+            'sections.*' => 'required|integer|distinct',
         ]);
 
         $sections = $this->sectionRepository->findWhereIn('id', request()->input('sections'));
+
+        abort_if(
+            $sections->count() !== count(request()->input('sections'))
+            || $sections->pluck('channel_id')->unique()->count() !== 1
+            || $sections->pluck('theme_code')->unique()->count() !== 1,
+            422,
+        );
 
         abort_if(
             $sections->contains(fn ($section) => ! $this->isCustomizable($section)),
@@ -482,7 +557,8 @@ class SectionController extends Controller
      */
     protected function isCustomizable($section): bool
     {
-        return $this->themeCatalog->isActive((string) $section->theme_code, (int) $section->channel_id);
+        return $section->removal !== 'published'
+            && $this->themeCatalog->isActive((string) $section->theme_code, (int) $section->channel_id);
     }
 
     /**
@@ -516,7 +592,12 @@ class SectionController extends Controller
                 'channel_id' => $channelId,
                 'theme_code' => $themeCode,
             ])
-            ->sortBy(fn ($section) => $this->isPinned($section) ? 1 : 0)
+            ->reject(fn ($section) => $section->removal === 'published')
+            ->sortBy([
+                fn ($first, $second) => $this->isPinned($first) <=> $this->isPinned($second),
+                fn ($first, $second) => ($first->draft_sort_order ?? $first->sort_order) <=> ($second->draft_sort_order ?? $second->sort_order),
+                'id',
+            ])
             ->map(fn ($section) => $this->sectionRow($section))
             ->values()
             ->toArray();
@@ -565,7 +646,7 @@ class SectionController extends Controller
                 'theme_code' => $themeCode,
                 'channel_id' => $channelId,
             ])
-            ->filter(fn ($section) => $section->id !== $ignoreId);
+            ->filter(fn ($section) => $section->id !== $ignoreId && $section->removal !== 'published');
 
         if ($existing->isEmpty()) {
             return;
@@ -599,7 +680,8 @@ class SectionController extends Controller
             'id' => $section->id,
             'name' => $section->name,
             'type' => $section->type,
-            'status' => (bool) ($section->draft_status ?? $section->status),
+            'status' => $section->removal !== 'pending' && (bool) ($section->draft_status ?? $section->status),
+            'pending_removal' => $section->removal === 'pending',
             'has_draft' => $this->sectionRepository->hasDraft($section),
             'is_pinned' => $this->isPinned($section),
         ];

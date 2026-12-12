@@ -3,6 +3,7 @@
 namespace Webkul\Category\Repositories;
 
 use Illuminate\Container\Container;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -64,7 +65,8 @@ class CategoryRepository extends Repository
 
                     break;
                 case 'parent_id':
-                    $parentIds = array_filter(array_map('trim', explode(',', $value)));
+                    $values = is_array($value) ? $value : explode(',', (string) $value);
+                    $parentIds = array_filter($values, fn ($id) => (is_int($id) || is_string($id)) && ctype_digit(trim((string) $id)));
                     $queryBuilder->whereIn('categories.parent_id', $parentIds);
 
                     break;
@@ -141,6 +143,14 @@ class CategoryRepository extends Repository
         }
 
         return $category;
+    }
+
+    /**
+     * Set the category's storefront filters without changing its content or media.
+     */
+    public function setFilterableAttributes(int $id, array $attributes): void
+    {
+        $this->findOrFail($id)->filterableAttributes()->sync($attributes);
     }
 
     /**
@@ -337,13 +347,14 @@ class CategoryRepository extends Repository
 
         foreach ($data[$type] as $imageId => $image) {
             $file = $type.'.'.$imageId;
+            $upload = $image instanceof UploadedFile ? $image : request()->file($file);
 
-            if (request()->hasFile($file)) {
+            if ($upload instanceof UploadedFile && $upload->isValid()) {
                 if ($category->{$type}) {
                     Storage::delete($category->{$type});
                 }
 
-                $encoded = image_manager()->fromUpload(request()->file($file))->toWebp()->toBytes();
+                $encoded = image_manager()->fromUpload($upload)->toWebp()->toBytes();
 
                 $category->{$type} = $this->mediaFileName->resolve(
                     'categories/'.$category->id,

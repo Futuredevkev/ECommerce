@@ -6,6 +6,7 @@
 @endPush
 
 <x-shop::layouts
+    storefront-area="cart"
     :has-header="false"
     :has-feature="false"
     :has-footer="false"
@@ -15,37 +16,38 @@
         @lang('shop::app.checkout.cart.index.cart')
     </x-slot>
 
-    {!! view_render_event('bagisto.shop.checkout.cart.header.before') !!}
+    <x-slot:storefrontIntro>
+        {!! view_render_event('bagisto.shop.checkout.cart.header.before') !!}
 
-    <!-- Page Header -->
-    <div class="flex flex-wrap">
-        <div class="flex w-full justify-between border border-b border-l-0 border-r-0 border-t-0 px-15 py-4 max-lg:px-8 max-md:px-4">
-            <div class="flex items-center gap-x-14 max-1180:gap-x-9">
-                {!! view_render_event('bagisto.shop.checkout.cart.logo.before') !!}
+        <!-- Page Header -->
+        <div class="flex flex-wrap">
+            <div class="flex w-full justify-between border border-b border-l-0 border-r-0 border-t-0 px-15 py-4 max-lg:px-8 max-md:px-4">
+                <div class="flex items-center gap-x-14 max-1180:gap-x-9">
+                    {!! view_render_event('bagisto.shop.checkout.cart.logo.before') !!}
 
-                <a
-                    href="{{ route('shop.home.index') }}"
-                    class="flex min-h-7.5"
-                    aria-label="@lang('shop::app.checkout.cart.index.bagisto')"
-                >
-                    <img
-                        src="{{ core()->getCurrentChannel()->logo_url ?? bagisto_asset('images/logo.svg') }}"
-                        alt="{{ core()->getCurrentChannel()->logo_alt ?: config('app.name') }}"
-                        width="131"
-                        height="29"
+                    <a
+                        href="{{ route('shop.home.index') }}"
+                        class="flex min-h-7.5"
                     >
-                </a>
+                        <img
+                            src="{{ app(\Webkul\Theme\Sections\Brand::class)->logo() }}"
+                            alt="{{ app(\Webkul\Theme\Sections\Brand::class)->logoAlt() }}"
+                            width="131"
+                            height="29"
+                        >
+                    </a>
 
-                {!! view_render_event('bagisto.shop.checkout.cart.logo.after') !!}
+                    {!! view_render_event('bagisto.shop.checkout.cart.logo.after') !!}
+                </div>
+
+                @guest('customer')
+                    @include('shop::checkout.login')
+                @endguest
             </div>
-
-            @guest('customer')
-                @include('shop::checkout.login')
-            @endguest
         </div>
-    </div>
 
-    {!! view_render_event('bagisto.shop.checkout.cart.header.after') !!}
+        {!! view_render_event('bagisto.shop.checkout.cart.header.after') !!}
+    </x-slot:storefrontIntro>
 
     <div class="flex-auto">
         <div class="container px-15 max-lg:px-8 max-md:px-4">
@@ -76,18 +78,20 @@
         </div>
     </div>
 
-    @if (core()->getConfigData('sales.checkout.shopping_cart.cross_sell'))
-        {!! view_render_event('bagisto.shop.checkout.cart.cross_sell_carousel.before') !!}
+    <x-slot:storefrontRelated>
+        @if (core()->getConfigData('sales.checkout.shopping_cart.cross_sell'))
+            {!! view_render_event('bagisto.shop.checkout.cart.cross_sell_carousel.before') !!}
 
-        <!-- Cross-sell Product Carousal -->
-        <x-shop::products.carousel
-            :title="trans('shop::app.checkout.cart.index.cross-sell.title')"
-            :src="route('shop.api.checkout.cart.cross_sell.index')"
-        >
-        </x-shop::products.carousel>
+            <!-- Cross-sell Product Carousal -->
+            <x-shop::products.carousel
+                :title="trans('shop::app.checkout.cart.index.cross-sell.title')"
+                :src="route('shop.api.checkout.cart.cross_sell.index')"
+            >
+            </x-shop::products.carousel>
 
-        {!! view_render_event('bagisto.shop.checkout.cart.cross_sell_carousel.after') !!}
-    @endif
+            {!! view_render_event('bagisto.shop.checkout.cart.cross_sell_carousel.after') !!}
+        @endif
+    </x-slot:storefrontRelated>
 
     @pushOnce('scripts')
         <script
@@ -222,6 +226,10 @@
                                                     @{{ item.name }}
                                                 </p>
                                             </a>
+
+                                                <a v-if="item.edit_options_url" :href="item.edit_options_url" class="text-sm underline">
+                                                    @lang('food::app.edit-extras')
+                                                </a>
 
                                             {!! view_render_event('bagisto.shop.checkout.cart.item_name.after') !!}
 

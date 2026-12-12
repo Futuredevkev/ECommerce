@@ -14,10 +14,10 @@
             aria-label="@lang('shop::app.components.layouts.header.desktop.bottom.bagisto')"
         >
             <img
-                src="{{ core()->getCurrentChannel()->logo_url ?? bagisto_asset('images/logo.svg') }}"
+                src="{{ app(\Webkul\Theme\Sections\Brand::class)->logo() }}"
                 width="131"
                 height="29"
-                alt="{{ core()->getCurrentChannel()->logo_alt ?: config('app.name') }}"
+                alt="{{ app(\Webkul\Theme\Sections\Brand::class)->logoAlt() }}"
             >
         </a>
 
@@ -83,6 +83,7 @@
                     type="text"
                     id="organic-search"
                     name="query"
+                    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('header', 'search'))
                     value="{{ request('query') }}"
                     toolparamdescription="{{ trans('shop::app.components.layouts.webmcp.search-products-query') }}"
                     class="block w-full py-3 text-xs font-medium text-gray-900 transition-all border border-transparent rounded-lg bg-zinc-100 px-11 hover:border-gray-400 focus:border-gray-400"
