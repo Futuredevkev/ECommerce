@@ -12,7 +12,6 @@ use Stripe\Exception\SignatureVerificationException;
 use Stripe\Stripe as BaseStripe;
 use Stripe\Webhook;
 use Webkul\Checkout\Facades\Cart;
-use Webkul\Food\ReservedCheckout;
 use Webkul\Payment\Payment\Payment;
 use Webkul\Sales\Contracts\Order;
 
@@ -32,11 +31,25 @@ class Stripe extends Payment
      */
     public function getRedirectUrl()
     {
-        if (($cart = Cart::getCart()) && app(ReservedCheckout::class)->applies($cart)) {
+        if (
+            $this->hasReservationSupport()
+            && ($cart = Cart::getCart())
+            && app('Webkul\Food\ReservedCheckout')->applies($cart)
+        ) {
             return $this->reservedRedirectUrl($cart->id);
         }
 
         return route('stripe.standard.redirect');
+    }
+
+    /**
+     * Whether the optional meal reservation module is registered in this installation.
+     */
+    public function hasReservationSupport(): bool
+    {
+        return app()->getProvider('Webkul\Food\Providers\FoodServiceProvider') !== null
+            && app()->bound('Webkul\Food\Contracts\MealReservation')
+            && class_exists('Webkul\Food\ReservedCheckout');
     }
 
     /**

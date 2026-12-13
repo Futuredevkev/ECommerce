@@ -9,8 +9,8 @@ use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Checkout\Cart as BaseCart;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Customer\Repositories\CustomerRepository;
-use Webkul\Food\Exceptions\FulfillmentUnavailable;
 use Webkul\Payment\Facades\Payment;
+use Webkul\Sales\Exceptions\OrderValidationException;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Transformers\OrderResource;
 use Webkul\Shipping\Facades\Shipping;
@@ -217,7 +217,7 @@ class OnepageController extends APIController
 
         try {
             $order = $this->orderRepository->create($data);
-        } catch (FulfillmentUnavailable $e) {
+        } catch (OrderValidationException $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'shipping' => Shipping::collectRates() ?: ['shippingMethods' => []],

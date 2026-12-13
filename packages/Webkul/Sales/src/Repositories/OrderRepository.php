@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Core\Eloquent\Repository;
-use Webkul\Food\Exceptions\FulfillmentUnavailable;
 use Webkul\Product\Repositories\ProductCustomizableOptionRepository;
 use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Exceptions\InsufficientInventoryException;
+use Webkul\Sales\Exceptions\OrderValidationException;
 use Webkul\Sales\Generators\OrderSequencer;
 use Webkul\Sales\Models\Order;
 
@@ -90,30 +90,23 @@ class OrderRepository extends Repository
         } catch (\Exception $e) {
             DB::rollBack();
 
-            /**
-             * Do not retry when coupon usage limits are exceeded — this is a
-             * definitive business-logic failure, not a transient DB error.
-             */
             if (
                 $e instanceof CouponUsageLimitExceededException
                 || $e instanceof InsufficientInventoryException
-                || $e instanceof FulfillmentUnavailable
+                || $e instanceof OrderValidationException
             ) {
                 throw $e;
             }
 
-            /* storing log for errors */
             Log::error(
                 'OrderRepository:createOrderIfNotThenRetry: '.$e->getMessage(),
                 ['data' => $data, 'attempt' => $attempt, 'max_attempts' => $maxAttempts]
             );
 
-            /* recalling if max attempts not reached */
             if ($attempt < $maxAttempts) {
                 return $this->createOrderIfNotThenRetry($data, $attempt + 1, $maxAttempts, $status);
             }
 
-            /* rethrow the exception if max attempts reached */
             throw $e;
         }
 
@@ -168,26 +161,25 @@ class OrderRepository extends Repository
      */
     public function findPlacedCartOrder(int $cartId): ?OrderContract
     {
-        return $this->model->newQuery()->where('cart_id', $cartId)->with('payment')->latest('id')->lazy(20)
+        return $this->model->newQuery()
+            ->where('cart_id', $cartId)
+            ->with('payment')
+            ->latest('id')
+            ->lazy(20)
             ->first(fn ($order) => ! $order->isAwaitingCheckoutPayment()
-                && ! ($order->status === Order::STATUS_CANCELED && ($order->payment?->additional['checkout_reserved'] ?? false)));
+                && ! (
+                    $order->status === Order::STATUS_CANCELED
+                    && ($order->payment?->additional['checkout_reserved'] ?? false)
+                ));
     }
 
     /**
-     * Cancel order. This method should be independent as admin also can cancel the order.
-     *
-     * @param  Order|int  $orderOrId
-     * @param  bool  $force  When true, customer-facing cancellation policies
-     *                       (currently the booking `allow_cancellation` flag)
-     *                       are ignored. Intended for admin overrides.
-     * @return bool
+     * Cancel the order, bypassing customer cancellation restrictions when forced.
      */
     public function cancel($orderOrId, bool $force = false)
     {
-        /* order */
         $order = $this->resolveOrderInstance($orderOrId);
 
-        /* check wether order can be cancelled or not */
         if (! $order->canCancel($force)) {
             return false;
         }
@@ -273,26 +265,15 @@ class OrderRepository extends Repository
             $totalQtyCanceled += $item->qty_canceled;
         }
 
-        /**
-         * Canceled state.
-         */
         if ($totalQtyOrdered === $totalQtyCanceled) {
             return false;
         }
 
-        /**
-         * Closed state.
-         */
         if ($totalQtyOrdered === $totalQtyRefunded + $totalQtyCanceled) {
             return false;
         }
 
-        /**
-         * Completed state.
-         */
-        if (
-            $totalQtyOrdered === $totalQtyInvoiced + $totalQtyCanceled
-        ) {
+        if ($totalQtyOrdered === $totalQtyInvoiced + $totalQtyCanceled) {
             if ($totalQtyInvoiced === $totalQtyShipped) {
                 return $totalQtyOrdered === $totalQtyShipped + $totalQtyCanceled;
             }
@@ -300,10 +281,6 @@ class OrderRepository extends Repository
             return $totalQtyOrdered === $totalQtyShipped + $totalQtyRefunded;
         }
 
-        /**
-         * If order is already completed and total quantity ordered is not equal to refunded
-         * then it can be considered as completed.
-         */
         if (
             $order->status === Order::STATUS_COMPLETED
             && $totalQtyOrdered != $totalQtyRefunded
@@ -393,7 +370,6 @@ class OrderRepository extends Repository
      */
     public function collectTotals($order)
     {
-        // order invoice total
         $order->sub_total_invoiced = $order->base_sub_total_invoiced = 0;
         $order->shipping_invoiced = $order->base_shipping_invoiced = 0;
         $order->tax_amount_invoiced = $order->base_tax_amount_invoiced = 0;
@@ -416,7 +392,6 @@ class OrderRepository extends Repository
         $order->grand_total_invoiced = $order->sub_total_invoiced + $order->shipping_invoiced + $order->tax_amount_invoiced - $order->discount_invoiced;
         $order->base_grand_total_invoiced = $order->base_sub_total_invoiced + $order->base_shipping_invoiced + $order->base_tax_amount_invoiced - $order->base_discount_invoiced;
 
-        // order refund total
         $order->sub_total_refunded = $order->base_sub_total_refunded = 0;
         $order->shipping_refunded = $order->base_shipping_refunded = 0;
         $order->tax_amount_refunded = $order->base_tax_amount_refunded = 0;

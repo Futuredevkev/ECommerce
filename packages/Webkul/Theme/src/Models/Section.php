@@ -96,6 +96,15 @@ class Section extends TranslatableModel implements SectionContract
     protected $with = ['translations'];
 
     /**
+     * Default attribute values across database engines.
+     *
+     * @var array
+     */
+    protected $attributes = [
+        'sort_order' => 0,
+    ];
+
+    /**
      * Cast options field to array.
      *
      * @var array

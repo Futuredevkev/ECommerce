@@ -638,3 +638,34 @@ it('should leave alone an event about a payment the store did not take', functio
         ->assertOk()
         ->assertJsonPath('status', 'order_not_found');
 });
+
+it('should process standard Stripe checkouts when the optional food module is not bound', function () {
+    $loadedProviders = new ReflectionProperty(app(), 'loadedProviders');
+    $serviceProviders = new ReflectionProperty(app(), 'serviceProviders');
+    $originalLoaded = $loadedProviders->getValue(app());
+    $originalProviders = $serviceProviders->getValue(app());
+
+    $withoutFoodLoaded = $originalLoaded;
+    unset($withoutFoodLoaded['Webkul\Food\Providers\FoodServiceProvider']);
+    $loadedProviders->setValue(app(), $withoutFoodLoaded);
+    $serviceProviders->setValue(
+        app(),
+        array_values(array_filter($originalProviders, fn ($provider) => get_class($provider) !== 'Webkul\Food\Providers\FoodServiceProvider'))
+    );
+
+    try {
+        $stripe = app(Stripe::class);
+        $cart = $this->createCartWithItems('stripe');
+        CartFacade::setCart($cart);
+
+        expect($stripe->hasReservationSupport())->toBeFalse()
+            ->and($stripe->getRedirectUrl())->toBe(route('stripe.standard.redirect'));
+
+        $order = placeStripeOrderByWebhook();
+
+        expect($order->status)->toBe(Order::STATUS_PROCESSING);
+    } finally {
+        $loadedProviders->setValue(app(), $originalLoaded);
+        $serviceProviders->setValue(app(), $originalProviders);
+    }
+});

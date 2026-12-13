@@ -2,6 +2,6 @@
 
 namespace Webkul\Food\Exceptions;
 
-use RuntimeException;
+use Webkul\Sales\Exceptions\OrderValidationException;
 
-class FulfillmentUnavailable extends RuntimeException {}
+class FulfillmentUnavailable extends OrderValidationException {}
