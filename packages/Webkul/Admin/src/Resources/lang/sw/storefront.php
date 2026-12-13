@@ -96,4 +96,11 @@ return [
     'apply' => 'Tumia kama rasimu',
     'confirm-restore' => 'Chapisha muundo uliopita sasa.',
     'restore' => 'Rejesha chapisho lililopita',
+    'section-anchor' => 'Nanga ya kiungo (#)',
+    'placement-position' => 'Nafasi kwenye ukurasa',
+    'before-content' => 'Kabla ya maudhui',
+    'after-content' => 'Baada ya maudhui',
+    'alignment' => 'Mpangilio',
+    'align-left' => 'Kushoto',
+    'align-right' => 'Kulia',
 ];

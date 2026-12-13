@@ -96,4 +96,11 @@ return [
     'apply' => 'খসড়া হিসেবে প্রয়োগ করুন',
     'confirm-restore' => 'আগের নকশা এখনই প্রকাশ করুন।',
     'restore' => 'আগের প্রকাশনা পুনরুদ্ধার করুন',
+    'section-anchor' => 'লিংক অ্যাঙ্কর (#)',
+    'placement-position' => 'পৃষ্ঠায় অবস্থান',
+    'before-content' => 'বিষয়বস্তুর আগে',
+    'after-content' => 'বিষয়বস্তুর পরে',
+    'alignment' => 'প্রান্তিককরণ',
+    'align-left' => 'বাম',
+    'align-right' => 'ডান',
 ];

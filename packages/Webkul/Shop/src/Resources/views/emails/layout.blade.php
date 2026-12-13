@@ -47,10 +47,10 @@
                     ])
                 >
                     <a href="{{ route('shop.home.index') }}">
-                        @if ($logo = $channel->logo_url)
+                        @if ($logo = $channel->logo_url ?: ($options['mail_brand'] === '1' ? bagisto_theme_storage()->url($options['logo'] ?? null) : null))
                             <img
                                 src="{{ url($logo) }}"
-                                alt="{{ $channel->logo_alt ?: config('app.name') }}"
+                                alt="{{ $channel->logo_alt ?: ($options['mail_brand'] === '1' && filled($options['logo'] ?? null) ? ($channel->name ?: config('app.name')) : config('app.name')) }}"
                                 style="height: 40px; width: 110px;"
                             />
                         @else

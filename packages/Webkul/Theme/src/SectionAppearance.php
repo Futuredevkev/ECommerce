@@ -52,6 +52,17 @@ class SectionAppearance
                 self::colorField('foreground', 'text-color', '#171717'),
                 self::fontField('font', 'font'),
                 self::selectField('weight', 'font-weight', ['default', 'regular', 'bold']),
+                [
+                    'key' => 'align',
+                    'type' => SectionSchema::SELECT,
+                    'label' => trans('admin::storefront.alignment'),
+                    'options' => [
+                        'default' => trans('admin::storefront.default'),
+                        'left' => trans('admin::storefront.align-left'),
+                        'center' => trans('admin::storefront.center'),
+                        'right' => trans('admin::storefront.align-right'),
+                    ],
+                ],
                 self::numberField('font_size', 'font-size-desktop', 12, $maximumSize),
                 self::numberField('font_size_mobile', 'font-size-mobile', 12, min($maximumSize, 64)),
                 self::numberField('radius', 'corner-radius', 0, 64),
@@ -169,6 +180,7 @@ class SectionAppearance
             'foreground' => self::color($options['foreground'] ?? null),
             'font' => self::font($options['font'] ?? null),
             'weight' => self::weight($options['weight'] ?? null),
+            'align' => in_array($options['align'] ?? null, ['left', 'center', 'right'], true) ? $options['align'] : 'default',
             'font_size' => self::optionalInteger($options['font_size'] ?? null, 12, $maximumSize),
             'font_size_mobile' => self::optionalInteger($options['font_size_mobile'] ?? null, 12, min($maximumSize, 64)),
             'radius' => self::optionalInteger($options['radius'] ?? null, 0, 64),
@@ -232,6 +244,7 @@ class SectionAppearance
         $foreground = $appearance['foreground'] ?: ($background ? self::foreground($background) : '');
         $font = self::FONTS[$appearance['font']] ?? '';
         $weight = ['regular' => 400, 'bold' => 700][$appearance['weight']] ?? '';
+        $align = ['left' => 'start', 'center' => 'center', 'right' => 'end'][$appearance['align'] ?? ''] ?? '';
         $desktop = $appearance['font_size'] ?? null;
         $mobile = $appearance['font_size_mobile'] ?? null;
         $radius = $appearance['radius'] ?? null;
@@ -241,6 +254,7 @@ class SectionAppearance
             'color: '.$foreground => filled($foreground),
             'font-family: '.$font => filled($font),
             'font-weight: '.$weight => filled($weight),
+            'text-align: '.$align => filled($align),
             '--storefront-font-size-desktop: '.(($desktop ?? 0) / 16).'rem' => $desktop !== null,
             '--storefront-font-size-mobile: '.(($mobile ?? 0) / 16).'rem' => $mobile !== null,
             'border-radius: '.$radius.'px' => $radius !== null,

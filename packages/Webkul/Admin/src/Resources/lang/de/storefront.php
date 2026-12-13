@@ -96,4 +96,11 @@ return [
     'apply' => 'Als Entwurf anwenden',
     'confirm-restore' => 'Das vorherige Design sofort veröffentlichen.',
     'restore' => 'Vorherige Veröffentlichung wiederherstellen',
+    'section-anchor' => 'Sprungmarke (#)',
+    'placement-position' => 'Position auf der Seite',
+    'before-content' => 'Vor dem Inhalt',
+    'after-content' => 'Nach dem Inhalt',
+    'alignment' => 'Ausrichtung',
+    'align-left' => 'Links',
+    'align-right' => 'Rechts',
 ];

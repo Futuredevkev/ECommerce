@@ -96,4 +96,11 @@ return [
     'apply' => '下書きに適用',
     'confirm-restore' => '以前のデザインをすぐに公開します。',
     'restore' => '以前の公開版を復元',
+    'section-anchor' => 'リンクアンカー (#)',
+    'placement-position' => 'ページ内の位置',
+    'before-content' => 'コンテンツの前',
+    'after-content' => 'コンテンツの後',
+    'alignment' => '配置',
+    'align-left' => '左揃え',
+    'align-right' => '右揃え',
 ];

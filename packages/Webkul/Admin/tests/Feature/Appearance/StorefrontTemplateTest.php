@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\BookingProduct\Repositories\BookingProductRepository;
 use Webkul\Category\Models\Category;
@@ -15,6 +16,7 @@ use Webkul\Shop\Mail\Customer\RegistrationNotification;
 use Webkul\Theme\Enums\SectionTypeEnum;
 use Webkul\Theme\Repositories\SectionRepository;
 use Webkul\Theme\SectionAppearance;
+use Webkul\Theme\SectionPlacement;
 use Webkul\Theme\Sections\Brand;
 use Webkul\Theme\Sections\ImageCarousel;
 use Webkul\Theme\StorefrontTemplates;
@@ -1067,4 +1069,116 @@ it('previews only the matching page block and publishes it independently of the 
 
     get(route('shop.search.index'))->assertSee('Independent catalog banner');
     get(route('shop.home.index'))->assertDontSee('Independent catalog banner');
+});
+
+it('places blocks before and after catalog results with safe visual anchors and centered headings', function () {
+    $this->loginAsAdmin();
+
+    expect(SectionPlacement::anchor('#main'))->toBe('')
+        ->and(SectionPlacement::anchor('#app'))->toBe('')
+        ->and(SectionPlacement::anchor(' #Ofertas de Otoño 2026! '))->toBe('ofertas-de-otono-2026');
+
+    $beforeId = postJson(route('admin.appearance.sections.store', 'default'), [
+        'name' => 'Before search hero',
+        'type' => 'hero',
+    ])->assertOk()->json('section.id');
+
+    $afterId = postJson(route('admin.appearance.sections.store', 'default'), [
+        'name' => 'After search note',
+        'type' => SectionTypeEnum::STATIC_CONTENT->value,
+    ])->assertOk()->json('section.id');
+
+    $layoutId = postJson(route('admin.appearance.sections.store', 'default'), [
+        'name' => 'Catalog layout alignment',
+        'type' => 'native_layout',
+    ])->assertOk()->json('section.id');
+
+    postJson(route('admin.appearance.sections.draft', $beforeId), [
+        'options' => [
+            'title' => 'Before Search Results Banner',
+            'placement' => 'catalog',
+            'placement_position' => 'before',
+            'anchor' => '#Ofertas de Temporada',
+        ],
+    ])->assertOk();
+
+    postJson(route('admin.appearance.sections.draft', $afterId), [
+        'options' => [
+            'html' => '<p>After Search Results FAQ</p>',
+            'placement' => 'catalog',
+            'placement_position' => 'after',
+            'anchor' => '#faq-busqueda',
+        ],
+    ])->assertOk();
+
+    postJson(route('admin.appearance.sections.draft', $layoutId), [
+        'options' => [
+            'catalog_appearance' => [
+                'title' => ['align' => 'center'],
+            ],
+        ],
+    ])->assertOk();
+
+    get(route('shop.search.index'))
+        ->assertOk()
+        ->assertDontSee('Before Search Results Banner')
+        ->assertDontSee('After Search Results FAQ')
+        ->assertDontSee('id="ofertas-de-temporada"', false)
+        ->assertDontSee('text-align: center', false);
+
+    get(route('shop.search.index', ['design_preview' => 1]))
+        ->assertOk()
+        ->assertSee('data-storefront-area="catalog"', false)
+        ->assertSee('id="ofertas-de-temporada"', false)
+        ->assertSee('id="faq-busqueda"', false)
+        ->assertSee('text-align: center', false)
+        ->assertSeeInOrder([
+            'Before Search Results Banner',
+            '<v-search>',
+            'After Search Results FAQ',
+        ], false);
+
+    postJson(route('admin.appearance.sections.publish', 'default'))->assertOk();
+
+    get(route('shop.search.index'))
+        ->assertOk()
+        ->assertSee('id="ofertas-de-temporada"', false)
+        ->assertSee('id="faq-busqueda"', false)
+        ->assertSee('text-align: center', false)
+        ->assertSeeInOrder([
+            'Before Search Results Banner',
+            '<v-search>',
+            'After Search Results FAQ',
+        ], false);
+});
+
+it('falls back to the published brand logo in transactional emails only when mail branding is active', function () {
+    Storage::fake('public');
+
+    $channel = Channel::factory()->create(['theme' => 'default', 'logo' => null]);
+    $customer = Customer::factory()->create(['channel_id' => $channel->id]);
+    $repository = app(SectionRepository::class);
+
+    $brand = $repository->create([
+        'channel_id' => $channel->id,
+        'theme_code' => 'default',
+        'type' => 'brand',
+        'name' => 'Email brand logo',
+        'status' => true,
+    ]);
+
+    $logoPath = $repository->storeImage($brand->id, UploadedFile::fake()->image('brand.png', 160, 48));
+
+    $repository->saveDraft($brand->id, 'en', [
+        'mail_brand' => '1',
+        'logo' => $logoPath,
+    ]);
+
+    $render = fn () => (new RegistrationNotification($customer))->locale('en')->render();
+
+    expect($render())->not->toContain(basename($logoPath));
+
+    $repository->publishDesign($channel->id, 'default');
+
+    expect($render())->toContain(basename($logoPath));
 });

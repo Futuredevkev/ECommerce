@@ -96,4 +96,11 @@ return [
     'apply' => 'Apply as draft',
     'confirm-restore' => 'Publish the previous design immediately.',
     'restore' => 'Restore previous publication',
+    'section-anchor' => 'Link anchor (#)',
+    'placement-position' => 'Position on page',
+    'before-content' => 'Before content',
+    'after-content' => 'After content',
+    'alignment' => 'Alignment',
+    'align-left' => 'Left',
+    'align-right' => 'Right',
 ];

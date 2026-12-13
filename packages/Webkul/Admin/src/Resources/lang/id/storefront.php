@@ -96,4 +96,11 @@ return [
     'apply' => 'Terapkan sebagai draf',
     'confirm-restore' => 'Terbitkan desain sebelumnya sekarang.',
     'restore' => 'Pulihkan publikasi sebelumnya',
+    'section-anchor' => 'Jangkar tautan (#)',
+    'placement-position' => 'Posisi di halaman',
+    'before-content' => 'Sebelum konten',
+    'after-content' => 'Setelah konten',
+    'alignment' => 'Perataan',
+    'align-left' => 'Kiri',
+    'align-right' => 'Kanan',
 ];

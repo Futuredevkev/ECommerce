@@ -96,4 +96,11 @@ return [
     'apply' => 'تطبيق كمسودة',
     'confirm-restore' => 'انشر التصميم السابق فوراً.',
     'restore' => 'استعادة النشر السابق',
+    'section-anchor' => 'مرساة الرابط (#)',
+    'placement-position' => 'الموضع في الصفحة',
+    'before-content' => 'قبل المحتوى',
+    'after-content' => 'بعد المحتوى',
+    'alignment' => 'المحاذاة',
+    'align-left' => 'يسار',
+    'align-right' => 'يمين',
 ];

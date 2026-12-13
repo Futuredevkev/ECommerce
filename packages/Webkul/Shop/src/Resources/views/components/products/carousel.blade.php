@@ -24,7 +24,7 @@
         >
             <div class="flex items-start justify-between gap-4">
                 <h2
-                    class="min-w-0 font-dmserif text-3xl wrap-anywhere max-md:text-2xl max-sm:text-xl"
+                    class="min-w-0 flex-1 font-dmserif text-3xl wrap-anywhere max-md:text-2xl max-sm:text-xl"
                     :style="presentation.titleStyle"
                 >
                     @{{ title }}

@@ -1,5 +1,6 @@
 @php
     $appearance = \Webkul\Theme\SectionAppearance::sanitize($data);
+    $anchor = \Webkul\Theme\SectionPlacement::anchor($data['anchor'] ?? null);
     $filters = (array) ($data['filters'] ?? []);
 
     if (
@@ -12,7 +13,10 @@
 @endphp
 
 <div
-    class="storefront-section"
+    @if ($anchor !== '')
+        id="{{ $anchor }}"
+    @endif
+    class="storefront-section scroll-mt-24"
     data-section-type="{{ $section->type }}"
     data-section-weight="{{ $appearance['section_weight'] }}"
     data-section-spacing="{{ $appearance['section_spacing'] }}"

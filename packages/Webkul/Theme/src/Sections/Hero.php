@@ -80,7 +80,12 @@ class Hero extends SectionType
             'link_appearance' => SectionAppearance::sanitizeElement($options['link_appearance'] ?? null, 32),
             'style' => in_array($style, ['terracotta', 'olive', 'ink', 'sand', 'slate', 'cobalt', 'forest', 'plum'], true) ? $style : 'ink',
             'layout' => in_array($options['layout'] ?? null, self::LAYOUTS, true) ? $options['layout'] : 'center',
-        ] + SectionAppearance::sanitize($options) + SectionPlacement::sanitize(array_intersect_key($options, ['placement' => true, 'page_path' => true]));
+        ] + SectionAppearance::sanitize($options) + SectionPlacement::sanitize(array_intersect_key($options, [
+            'placement' => true,
+            'placement_position' => true,
+            'page_path' => true,
+            'anchor' => true,
+        ]));
     }
 
     /**

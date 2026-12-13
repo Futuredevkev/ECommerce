@@ -96,4 +96,11 @@ return [
     'apply' => 'ड्राफ़्ट के रूप में लागू करें',
     'confirm-restore' => 'पिछला डिज़ाइन तुरंत प्रकाशित करें।',
     'restore' => 'पिछला प्रकाशन बहाल करें',
+    'section-anchor' => 'लिंक एंकर (#)',
+    'placement-position' => 'पृष्ठ पर स्थिति',
+    'before-content' => 'सामग्री से पहले',
+    'after-content' => 'सामग्री के बाद',
+    'alignment' => 'संरेखण',
+    'align-left' => 'बाएँ',
+    'align-right' => 'दाएँ',
 ];

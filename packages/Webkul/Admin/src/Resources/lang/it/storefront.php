@@ -96,4 +96,11 @@ return [
     'apply' => 'Applica come bozza',
     'confirm-restore' => 'Pubblica immediatamente il design precedente.',
     'restore' => 'Ripristina la pubblicazione precedente',
+    'section-anchor' => 'Ancora del link (#)',
+    'placement-position' => 'Posizione nella pagina',
+    'before-content' => 'Prima del contenuto',
+    'after-content' => 'Dopo il contenuto',
+    'alignment' => 'Allineamento',
+    'align-left' => 'Sinistra',
+    'align-right' => 'Destra',
 ];

@@ -96,4 +96,11 @@ return [
     'apply' => 'החלה כטיוטה',
     'confirm-restore' => 'פרסום מיידי של העיצוב הקודם.',
     'restore' => 'שחזור הפרסום הקודם',
+    'section-anchor' => 'עוגן קישור (#)',
+    'placement-position' => 'מיקום בעמוד',
+    'before-content' => 'לפני התוכן',
+    'after-content' => 'אחרי התוכן',
+    'alignment' => 'יישור',
+    'align-left' => 'שמאל',
+    'align-right' => 'ימין',
 ];

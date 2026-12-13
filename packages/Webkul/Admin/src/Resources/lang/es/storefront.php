@@ -96,4 +96,11 @@ return [
     'apply' => 'Aplicar como borrador',
     'confirm-restore' => 'Publicar de inmediato el diseño anterior.',
     'restore' => 'Recuperar publicación anterior',
+    'section-anchor' => 'Ancla de enlace (#)',
+    'placement-position' => 'Posición en la página',
+    'before-content' => 'Antes del contenido',
+    'after-content' => 'Después del contenido',
+    'alignment' => 'Alineación',
+    'align-left' => 'Izquierda',
+    'align-right' => 'Derecha',
 ];

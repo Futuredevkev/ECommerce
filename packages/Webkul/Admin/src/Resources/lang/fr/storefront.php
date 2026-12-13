@@ -96,4 +96,11 @@ return [
     'apply' => 'Appliquer en brouillon',
     'confirm-restore' => 'Publier immédiatement le design précédent.',
     'restore' => 'Rétablir la publication précédente',
+    'section-anchor' => 'Ancre de lien (#)',
+    'placement-position' => 'Position sur la page',
+    'before-content' => 'Avant le contenu',
+    'after-content' => 'Après le contenu',
+    'alignment' => 'Alignement',
+    'align-left' => 'Gauche',
+    'align-right' => 'Droite',
 ];

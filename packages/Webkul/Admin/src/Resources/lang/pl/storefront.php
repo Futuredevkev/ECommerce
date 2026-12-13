@@ -96,4 +96,11 @@ return [
     'apply' => 'Zastosuj jako szkic',
     'confirm-restore' => 'Opublikuj poprzedni projekt natychmiast.',
     'restore' => 'Przywróć poprzednią publikację',
+    'section-anchor' => 'Kotwica linku (#)',
+    'placement-position' => 'Pozycja na stronie',
+    'before-content' => 'Przed treścią',
+    'after-content' => 'Po treści',
+    'alignment' => 'Wyrównanie',
+    'align-left' => 'Do lewej',
+    'align-right' => 'Do prawej',
 ];

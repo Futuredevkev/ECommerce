@@ -434,6 +434,7 @@ class NativeLayout extends SectionType
             'foreground' => $foreground,
             'font' => ($override['font'] ?? 'default') !== 'default' ? $override['font'] : $base['font'],
             'weight' => ($override['weight'] ?? 'default') !== 'default' ? $override['weight'] : $base['weight'],
+            'align' => ($override['align'] ?? 'default') !== 'default' ? $override['align'] : ($base['align'] ?? 'default'),
             'font_size' => $override['font_size'] ?? $base['font_size'],
             'font_size_mobile' => $override['font_size_mobile'] ?? $base['font_size_mobile'],
             'radius' => $surfaceBackground ? null : $base['radius'],

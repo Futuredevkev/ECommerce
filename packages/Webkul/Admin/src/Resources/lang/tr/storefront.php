@@ -96,4 +96,11 @@ return [
     'apply' => 'Taslak olarak uygula',
     'confirm-restore' => 'Önceki tasarımı hemen yayınla.',
     'restore' => 'Önceki yayını geri yükle',
+    'section-anchor' => 'Bağlantı çapası (#)',
+    'placement-position' => 'Sayfadaki konum',
+    'before-content' => 'İçerikten önce',
+    'after-content' => 'İçerikten sonra',
+    'alignment' => 'Hizalama',
+    'align-left' => 'Sol',
+    'align-right' => 'Sağ',
 ];

@@ -32,7 +32,7 @@
 
             <div class="storefront-page-start flex items-center justify-between">
                 <h2
-                    class="break-all text-2xl font-medium max-sm:text-base"
+                    class="flex-1 break-all text-2xl font-medium max-sm:text-base"
                     @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('catalog', 'title'))
                 >
                     <span v-text="'{{ preg_replace('/[,\\"\\\']+/', '', $title) }}'" ></span>

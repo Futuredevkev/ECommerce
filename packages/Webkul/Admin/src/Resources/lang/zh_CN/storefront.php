@@ -96,4 +96,11 @@ return [
     'apply' => '应用为草稿',
     'confirm-restore' => '立即发布上一版设计。',
     'restore' => '恢复上一发布版本',
+    'section-anchor' => '链接锚点 (#)',
+    'placement-position' => '页面位置',
+    'before-content' => '内容之前',
+    'after-content' => '内容之后',
+    'alignment' => '对齐方式',
+    'align-left' => '左对齐',
+    'align-right' => '右对齐',
 ];

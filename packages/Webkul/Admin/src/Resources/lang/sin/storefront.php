@@ -96,4 +96,11 @@ return [
     'apply' => 'කෙටුම්පතක් ලෙස යොදන්න',
     'confirm-restore' => 'පෙර සැලසුම දැන් පළ කරන්න.',
     'restore' => 'පෙර ප්‍රකාශනය ප්‍රතිසාධනය කරන්න',
+    'section-anchor' => 'සබැඳි නැංගුරම (#)',
+    'placement-position' => 'පිටුවේ ස්ථානය',
+    'before-content' => 'අන්තර්ගතයට පෙර',
+    'after-content' => 'අන්තර්ගතයට පසු',
+    'alignment' => 'පෙළගැස්ම',
+    'align-left' => 'වම',
+    'align-right' => 'දකුණ',
 ];

@@ -96,4 +96,11 @@ return [
     'apply' => 'اعمال به عنوان پیش‌نویس',
     'confirm-restore' => 'طرح قبلی را فوراً منتشر کنید.',
     'restore' => 'بازیابی نسخهٔ قبلی',
+    'section-anchor' => 'لنگر پیوند (#)',
+    'placement-position' => 'موقعیت در صفحه',
+    'before-content' => 'پیش از محتوا',
+    'after-content' => 'پس از محتوا',
+    'alignment' => 'ترازبندی',
+    'align-left' => 'چپ',
+    'align-right' => 'راست',
 ];

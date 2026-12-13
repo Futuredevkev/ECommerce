@@ -2,6 +2,7 @@
 
 namespace Webkul\Theme;
 
+use Illuminate\Support\Str;
 use Webkul\Theme\Enums\SectionTypeEnum;
 
 class SectionPlacement
@@ -10,6 +11,16 @@ class SectionPlacement
      * Insertion points around the storefront's native page content.
      */
     public const AREAS = ['home', 'header', 'footer', 'content', 'catalog', 'category', 'product', 'cart', 'checkout', 'account', 'compare', 'contact', 'success', 'not_found', 'maintenance'];
+
+    /**
+     * Positions offered around native page content.
+     */
+    public const POSITIONS = ['default', 'before', 'after'];
+
+    /**
+     * Element IDs already used by the shared storefront shell.
+     */
+    public const RESERVED_ANCHORS = ['app', 'main', 'storefront-newsletter-title'];
 
     /**
      * Types that can be placed outside the home page.
@@ -23,7 +34,7 @@ class SectionPlacement
     ];
 
     /**
-     * Render the area picker and optional path in the shared section editor.
+     * Render the area picker, position, optional path and anchor in the shared section editor.
      */
     public static function fields(): array
     {
@@ -36,7 +47,18 @@ class SectionPlacement
                     ->mapWithKeys(fn ($key) => [$key => self::label($key)])
                     ->all(),
             ],
+            [
+                'key' => 'placement_position',
+                'type' => SectionSchema::SELECT,
+                'label' => trans('admin::storefront.placement-position'),
+                'options' => [
+                    'default' => trans('admin::storefront.default'),
+                    'before' => trans('admin::storefront.before-content'),
+                    'after' => trans('admin::storefront.after-content'),
+                ],
+            ],
             ['key' => 'page_path', 'type' => SectionSchema::TEXT, 'label' => trans('admin::storefront.page-path')],
+            ['key' => 'anchor', 'type' => SectionSchema::TEXT, 'label' => trans('admin::storefront.section-anchor'), 'max' => 64],
         ];
     }
 
@@ -57,22 +79,62 @@ class SectionPlacement
     }
 
     /**
+     * Normalize an internal anchor identifier without reserving layout IDs or allowing markup.
+     */
+    public static function anchor(mixed $value): string
+    {
+        if (! is_string($value)) {
+            return '';
+        }
+
+        $trimmed = ltrim(trim($value), '#');
+        $ascii = strtolower(Str::ascii($trimmed));
+        $normalized = trim((string) preg_replace('/[^a-z0-9_-]+/', '-', $ascii), '-_');
+        $bounded = substr($normalized, 0, 64);
+
+        if (
+            $bounded === ''
+            || ! preg_match('/\A[a-z0-9][a-z0-9_-]*\z/', $bounded)
+            || in_array($bounded, self::RESERVED_ANCHORS, true)
+        ) {
+            return '';
+        }
+
+        return $bounded;
+    }
+
+    /**
      * Normalize the optional location while preserving old section option payloads.
      */
     public static function sanitize(array $options): array
     {
-        if (! array_key_exists('placement', $options)) {
+        $hasPlacement = array_key_exists('placement', $options) || array_key_exists('placement_position', $options);
+        $hasAnchor = array_key_exists('anchor', $options);
+
+        if (! $hasPlacement && ! $hasAnchor) {
             unset($options['page_path']);
 
             return $options;
         }
 
-        $raw = $options['page_path'] ?? null;
-        $path = is_string($raw) && strlen($raw) <= 1020 ? trim(rawurldecode($raw), "/ \t\r\n") : '';
+        $sanitized = [];
 
-        return [
-            'placement' => in_array($options['placement'], self::AREAS, true) ? $options['placement'] : 'home',
-            'page_path' => preg_match('~\A[\pL\pN\pM_-]+(?:/[\pL\pN\pM_-]+)*\z~u', $path) ? $path : '',
-        ] + $options;
+        if ($hasPlacement) {
+            $raw = $options['page_path'] ?? null;
+            $path = is_string($raw) && strlen($raw) <= 1020 ? trim(rawurldecode($raw), "/ \t\r\n") : '';
+            $position = $options['placement_position'] ?? null;
+
+            $sanitized['placement'] = in_array($options['placement'] ?? null, self::AREAS, true) ? $options['placement'] : 'home';
+            $sanitized['placement_position'] = in_array($position, self::POSITIONS, true) ? $position : 'default';
+            $sanitized['page_path'] = preg_match('~\A[\pL\pN\pM_-]+(?:/[\pL\pN\pM_-]+)*\z~u', $path) ? $path : '';
+        } else {
+            unset($options['page_path']);
+        }
+
+        if ($hasAnchor || $hasPlacement) {
+            $sanitized['anchor'] = self::anchor($options['anchor'] ?? null);
+        }
+
+        return $sanitized + $options;
     }
 }

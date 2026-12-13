@@ -96,4 +96,11 @@ return [
     'apply' => 'Toepassen als concept',
     'confirm-restore' => 'Publiceer het vorige ontwerp meteen.',
     'restore' => 'Vorige publicatie herstellen',
+    'section-anchor' => 'Linkanker (#)',
+    'placement-position' => 'Positie op pagina',
+    'before-content' => 'Vóór inhoud',
+    'after-content' => 'Na inhoud',
+    'alignment' => 'Uitlijning',
+    'align-left' => 'Links',
+    'align-right' => 'Rechts',
 ];

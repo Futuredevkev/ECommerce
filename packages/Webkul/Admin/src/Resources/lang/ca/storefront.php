@@ -96,4 +96,11 @@ return [
     'apply' => 'Aplica com a esborrany',
     'confirm-restore' => 'Publica ara el disseny anterior.',
     'restore' => 'Restaura la publicació anterior',
+    'section-anchor' => 'Àncora d’enllaç (#)',
+    'placement-position' => 'Posició a la pàgina',
+    'before-content' => 'Abans del contingut',
+    'after-content' => 'Després del contingut',
+    'alignment' => 'Alineació',
+    'align-left' => 'Esquerra',
+    'align-right' => 'Dreta',
 ];

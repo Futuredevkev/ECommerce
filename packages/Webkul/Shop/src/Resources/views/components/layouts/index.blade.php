@@ -26,6 +26,10 @@
     $pageBlocks = $sectionRepository->pageBlocks($channel->id, $channel->theme ?: config('themes.shop-default'), app()->getLocale(), request()->decodedPath());
     $nativeLayout = app(\Webkul\Theme\Sections\NativeLayout::class)->current();
     $areaAppearance = $nativeLayout[$storefrontArea.'_appearance'] ?? [];
+    $areaBlocks = collect($pageBlocks->get($storefrontArea, []));
+    $beforeAreaBlocks = $areaBlocks->filter(fn ($section) => ($section->options['placement_position'] ?? 'default') === 'before')->values();
+    $regionAreaBlocks = $areaBlocks->filter(fn ($section) => ! in_array($section->options['placement_position'] ?? 'default', ['before', 'after'], true))->values();
+    $afterAreaBlocks = $areaBlocks->filter(fn ($section) => ($section->options['placement_position'] ?? 'default') === 'after')->values();
     $nativeSlots = ['intro' => $storefrontIntro ?? null, 'related' => $storefrontRelated ?? null, 'page' => $slot];
     $pagePreviewBridge = $pageDesignPreview ? view('shop::home.preview-bridge')->render() : '';
 @endphp
@@ -195,14 +199,21 @@
             <!-- Page Content Blade Component -->
             <main
                 id="main"
+                @if ($storefrontArea)
+                    data-storefront-area="{{ $storefrontArea }}"
+                @endif
                 @class(['bg-white', 'storefront-section storefront-region' => $areaAppearance])
                 data-section-spacing="{{ $areaAppearance['section_spacing'] ?? 'default' }}"
                 data-section-weight="{{ $areaAppearance['section_weight'] ?? 'default' }}"
                 @style(\Webkul\Theme\SectionAppearance::style($areaAppearance))
             >
+                @if ($beforeAreaBlocks->isNotEmpty())
+                    @include('shop::home.sections.placement', ['blocks' => $beforeAreaBlocks])
+                @endif
+
                 @foreach ($nativeLayout[$storefrontArea] ?? ['page'] as $block)
                     @if ($block === 'sections')
-                        @include('shop::home.sections.placement', ['blocks' => $pageBlocks->get($storefrontArea, [])])
+                        @include('shop::home.sections.placement', ['blocks' => $regionAreaBlocks])
                     @elseif ($nativeSlots[$block]?->isNotEmpty())
                         @if ($pageDesignPreview)
                             <div inert>{{ $nativeSlots[$block] }}</div>
@@ -211,6 +222,11 @@
                         @endif
                     @endif
                 @endforeach
+
+                @if ($afterAreaBlocks->isNotEmpty())
+                    @include('shop::home.sections.placement', ['blocks' => $afterAreaBlocks])
+                @endif
+
                 {{ $storefrontAfter ?? '' }}
             </main>
 

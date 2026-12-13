@@ -96,4 +96,11 @@ return [
     'apply' => 'Aplică drept schiță',
     'confirm-restore' => 'Publică imediat designul anterior.',
     'restore' => 'Restaurează publicarea anterioară',
+    'section-anchor' => 'Ancoră link (#)',
+    'placement-position' => 'Poziție în pagină',
+    'before-content' => 'Înainte de conținut',
+    'after-content' => 'După conținut',
+    'alignment' => 'Aliniere',
+    'align-left' => 'Stânga',
+    'align-right' => 'Dreapta',
 ];

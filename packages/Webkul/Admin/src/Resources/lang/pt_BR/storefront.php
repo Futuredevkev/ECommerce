@@ -96,4 +96,11 @@ return [
     'apply' => 'Aplicar como rascunho',
     'confirm-restore' => 'Publicar o design anterior imediatamente.',
     'restore' => 'Restaurar publicação anterior',
+    'section-anchor' => 'Âncora de link (#)',
+    'placement-position' => 'Posição na página',
+    'before-content' => 'Antes do conteúdo',
+    'after-content' => 'Depois do conteúdo',
+    'alignment' => 'Alinhamento',
+    'align-left' => 'Esquerda',
+    'align-right' => 'Direita',
 ];

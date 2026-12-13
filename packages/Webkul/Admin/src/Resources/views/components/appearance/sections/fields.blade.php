@@ -9,7 +9,11 @@
     >
         <div class="grid min-w-0 gap-4">
             <template v-for="field in schema" :key="field.key">
-                <details v-if="field.type === 'group'" class="rounded border p-3 dark:border-gray-800">
+                <details
+                    v-if="field.type === 'group'"
+                    class="rounded border p-3 dark:border-gray-800"
+                    @toggle="$event.target.open && ! model[field.key] && (model[field.key] = {})"
+                >
                     <summary class="cursor-pointer text-sm font-semibold" v-text="field.label"></summary>
                     <v-section-fields
                         v-if="model[field.key]"
@@ -266,8 +270,8 @@
 
                     <select
                         class="w-full rounded-md border px-3 py-2.5 text-sm dark:border-gray-800 dark:bg-gray-900"
-                        v-model="model[field.key]"
-                        @change="bubble"
+                        :value="model[field.key] ?? Object.keys(field.options ?? {})[0] ?? ''"
+                        @change="model[field.key] = $event.target.value; bubble()"
                     >
                         <option
                             v-for="(label, value) in field.options"
