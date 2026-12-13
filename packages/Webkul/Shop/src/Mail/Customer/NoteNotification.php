@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Customer\Models\CustomerNote;
 use Webkul\Shop\Mail\Mailable;
+use Webkul\Theme\Sections\Brand;
 
 class NoteNotification extends Mailable
 {
@@ -26,7 +27,7 @@ class NoteNotification extends Mailable
             to: [
                 new Address($this->customerNote->customer->email),
             ],
-            subject: trans('shop::app.emails.orders.commented.subject'),
+            subject: app(Brand::class)->mailSubject('customer_note', trans('shop::app.emails.orders.commented.subject'), $this->customerNote->customer?->channel),
         );
     }
 

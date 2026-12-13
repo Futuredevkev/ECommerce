@@ -9,6 +9,7 @@ use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Webkul\Theme\Sections\Brand;
 
 class GuestWithdrawalLink extends Mailable implements ShouldQueue
 {
@@ -33,7 +34,7 @@ class GuestWithdrawalLink extends Mailable implements ShouldQueue
         return new Envelope(
             from: new Address($sender['email'], $sender['name']),
             to: [new Address($this->toEmail)],
-            subject: trans('shop::app.eu-withdrawal.emails.guest-link.subject'),
+            subject: app(Brand::class)->mailSubject('withdrawal_guest_link', trans('shop::app.eu-withdrawal.emails.guest-link.subject'), null),
         );
     }
 

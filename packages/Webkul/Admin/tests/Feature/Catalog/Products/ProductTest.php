@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Webkul\Admin\SystemHealth\SystemHealth;
+use Webkul\Attribute\Models\Attribute;
 use Webkul\BookingProduct\Models\BookingProduct;
 use Webkul\Core\Facades\ElasticSearch;
 use Webkul\Core\Helpers\CacheGeneration;
@@ -11,6 +12,7 @@ use Webkul\Core\Models\Channel;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Product\Enums\SearchEngineEnum;
+use Webkul\Product\Helpers\View;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductFlat;
 use Webkul\Product\Services\Search\SearchEngineManager;
@@ -581,6 +583,73 @@ it('should fail mass delete validation when indices are missing', function () {
 // ============================================================================
 // Mass Update
 // ============================================================================
+
+it('edits weight in pounds for the selected channel without changing the catalog unit', function () {
+    $product = $this->createSimpleProduct(['weight' => ['text_value' => '1']]);
+    $default = core()->getDefaultChannel();
+    $pounds = Channel::factory()->create(['theme' => 'default']);
+    app(CoreConfigRepository::class)->create([
+        'channel' => $pounds->code,
+        'general' => ['general' => ['locale_options' => ['weight_unit' => 'lbs']]],
+    ]);
+    Attribute::where('code', 'weight')->firstOrFail()->update(['is_visible_on_front' => 1]);
+
+    $this->loginAsAdmin();
+    $edit = fn ($channel) => route('admin.catalog.products.edit', ['id' => $product->id, 'channel' => $channel->code]);
+    $update = route('admin.catalog.products.update', $product->id);
+    $payload = [
+        'sku' => $product->sku,
+        'url_key' => $product->url_key,
+        'name' => $product->name,
+        'short_description' => 'A product sold in two channels.',
+        'description' => 'A product sold in two channels.',
+        'price' => 20,
+        'channel' => $pounds->code,
+        'locale' => 'en',
+        '_catalog_weight_unit' => 'lbs',
+    ];
+
+    get($edit($default))->assertOk()->assertSee('name="_catalog_weight_unit" value="kg"', false);
+    get($edit($pounds))->assertOk()->assertSee('name="_catalog_weight_unit" value="lbs"', false)
+        ->assertSee('value="2.2046"', false);
+
+    putJson($update, $payload + ['weight' => '2.2046'])->assertRedirect(route('admin.catalog.products.index'));
+    expect((float) $product->fresh()->weight)->toBe(1.0);
+
+    putJson($update, $payload + ['weight' => '10'])->assertRedirect(route('admin.catalog.products.index'));
+    expect((float) $product->fresh()->weight)->toBe(4.5359237);
+
+    core()->setCurrentChannel($pounds);
+    $attributes = app(View::class)->getAdditionalData($product->fresh());
+    expect(collect($attributes)->firstWhere('code', 'weight')['value'])->toBe('10 lbs');
+});
+
+it('converts variant weights submitted from the catalog form and preserves API kilogram input', function () {
+    $product = $this->createProduct('configurable');
+    $variant = $this->createSimpleProduct(['weight' => ['text_value' => '1']]);
+    $variant->update(['parent_id' => $product->id]);
+    $this->loginAsAdmin();
+
+    $payload = [
+        'sku' => $product->sku,
+        'url_key' => $product->url_key,
+        'name' => $product->name,
+        'short_description' => 'Variant weight fixture.',
+        'description' => 'Variant weight fixture.',
+        'price' => 20,
+        'weight' => 1,
+        'variants' => [
+            $variant->id => ['sku' => $variant->sku, 'name' => $variant->name, 'price' => 20, 'weight' => 10, 'status' => 1],
+        ],
+    ];
+    $update = route('admin.catalog.products.update', $product->id);
+
+    putJson($update, $payload)->assertRedirect(route('admin.catalog.products.index'));
+    expect((float) $variant->fresh()->weight)->toBe(10.0);
+
+    putJson($update, $payload + ['_catalog_weight_unit' => 'lbs'])->assertRedirect(route('admin.catalog.products.index'));
+    expect((float) $variant->fresh()->weight)->toBe(4.5359237);
+});
 
 it('should mass update product status to active', function () {
     $products = collect([

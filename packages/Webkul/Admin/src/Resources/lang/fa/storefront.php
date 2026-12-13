@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'ویرایشگر دیداری',
     'start-blank' => 'با پیش‌نویس صفحهٔ اصلی خالی شروع کنید',
     'split-full-width-mobile' => 'دو ستونه با تصویر تمام‌عرض در موبایل',
     'full-width-image' => 'تصویر تمام‌عرض',

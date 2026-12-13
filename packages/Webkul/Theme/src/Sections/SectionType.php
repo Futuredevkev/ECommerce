@@ -2,9 +2,11 @@
 
 namespace Webkul\Theme\Sections;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Stevebauman\Purify\Facades\Purify;
 use Webkul\Category\Repositories\CategoryRepository;
+use Webkul\Theme\Models\Section;
 
 abstract class SectionType
 {
@@ -102,6 +104,14 @@ abstract class SectionType
     }
 
     /**
+     * Get the fields for the selected section in the editor.
+     */
+    public function getEditorFields(Section $section): array
+    {
+        return $this->getFields();
+    }
+
+    /**
      * Clean the options before they are stored or rendered.
      */
     public function sanitize(array $options): array
@@ -193,15 +203,37 @@ abstract class SectionType
     }
 
     /**
+     * Normalize a single line and enforce the field's character limit.
+     */
+    protected function plainText(mixed $value, int $limit): string
+    {
+        return is_string($value)
+            ? trim(mb_substr(trim((string) preg_replace('/[\p{Cc}\p{Z}]+/u', ' ', $value)), 0, $limit))
+            : '';
+    }
+
+    /**
+     * Read a normalized image upload without arbitrary paths or URLs.
+     */
+    protected function uploadedImage(mixed $value): string
+    {
+        return is_string($value) && preg_match('~\Athemes/[a-zA-Z0-9_-]+/sections/[0-9]+/[a-zA-Z0-9]+\.webp\z~', $value)
+            ? $value
+            : '';
+    }
+
+    /**
      * Every category a filter can point at, labelled with its path so namesakes can be told apart.
      *
      * @return list<array{value: string, label: string}>
      */
-    protected function categoryOptions(): array
+    protected function categoryOptions(?Collection $categories = null, ?string $locale = null): array
     {
-        $categories = app(CategoryRepository::class)->all();
+        $categories ??= app(CategoryRepository::class)->all();
 
-        $names = $categories->pluck('name', 'id');
+        $names = $categories->mapWithKeys(fn ($category) => [
+            $category->id => $category->translate($locale, true)?->name ?? $category->name,
+        ]);
 
         $parents = $categories->pluck('parent_id', 'id');
 

@@ -4,9 +4,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Webkul\Core\Models\Channel;
+use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order;
 use Webkul\Shop\Mail\Order\InvoicedNotification;
+use Webkul\Theme\Repositories\SectionRepository;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
@@ -289,6 +292,70 @@ it('should download the invoice as a pdf', function () {
         ->assertOk()
         ->assertHeader('content-type', 'application/pdf')
         ->assertDownload('invoice-'.$invoice->created_at->format('d-m-Y').'.pdf');
+});
+
+it('prints the invoice with the published accent of the order channel', function () {
+    $channel = Channel::factory()->create(['theme' => 'default']);
+    $invoice = $this->invoiceOrder($this->createOrder([
+        'channel_id' => $channel->id,
+        'channel_type' => $channel->getMorphClass(),
+    ]));
+    $otherInvoice = $this->invoiceOrder($this->createOrder());
+    $repository = app(SectionRepository::class);
+    $brand = $repository->create([
+        'channel_id' => $channel->id,
+        'theme_code' => 'default',
+        'type' => 'brand',
+        'name' => 'Invoice identity',
+        'status' => true,
+    ]);
+
+    $repository->saveDraft($brand->id, 'en', ['invoice_brand' => '1', 'palette' => 'cobalt']);
+    request()->attributes->set(SectionRepository::PREVIEWING, true);
+
+    expect(invoiceMarkup($invoice))->not->toContain('3px solid #153c92');
+
+    $repository->publishDesign($channel->id, 'default');
+
+    expect(invoiceMarkup($invoice))->toContain('border-bottom: 3px solid #153c92')
+        ->and(invoiceMarkup($otherInvoice))->not->toContain('3px solid #153c92');
+
+    $repository->saveDraft($brand->id, 'en', ['invoice_brand' => '1', 'palette' => 'terracotta']);
+
+    expect(invoiceMarkup($invoice))->toContain('border-bottom: 3px solid #153c92')->not->toContain('3px solid #843721');
+
+    $this->loginAsAdmin();
+
+    get(route('admin.sales.invoices.print', $invoice->id))
+        ->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
+
+    expect((new InvoicedNotification($invoice))->attachments())->toHaveCount(1);
+});
+
+it('prints the order channel contact and origin even when it has no country saved', function () {
+    $channel = Channel::factory()->create();
+    $this->setConfig('sales.shipping.origin.country', 'UY');
+    $this->setConfig('sales.shipping.origin.store_name', 'Another seller');
+
+    app(CoreConfigRepository::class)->create([
+        'channel' => $channel->code,
+        'locale' => 'en',
+        'sales' => ['shipping' => ['origin' => [
+            'store_name' => 'Order channel seller',
+            'vat_number' => 'QA-5555',
+            'contact' => '+1 202 555 0136',
+            'bank_details' => "QA bank & branch\nAccount 123",
+        ]]],
+    ]);
+
+    $invoice = $this->invoiceOrder($this->createOrder([
+        'channel_id' => $channel->id,
+        'channel_type' => $channel->getMorphClass(),
+    ]));
+
+    expect(invoiceMarkup($invoice))->toContain('Order channel seller', 'QA-5555', '+1 202 555 0136', 'QA bank &amp; branch', 'Account 123')
+        ->not->toContain('Another seller');
 });
 
 it('should show the saved logo on the invoice, whatever size it was saved at', function () {

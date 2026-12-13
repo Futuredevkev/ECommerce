@@ -8,6 +8,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Webkul\EUWithdrawal\Contracts\Withdrawal as WithdrawalContract;
+use Webkul\Theme\Sections\Brand;
 
 class WithdrawalConfirmation extends Mailable
 {
@@ -28,9 +29,9 @@ class WithdrawalConfirmation extends Mailable
         return new Envelope(
             from: new Address($sender['email'], $sender['name']),
             to: [new Address($this->withdrawal->customer_email)],
-            subject: trans('shop::app.eu-withdrawal.emails.confirmation.subject', [
+            subject: app(Brand::class)->mailSubject('withdrawal_confirmed', trans('shop::app.eu-withdrawal.emails.confirmation.subject', [
                 'order_id' => $this->withdrawal->order->increment_id ?? $this->withdrawal->order_id,
-            ]),
+            ]), $this->withdrawal->order?->channel),
         );
     }
 

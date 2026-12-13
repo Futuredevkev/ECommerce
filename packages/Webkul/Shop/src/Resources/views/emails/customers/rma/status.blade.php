@@ -1,4 +1,4 @@
-@component('shop::emails.layout')
+@component('shop::emails.layout', ['mailTemplate' => 'return_status', 'mailChannel' => $rma->order?->channel])
     <div style="margin-bottom: 34px;">
         <!-- Title -->
         <span style="font-size: 22px;font-weight: 600;color: #121A26">

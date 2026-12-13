@@ -9,6 +9,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Core\Traits\PDFHandler;
 use Webkul\Sales\Contracts\Invoice;
 use Webkul\Shop\Mail\Mailable;
+use Webkul\Theme\Sections\Brand;
 
 class InvoicedNotification extends Mailable
 {
@@ -36,7 +37,7 @@ class InvoicedNotification extends Mailable
                     $this->invoice->order->customer_full_name
                 ),
             ],
-            subject: trans('shop::app.emails.orders.invoiced.subject'),
+            subject: app(Brand::class)->mailSubject('order_invoiced', trans('shop::app.emails.orders.invoiced.subject'), $this->invoice->order?->channel),
         );
     }
 

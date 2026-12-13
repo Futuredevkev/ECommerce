@@ -1,8 +1,6 @@
 @php
     $presentation = (array) ($presentation ?? []);
-    $displayPresentation = (object) (\Illuminate\Support\Arr::only($presentation, ['layout', 'desktop', 'mobile', 'scroll_motion']) + [
-        'titleStyle' => \Webkul\Theme\SectionAppearance::elementStyleString($presentation['title_appearance'] ?? null, 64),
-    ]);
+    $displayPresentation = \Webkul\Theme\Sections\CatalogCarousel::presentation($presentation);
 @endphp
 
 <v-products-carousel
@@ -39,13 +37,13 @@
                         v-if="navigationLink && ! presentation.layout"
                     >
                         <p class="items-center text-xl max-md:text-base max-sm:text-sm">
-                            @lang('shop::app.components.products.carousel.view-all')
+                            <span v-text="presentation.linkLabel || defaultLinkLabel"></span>
 
                             <span class="icon-arrow-right text-2xl max-md:text-lg max-sm:text-sm"></span>
                         </p>
                     </a>
 
-                    <template v-if="presentation.layout === 'slider' || (! presentation.layout && products.length > 3)">
+                    <template v-if="presentation.showArrows !== false && (presentation.layout === 'slider' || (! presentation.layout && products.length > 3))">
                         <span
                             v-if="presentation.layout || products.length > 4 || (products.length > 3 && isScreenMax2xl)"
                             class="icon-arrow-left-stylish rtl:icon-arrow-right-stylish inline-block cursor-pointer text-2xl max-lg:hidden"
@@ -92,9 +90,15 @@
                 :class="presentation.layout ? 'mt-7 md:mt-9' : 'mt-5 max-lg:mt-0 max-lg:hidden max-lg:py-3.5'"
                 v-if="navigationLink"
             >
-                @lang('shop::app.components.products.carousel.view-all')
+                <span v-text="presentation.linkLabel || defaultLinkLabel"></span>
             </a>
         </div>
+
+        <p
+            v-else-if="! isLoading && ! failedToLoad && presentation.emptyText"
+            class="container px-4 py-8 text-center wrap-anywhere"
+            v-text="presentation.emptyText"
+        ></p>
 
         <!-- Product Card Listing -->
         <template v-if="isLoading">
@@ -116,6 +120,8 @@
             data() {
                 return {
                     isLoading: true,
+                    failedToLoad: false,
+                    defaultLinkLabel: @js(trans('shop::app.components.products.carousel.view-all')),
 
                     products: [],
 
@@ -145,7 +151,7 @@
 
                             this.products = response.data.data;
                         })
-                        .catch(() => this.products = [])
+                        .catch(() => { this.failedToLoad = true; this.products = []; })
                         .finally(() => this.isLoading = false);
                 },
 

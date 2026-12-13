@@ -14,18 +14,22 @@ export default {
              * Load the dynamic scripts.
              *
              * @param {string} src
-             * @param {callback} onScriptLoaded
+             * @param {Function} onScriptLoaded
+             * @param {Function} [onScriptError]
              *
-             * @returns {void}.
+             * @returns {void}
              */
-            loadDynamicScript: (src, onScriptLoaded) => {
-                let dynamicScript = document.createElement('script');
+            loadDynamicScript: (src, onScriptLoaded, onScriptError) => {
+                const dynamicScript = document.createElement('script');
 
-                dynamicScript.setAttribute('src', src);
+                dynamicScript.src = src;
+                dynamicScript.addEventListener('load', onScriptLoaded, { once: true });
+
+                if (onScriptError) {
+                    dynamicScript.addEventListener('error', onScriptError, { once: true });
+                }
 
                 document.body.appendChild(dynamicScript);
-
-                dynamicScript.addEventListener('load', onScriptLoaded, false);
             },
 
             /**

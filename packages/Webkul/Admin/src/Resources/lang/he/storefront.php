@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'עורך חזותי',
     'start-blank' => 'התחלה מטיוטת דף בית ריקה',
     'split-full-width-mobile' => 'תצוגה מחולקת עם תמונה ברוחב מלא בנייד',
     'full-width-image' => 'תמונה ברוחב מלא',

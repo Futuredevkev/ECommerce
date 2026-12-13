@@ -8,12 +8,14 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Throwable;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Theme\Contracts\Section;
 use Webkul\Theme\Enums\SectionTypeEnum;
 use Webkul\Theme\SectionPlacement;
+use Webkul\Theme\Sections\NativeLayout;
 use Webkul\Theme\SectionSchema;
 use Webkul\Theme\StorefrontTemplates;
 
@@ -556,6 +558,18 @@ class SectionRepository extends Repository
     }
 
     /**
+     * Read a published section regardless of the current request preview context.
+     */
+    public function findPublishedOfType(string $type, int $channelId, string $themeCode): ?Section
+    {
+        return $this->live([
+            'type' => $type,
+            'channel_id' => $channelId,
+            'theme_code' => $themeCode,
+        ])->first();
+    }
+
+    /**
      * Resolve the reusable blocks for the stock layout's named page areas.
      */
     public function pageBlocks(int $channelId, string $theme, string $locale, string $path): Collection
@@ -690,6 +704,48 @@ class SectionRepository extends Repository
             'path' => $path,
             'type' => 'video',
         ];
+    }
+
+    /**
+     * Store a bounded web font with a verified container header and a generated path.
+     */
+    public function storeFont(int $id, UploadedFile $file): array
+    {
+        $section = $this->findOrFail($id);
+        $header = file_get_contents($file->getPathname(), length: 48);
+        $type = substr($header ?: '', 0, 4);
+        $extension = match ($type) {
+            'wOFF' => 'woff',
+            'wOF2' => 'woff2',
+            default => null,
+        };
+        $length = $header && strlen($header) >= 48 ? unpack('N', substr($header, 8, 4))[1] : 0;
+        $tables = $length ? unpack('n', substr($header, 12, 2))[1] : 0;
+
+        if (
+            $section->type !== 'brand'
+            || ! $extension
+            || $length !== $file->getSize()
+            || $length <= 48
+            || $length > 2 * 1024 * 1024
+            || $tables < 1
+        ) {
+            throw ValidationException::withMessages([
+                'file' => trans('validation.mimes', ['attribute' => trans('admin::storefront.font'), 'values' => 'WOFF, WOFF2']),
+            ]);
+        }
+
+        $path = Storage::putFileAs(
+            $this->mediaDirectory($section),
+            $file,
+            Str::random(40).'.'.$extension
+        );
+
+        if ($path === false) {
+            throw new RuntimeException('Unable to store the web font.');
+        }
+
+        return ['path' => $path, 'type' => 'font'];
     }
 
     /**
@@ -909,16 +965,18 @@ class SectionRepository extends Repository
      */
     protected function scopeStructuredImages(Section $section, array $options): array
     {
-        if (! in_array($section->type, ['brand', 'hero'], true)) {
-            return $options;
-        }
+        $fields = match ($section->type) {
+            'brand' => ['logo', 'favicon'],
+            'hero' => ['image'],
+            'native_layout' => array_map(fn (string $area) => $area.'_appearance.illustration', NativeLayout::ILLUSTRATED_REGIONS),
+            default => [],
+        };
 
-        foreach (['image', 'logo', 'favicon'] as $field) {
-            if (
-                isset($options[$field])
-                && ! $this->ownsImage($section, $options[$field])
-            ) {
-                $options[$field] = '';
+        foreach ($fields as $field) {
+            $path = data_get($options, $field);
+
+            if ($path !== null && ! $this->ownsImage($section, $path)) {
+                data_set($options, $field, '');
             }
         }
 

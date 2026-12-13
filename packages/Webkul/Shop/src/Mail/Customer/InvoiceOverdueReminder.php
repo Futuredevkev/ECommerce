@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Sales\Contracts\Invoice;
 use Webkul\Shop\Mail\Mailable;
+use Webkul\Theme\Sections\Brand;
 
 class InvoiceOverdueReminder extends Mailable
 {
@@ -27,7 +28,7 @@ class InvoiceOverdueReminder extends Mailable
                     $this->invoice->order->customer_full_name
                 ),
             ],
-            subject: trans('shop::app.emails.customers.reminder.subject'),
+            subject: app(Brand::class)->mailSubject('invoice_reminder', trans('shop::app.emails.customers.reminder.subject'), $this->invoice->order?->channel),
         );
     }
 

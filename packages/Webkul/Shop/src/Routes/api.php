@@ -24,7 +24,9 @@ Route::group(['prefix' => 'api'], function () {
             ->middleware('preview')
             ->name('shop.api.categories.index');
 
-        Route::get('tree', 'tree')->name('shop.api.categories.tree');
+        Route::get('tree', 'tree')
+            ->middleware('preview')
+            ->name('shop.api.categories.tree');
 
         Route::get('attributes', 'getAttributes')
             ->middleware('preview')

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Editor visual',
     'start-blank' => 'Empezar con un borrador de portada en blanco',
     'split-full-width-mobile' => 'Dividida con foto de borde a borde en móvil',
     'full-width-image' => 'Foto a todo lo ancho',

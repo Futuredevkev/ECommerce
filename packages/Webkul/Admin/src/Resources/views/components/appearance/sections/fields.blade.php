@@ -1,5 +1,6 @@
 {{-- Renders a section's options from its field schema, for every section type. --}}
 <x-admin::appearance.sections.code-editor />
+<x-admin::tinymce :register-only="true" />
 
 @pushOnce('scripts')
     <script
@@ -48,7 +49,24 @@
 
                                     <button
                                         type="button"
-                                        class="icon-delete cursor-pointer text-xl text-gray-400 hover:text-red-600 ltr:ml-auto rtl:mr-auto"
+                                        class="rounded border px-2 py-1 text-sm disabled:opacity-40 ltr:ml-auto rtl:mr-auto"
+                                        :aria-label="rowActionLabel(@js(trans('admin::storefront.move-up')), index)"
+                                        :disabled="index === 0"
+                                        @click="moveRow(field, index, -1)"
+                                    >↑</button>
+
+                                    <button
+                                        type="button"
+                                        class="rounded border px-2 py-1 text-sm disabled:opacity-40"
+                                        :aria-label="rowActionLabel(@js(trans('admin::storefront.move-down')), index)"
+                                        :disabled="index === rowsOf(field).length - 1"
+                                        @click="moveRow(field, index, 1)"
+                                    >↓</button>
+
+                                    <button
+                                        type="button"
+                                        class="icon-delete cursor-pointer text-xl text-gray-400 hover:text-red-600"
+                                        :aria-label="rowActionLabel(@js(trans('admin::app.appearance.sections.edit.delete')), index)"
                                         @click="removeRow(field, index)"
                                     ></button>
                                 </div>
@@ -168,10 +186,42 @@
                                 type="file"
                                 class="hidden"
                                 accept="image/*"
+                                :aria-label="field.label"
                                 @change="upload(field, $event)"
                             />
                         </label>
+
+                        <button
+                            type="button"
+                            class="secondary-button"
+                            v-if="model[field.key]"
+                            @click="model[field.key] = ''; bubble()"
+                        >
+                            @lang('admin::app.appearance.sections.edit.delete')
+                        </button>
                     </div>
+                </div>
+
+                <div v-else-if="field.type === 'font-file'">
+                    <label class="secondary-button inline-flex cursor-pointer">
+                        @{{ field.label }} (WOFF, WOFF2)
+
+                        <input
+                            type="file"
+                            class="hidden"
+                            accept=".woff,.woff2"
+                            @change="upload(field, $event)"
+                        />
+                    </label>
+
+                    <button
+                        v-if="model[field.key]"
+                        type="button"
+                        class="secondary-button"
+                        @click="model[field.key] = ''; bubble()"
+                    >
+                        @lang('admin::storefront.default')
+                    </button>
                 </div>
 
                 <fieldset v-else-if="field.type === 'order'">
@@ -265,6 +315,7 @@
                     </p>
 
                     <v-code-editor
+                        v-if="! visualFields[field.key]"
                         :language="field.language"
                         :model-value="model[field.key]"
                         :section-id="sectionId"
@@ -272,6 +323,32 @@
                         :media-base="mediaBase"
                         @update:model-value="value => { model[field.key] = value; bubble(); }"
                     ></v-code-editor>
+
+                    <div v-else class="min-w-0">
+                        <textarea
+                            :id="'appearance-rich-text-' + sectionId + '-' + field.key"
+                            :aria-label="field.label"
+                            :value="model[field.key] ?? ''"
+                            @input="setVisualText(field, $event.target.value)"
+                        ></textarea>
+
+                        <v-tinymce
+                            :selector="'textarea#appearance-rich-text-' + sectionId + '-' + field.key"
+                            :field="{ onInput: value => setVisualText(field, value) }"
+                            :appearance="true"
+                        ></v-tinymce>
+                    </div>
+
+                    <button
+                        v-if="field.visual && hasVisualEditor"
+                        type="button"
+                        class="secondary-button mt-2"
+                        :aria-expanded="visualFields[field.key] || false"
+                        @click="visualFields[field.key] = ! visualFields[field.key]"
+                    >
+                        <span v-if="visualFields[field.key]" v-text="field.label"></span>
+                        <span v-else>@lang('admin::storefront.visual-editor')</span>
+                    </button>
                 </div>
 
                 <!-- Whole Number -->
@@ -307,18 +384,18 @@
                 </div>
 
                 <!-- Single Line -->
-                <div v-else>
-                    <p class="mb-1.5 text-xs font-medium text-gray-800 dark:text-white">
-                        @{{ field.label }}
-                    </p>
+                <label v-else class="grid gap-1.5 text-xs font-medium text-gray-800 dark:text-white">
+                    @{{ field.label }}
 
                     <input
                         type="text"
                         class="w-full rounded-md border px-3 py-2.5 text-sm text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400"
+                        :maxlength="field.max"
+                        :placeholder="field.placeholder"
                         v-model="model[field.key]"
                         @input="bubble"
                     />
-                </div>
+                </label>
             </template>
         </div>
     </script>
@@ -333,6 +410,10 @@
 
             data() {
                 return {
+                    hasVisualEditor: Boolean(window.tinymce),
+
+                    visualFields: {},
+
                     filterPairs: [],
 
                     storedFilters: {},
@@ -343,9 +424,26 @@
 
             mounted() {
                 this.hydrateFilters();
+
+                if (! this.hasVisualEditor && this.schema.some(field => field.visual)) {
+                    document.getElementById('admin-tinymce-script')?.addEventListener('load', this.enableVisualEditor);
+                }
+            },
+
+            beforeUnmount() {
+                document.getElementById('admin-tinymce-script')?.removeEventListener('load', this.enableVisualEditor);
             },
 
             methods: {
+                enableVisualEditor() {
+                    this.hasVisualEditor = Boolean(window.tinymce);
+                },
+
+                setVisualText(field, value) {
+                    this.model[field.key] = value;
+                    this.bubble();
+                },
+
                 setNumber(field, event) {
                     const input = event.target;
 
@@ -527,6 +625,24 @@
                 },
 
                 /**
+                 * Identify a row action by its current position.
+                 */
+                rowActionLabel(label, index) {
+                    return `${label} ${index + 1}`;
+                },
+
+                /**
+                 * Move a row by one position for keyboard and pointer users.
+                 */
+                moveRow(field, index, offset) {
+                    const rows = this.rowsOf(field);
+                    const [row] = rows.splice(index, 1);
+
+                    rows.splice(index + offset, 0, row);
+                    this.bubble();
+                },
+
+                /**
                  * Drop one row from a repeater.
                  */
                 removeRow(field, index) {
@@ -656,6 +772,10 @@
                     const payload = new FormData();
 
                     payload.append('file', file);
+
+                    if (field.type === 'font-file') {
+                        payload.append('kind', 'font');
+                    }
 
                     this.$axios.post(this.mediaUrl.replace('__ID__', this.sectionId), payload)
                         .then(response => {

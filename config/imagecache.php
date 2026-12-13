@@ -3,6 +3,9 @@
 use Webkul\Shop\CacheFilters\Hero;
 use Webkul\Shop\CacheFilters\Large;
 use Webkul\Shop\CacheFilters\Medium;
+use Webkul\Shop\CacheFilters\ProductFrame;
+use Webkul\Shop\CacheFilters\ProductFrameCard;
+use Webkul\Shop\CacheFilters\ProductFrameThumbnail;
 use Webkul\Shop\CacheFilters\Small;
 
 return [
@@ -68,6 +71,9 @@ return [
         'medium' => Medium::class,
         'large' => Large::class,
         'hero' => Hero::class,
+        'product-frame' => ProductFrame::class,
+        'product-frame-card' => ProductFrameCard::class,
+        'product-frame-thumbnail' => ProductFrameThumbnail::class,
     ],
 
     /*

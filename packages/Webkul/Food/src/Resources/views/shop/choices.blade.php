@@ -3,50 +3,52 @@
         $choicesId = 'food-choices-'.\Illuminate\Support\Str::random(8);
     @endphp
 
-    <div class="my-5 grid gap-4" id="{{ $choicesId }}">
-        @foreach ($groups as $group)
-            <fieldset class="grid gap-2 rounded border p-3">
-                <legend class="px-1 font-semibold">{{ $group->name }}</legend>
+    <x-shop::products.options-group product-type="dish">
+        <div class="my-5 grid gap-4" id="{{ $choicesId }}">
+            @foreach ($groups as $group)
+                <fieldset class="grid gap-2 rounded border p-3">
+                    <legend class="wrap-anywhere px-1 font-semibold" v-pre>{{ $group->name }}</legend>
 
-                <p class="text-sm">
-                    {{ trans('food::app.minimum-extras') }} {{ $group->minimum }} ·
-                    {{ trans('food::app.maximum-extras') }} {{ $group->maximum }}
-                </p>
+                    <p class="text-sm">
+                        {{ trans('food::app.minimum-extras') }} {{ $group->minimum }} ·
+                        {{ trans('food::app.maximum-extras') }} {{ $group->maximum }}
+                    </p>
 
-                @foreach ($group->choices as $choice)
-                    <label class="flex items-center justify-between gap-3">
-                        <span>
-                            {{ $choice['label'] }} · {{ core()->currency($choice['price']) }}
+                    @foreach ($group->choices as $choice)
+                        <label class="flex items-center justify-between gap-3">
+                            <span class="wrap-anywhere" v-pre>
+                                {{ $choice['label'] }} · {{ core()->currency($choice['price']) }}
 
-                            @unless ($choice['active'])
-                                ({{ trans('admin::app.catalog.products.index.datagrid.out-of-stock') }})
-                            @endunless
-                        </span>
+                                @unless ($choice['active'])
+                                    ({{ trans('admin::app.catalog.products.index.datagrid.out-of-stock') }})
+                                @endunless
+                            </span>
 
-                        <input
-                            class="w-20 rounded border px-2 py-2"
-                            type="number"
-                            name="food_choices[{{ $group->id }}][{{ $choice['id'] }}]"
-                            min="0"
-                            step="1"
-                            max="{{ $group->maximum }}"
-                            value="{{ $selected[$group->id][$choice['id']] ?? 0 }}"
-                            data-extra-price="{{ core()->convertPrice($choice['price']) }}"
-                            data-choice-id="{{ $choice['id'] }}"
-                            data-requires-choice="{{ $choice['requires_choice'] ?? '' }}"
-                            data-available="{{ $choice['active'] ? '1' : '0' }}"
-                            @disabled(! $choice['active'])
-                        />
-                    </label>
-                @endforeach
-            </fieldset>
-        @endforeach
+                            <input
+                                class="w-20 rounded border px-2 py-2"
+                                type="number"
+                                name="food_choices[{{ $group->id }}][{{ $choice['id'] }}]"
+                                min="0"
+                                step="1"
+                                max="{{ $group->maximum }}"
+                                value="{{ $selected[$group->id][$choice['id']] ?? 0 }}"
+                                data-extra-price="{{ core()->convertPrice($choice['price']) }}"
+                                data-choice-id="{{ $choice['id'] }}"
+                                data-requires-choice="{{ $choice['requires_choice'] ?? '' }}"
+                                data-available="{{ $choice['active'] ? '1' : '0' }}"
+                                @disabled(! $choice['active'])
+                            />
+                        </label>
+                    @endforeach
+                </fieldset>
+            @endforeach
 
-        <p class="text-sm font-medium">
-            {{ trans('food::app.extras-subtotal') }}
-            <output aria-live="polite">{{ core()->currency(0) }}</output>
-        </p>
-    </div>
+            <p class="text-sm font-medium">
+                {{ trans('food::app.extras-subtotal') }}
+                <output aria-live="polite">{{ core()->currency(0) }}</output>
+            </p>
+        </div>
+    </x-shop::products.options-group>
 
     @push('scripts')
         <script type="module">

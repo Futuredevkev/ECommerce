@@ -5,10 +5,10 @@
     <meta name="keywords" content="@lang('shop::app.compare.title')"/>
 @endPush
 
-<x-shop::layouts>
+<x-shop::layouts storefront-area="compare">
     <!-- Page Title -->
     <x-slot:title>
-        @lang('shop::app.compare.title')
+        {{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('compare', 'title') }}
     </x-slot>
 
     <!-- Breadcrumb -->
@@ -25,7 +25,7 @@
     @endif
 
     <!-- Compare Component -->
-    <div class="container mt-8 px-15 max-lg:px-8 max-md:mt-7 max-md:px-0">
+    <div class="container storefront-page-start px-15 max-lg:px-8 max-md:px-0">
         <v-compare>
             <!-- Shimmer Effect -->
             <x-shop::shimmer.compare :attributeCount="count($comparableAttributes)" />
@@ -45,8 +45,12 @@
 
                         {!! view_render_event('bagisto.shop.customers.account.compare.title.before') !!}
 
-                        <h1 class="text-2xl font-medium max-sm:text-base">
-                            @lang('shop::app.compare.title')
+                        <h1
+                            class="min-w-0 wrap-anywhere text-2xl font-medium max-sm:text-base"
+                            @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('compare', 'title'))
+                            v-pre
+                        >
+                            {{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('compare', 'title') }}
                         </h1>
 
                         {!! view_render_event('bagisto.shop.customers.account.compare.title.after') !!}
@@ -55,13 +59,14 @@
 
                         <button
                             type="button"
-                            class="secondary-button flex items-center gap-x-2.5 whitespace-nowrap border-zinc-200 px-5 py-3 font-normal max-md:rounded-lg max-md:px-3 max-md:text-xs max-sm:py-1.5 focus-visible:ring-2 focus-visible:ring-navyBlue focus-visible:outline-hidden rounded-2xl"
+                            class="secondary-button flex items-center gap-x-2.5 min-w-0 border-zinc-200 px-5 py-3 font-normal max-md:rounded-lg max-md:px-3 max-md:text-xs max-sm:py-1.5 focus-visible:ring-2 focus-visible:ring-navyBlue focus-visible:outline-hidden rounded-2xl"
                             v-if="items.length"
+                            @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('compare', 'remove_all'))
                             @click="removeAll"
                         >
-                            <span class="icon-bin text-2xl max-md:hidden"></span>
+                            <span class="icon-bin text-2xl max-md:hidden" aria-hidden="true"></span>
 
-                            @lang('shop::app.compare.delete-all')
+                            <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('compare', 'remove_all') }}</span>
                         </button>
 
                         {!! view_render_event('bagisto.shop.customers.account.compare.remove_all.after') !!}
@@ -69,6 +74,7 @@
 
                     <div
                         class="journal-scroll mt-16 grid overflow-auto max-md:mt-7"
+                        @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('compare', 'table'))
                         v-if="items.length"
                     >
                         <template v-for="attribute in comparableAttributes">
@@ -95,7 +101,8 @@
                                         <button
                                             type="button"
                                             class="icon-cancel absolute top-5 z-1 flex h-7.5 w-7.5 cursor-pointer items-center justify-center rounded-md border border-zinc-200 bg-white text-2xl max-md:top-10 max-md:h-6 max-md:w-6 max-md:rounded-full max-md:text-sm ltr:right-10 max-md:ltr:right-4 rtl:left-10 max-md:rtl:left-4 focus-visible:ring-2 focus-visible:ring-navyBlue focus-visible:outline-hidden"
-                                            aria-label="@lang('shop::app.compare.remove')"
+                                            aria-label="@lang('shop::app.checkout.cart.index.remove')"
+                                            @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('compare', 'remove_item'))
                                             @click="remove(product.id)"
                                         ></button>
 
@@ -142,7 +149,7 @@
                         <img
                             class="max-sm:h-25 max-sm:w-25"
                             src="{{ bagisto_asset('images/thank-you.png') }}"
-                            alt="@lang('shop::app.compare.empty-text')"
+                            alt=""
                             loading="lazy"
                             decoding="async"
                         />
@@ -151,7 +158,7 @@
                             class="text-xl max-sm:text-sm"
                             role="heading"
                         >
-                            @lang('shop::app.compare.empty-text')
+                            <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('compare', 'empty') }}</span>
                         </p>
                     </div>
                 </div>
@@ -172,7 +179,7 @@
                 data() {
                     return  {
                         comparableAttributes: [
-                            ...[{'code': 'product', 'name': 'Product'}],
+                            { code: 'product', name: @js(trans('shop::app.checkout.cart.index.product-name')) },
                             ...@json($comparableAttributes)
                         ],
 

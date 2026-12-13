@@ -245,6 +245,38 @@ it('validates extras, keeps different selections distinct and reprices edited ca
     expect($cart->items)->toHaveCount(2);
 
     $id = $cart->items->first()->id;
+    $channel = core()->getCurrentChannel();
+    $theme = $channel->theme ?: 'default';
+    $sections = app(SectionRepository::class);
+    $layout = $sections->create([
+        'type' => 'native_layout',
+        'theme_code' => $theme,
+        'channel_id' => $channel->id,
+        'name' => 'Food choices appearance',
+        'status' => true,
+    ]);
+    $sections->saveDraft($layout->id, 'en', [
+        'product_appearance' => [
+            'dish_options' => ['title' => 'Make it yours', 'surface' => ['background' => '#ddccee']],
+        ],
+    ]);
+
+    $productPage = route('shop.product_or_category.index', $dish->url_key);
+    $cartEdit = route('shop.checkout.food_modifiers.edit', $id);
+    get($productPage)->assertOk()->assertSee('Sauces')->assertDontSee('Make it yours');
+    get($cartEdit)->assertOk()->assertSee('Sauces')->assertDontSee('Make it yours');
+
+    $sections->publishDesign($channel->id, $theme)
+        ->each(fn ($section) => Event::dispatch('section.update.after', $section));
+
+    foreach ([$productPage, $cartEdit] as $page) {
+        $response = get($page)->assertOk()->assertSee('Make it yours')
+            ->assertSee('background-color: #ddccee', false)
+            ->assertSee('name="food_choices['.$group->id.'][sauce]"', false);
+
+        expect(substr_count($response->getContent(), 'Make it yours'))->toBe(1);
+    }
+
     $groups->update(['choices' => [array_replace($choice, ['price' => 5])]], $group->id);
 
     put(route('shop.checkout.food_modifiers.update', $id), [

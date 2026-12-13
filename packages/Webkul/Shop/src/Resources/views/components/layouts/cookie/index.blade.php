@@ -1,5 +1,11 @@
 {!! view_render_event('bagisto.shop.settings.gdpr.modal.before') !!}
 
+@php
+    $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+    $cookiePanel = $design->elementStyle('header', 'cookie_panel');
+    $cookieAction = $design->elementStyle('header', 'cookie_action');
+@endphp
+
 <v-cookie></v-cookie>
 
 {!! view_render_event('bagisto.shop.settings.gdpr.modal.before') !!}
@@ -13,12 +19,13 @@
 
             @if (core()->getConfigData('general.gdpr.cookie.enabled'))
                 <div
-                    class="js-cookie-consent fixed z-50 mx-4 box-border hidden min-h-5 overflow-hidden rounded-sm bg-black/90 p-7"
+                    class="js-cookie-consent fixed z-50 box-border hidden min-h-5 overflow-hidden rounded-sm bg-black/90 p-7 font-sans text-white"
+                    @style($cookiePanel)
                     :class="getPositionClasses(position)"
                 >
                     <div class="cookieTitle">
                         <span
-                            class="mb-1.5 block font-sans text-xl leading-5 text-white"
+                            class="mb-1.5 block text-xl leading-5"
                             v-pre
                         >
                             {{ core()->getConfigData('general.gdpr.cookie.static_block_identifier') }}
@@ -27,13 +34,13 @@
 
                     <div class="cookieDesc cookie-consent__message">
                         <p
-                            class="mt-2.5 block font-sans text-sm leading-5 text-white"
+                            class="mt-2.5 block text-sm leading-5"
                             v-pre
                         >
                             {{ core()->getConfigData('general.gdpr.cookie.description') }}
 
                             <a
-                                class="text-white underline"
+                                class="underline"
                                 href="{{ url('page/privacy-policy') }}"
                             >
                                 @lang('shop::app.components.layouts.cookie.index.privacy-policy')
@@ -45,6 +52,7 @@
                         <div class="mt-2.5 flex gap-2">
                             <button
                                 class="box-border inline-block w-full cursor-pointer rounded-sm bg-blue-500 px-6 py-4 text-center font-sans text-sm font-bold text-white transition-colors duration-300 ease-in-out hover:bg-blue-400 hover:text-white"
+                                @style($cookieAction)
                                 @click="createCookie()"
                             >
                                 @lang('shop::app.components.layouts.cookie.index.accept')
@@ -52,6 +60,7 @@
 
                             <button
                                 class="box-border inline-block w-full cursor-pointer rounded-sm bg-blue-500 px-6 py-4 text-center font-sans text-sm font-bold text-white transition-colors duration-300 ease-in-out hover:bg-blue-400 hover:text-white"
+                                @style($cookieAction)
                                 @click="rejectCookie()"
                             >
                                 @lang('shop::app.components.layouts.cookie.index.reject')
@@ -60,6 +69,7 @@
 
                         <a
                             class="mt-2.5 box-border inline-block w-full cursor-pointer rounded-sm bg-blue-500 px-6 py-4 text-center font-sans text-sm font-bold text-white transition-colors duration-300 ease-in-out hover:bg-blue-400 hover:text-white"
+                            @style($cookieAction)
                             href="{{ route('shop.customers.gdpr.cookie_consent') }}"
                         >
                             @lang('shop::app.components.layouts.cookie.index.learn-more-and-customize')
@@ -95,13 +105,13 @@
             methods: {
                 getPositionClasses(position) {
                     const positionClasses = {
-                        'center': 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-105',
-                        'top-center': 'top-4 left-1/2 -translate-x-1/2 max-w-105',
-                        'bottom-center': 'bottom-4 left-1/2 -translate-x-1/2 max-w-105',
-                        'bottom-right': 'bottom-4 right-0 sm:max-w-105',
-                        'bottom-left': 'bottom-4 left-0 sm:max-w-105',
-                        'top-right': 'top-4 right-0 sm:max-w-105',
-                        'top-left': 'top-4 left-0 sm:max-w-105',
+                        'center': 'inset-x-4 top-1/2 mx-auto max-w-105 -translate-y-1/2',
+                        'top-center': 'inset-x-4 top-4 mx-auto max-w-105',
+                        'bottom-center': 'inset-x-4 bottom-4 mx-auto max-w-105',
+                        'bottom-right': 'bottom-4 right-0 mx-4 sm:max-w-105',
+                        'bottom-left': 'bottom-4 left-0 mx-4 sm:max-w-105',
+                        'top-right': 'top-4 right-0 mx-4 sm:max-w-105',
+                        'top-left': 'top-4 left-0 mx-4 sm:max-w-105',
                     };
 
                     return positionClasses[position] || positionClasses['center'];

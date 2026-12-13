@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Visual editor',
     'start-blank' => 'Start with a blank home page draft',
     'split-full-width-mobile' => 'Split with edge-to-edge photo on mobile',
     'full-width-image' => 'Full-width photo',

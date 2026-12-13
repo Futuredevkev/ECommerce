@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Core\Contracts\SubscribersList;
 use Webkul\Shop\Mail\Mailable;
+use Webkul\Theme\Sections\Brand;
 
 class SubscriptionNotification extends Mailable
 {
@@ -26,7 +27,7 @@ class SubscriptionNotification extends Mailable
             to: [
                 new Address($this->subscribersList->email),
             ],
-            subject: trans('shop::app.emails.customers.subscribed.subject'),
+            subject: app(Brand::class)->mailSubject('newsletter', trans('shop::app.emails.customers.subscribed.subject'), null),
         );
     }
 

@@ -2,8 +2,9 @@
 <h1
     class="text-2xl font-medium max-md:py-4 max-md:text-base"
     @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('checkout', 'summary'))
+    v-pre
 >
-    @lang('shop::app.checkout.onepage.summary.cart-summary')
+    {{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('checkout', 'summary_title') }}
 </h1>
 
 <!-- Cart Items -->

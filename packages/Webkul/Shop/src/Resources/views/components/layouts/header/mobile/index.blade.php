@@ -9,6 +9,8 @@
 @endphp
 
 <div class="flex flex-wrap gap-4 px-4 pt-6 pb-4 shadow-xs 1180:hidden">
+    <x-shop::layouts.header.announcement device="mobile" />
+
     <div class="flex items-center justify-between w-full">
         <!-- Left Navigation -->
         <div class="flex items-center gap-x-1.5">
@@ -24,7 +26,6 @@
             <a
                 href="{{ route('shop.home.index') }}"
                 class="flex max-h-7.5 items-center"
-                aria-label="@lang('shop::app.components.layouts.header.mobile.bagisto')"
             >
                 <img
                     class="block"
@@ -236,7 +237,7 @@
                 value="{{ request('query') }}"
                 minlength="{{ $minQueryLength }}"
                 maxlength="{{ $maxQueryLength }}"
-                placeholder="@lang('shop::app.components.layouts.header.mobile.search-text')"
+                placeholder="{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('header', 'search_hint', 'shop::app.components.layouts.header.mobile.search-text') }}"
                 pattern="[^\\]+"
                 required
             >
@@ -445,9 +446,9 @@
                             <a
                                 class="line-clamp-2 min-w-0 text-base font-medium text-black wrap-anywhere"
                                 :href="category.url"
-                                :title="category.name"
+                                :title="(categoryAliases[category.id] || category.name)"
                             >
-                                @{{ category.name }}
+                                @{{ (categoryAliases[category.id] || category.name) }}
                             </a>
                         </div>
 
@@ -464,9 +465,9 @@
                                     <a
                                         class="line-clamp-2 min-w-0 text-sm font-normal wrap-anywhere"
                                         :href="secondLevelCategory.url"
-                                        :title="secondLevelCategory.name"
+                                        :title="(categoryAliases[secondLevelCategory.id] || secondLevelCategory.name)"
                                     >
-                                        @{{ secondLevelCategory.name }}
+                                        @{{ (categoryAliases[secondLevelCategory.id] || secondLevelCategory.name) }}
                                     </a>
 
                                         <span
@@ -508,9 +509,9 @@
                             <a
                                 class="line-clamp-2 py-2 text-sm transition-colors duration-200 wrap-anywhere"
                                 :href="thirdLevelCategory.url"
-                                :title="thirdLevelCategory.name"
+                                :title="(categoryAliases[thirdLevelCategory.id] || thirdLevelCategory.name)"
                             >
-                                @{{ thirdLevelCategory.name }}
+                                @{{ (categoryAliases[thirdLevelCategory.id] || thirdLevelCategory.name) }}
                             </a>
                     </div>
                 </div>
@@ -526,6 +527,8 @@
             data() {
                 return {
                     categories: [],
+                    categoryAliases: @js((object) app(\Webkul\Theme\Sections\NativeLayout::class)->categoryAliases()),
+                    previewingCategories: @js((bool) request()->attributes->get(\Webkul\Theme\Repositories\SectionRepository::PREVIEWING)),
                     currentViewLevel: 'main',
                     currentSecondLevelCategory: null,
                     currentParentCategory: null
@@ -557,6 +560,12 @@
                  * Show the category tree kept in the browser for this channel and locale, or fetch it when there is none.
                  */
                 initCategories() {
+                    if (this.previewingCategories) {
+                        this.getCategories();
+
+                        return;
+                    }
+
                     try {
                         const stored = localStorage.getItem(this.categoriesStorageKey);
 
@@ -574,10 +583,12 @@
                  * Fetch the category tree and keep it in the browser for this channel and locale.
                  */
                 getCategories() {
-                    this.$axios.get("{{ route('shop.api.categories.tree') }}")
+                    this.$axios.get(@js(route('shop.api.categories.tree', \Webkul\Shop\Http\Middleware\PreviewStorefrontPage::catalogQuery())))
                         .then(response => {
                             this.categories = response.data.data;
-                            localStorage.setItem(this.categoriesStorageKey, JSON.stringify(this.categories));
+                            if (! this.previewingCategories) {
+                                localStorage.setItem(this.categoriesStorageKey, JSON.stringify(this.categories));
+                            }
                         })
                         .catch(error => {
                             console.log(error);

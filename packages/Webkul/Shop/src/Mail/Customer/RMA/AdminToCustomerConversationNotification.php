@@ -9,6 +9,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Webkul\RMA\Contracts\RMAMessage;
+use Webkul\Theme\Sections\Brand;
 
 class AdminToCustomerConversationNotification extends Mailable
 {
@@ -33,7 +34,7 @@ class AdminToCustomerConversationNotification extends Mailable
                 $this->rmaMessage->rma->order->customer->email,
                 $this->rmaMessage->rma->order->customer->name
             )],
-            subject: trans('shop::app.rma.mail.customer-conversation.subject'),
+            subject: app(Brand::class)->mailSubject('return_message', trans('shop::app.rma.mail.customer-conversation.subject'), $this->rmaMessage->rma?->order?->channel),
         );
     }
 

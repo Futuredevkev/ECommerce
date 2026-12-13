@@ -15,6 +15,7 @@
             ...media.videos
         ]"
         @click="isImageZooming = ! isImageZooming"
+        @media-error="onMediaError"
     >
         <x-shop::shimmer.products.gallery />
     </v-product-carousel>
@@ -53,9 +54,11 @@
                     <template v-else>
                         <img
                             class="aspect-square max-h-full w-full max-w-full select-none transition-transform duration-300 ease-in-out"
-                            :src="media.large_image_url"
+                            :src="media.frame_image_url ?? media.large_image_url"
+                            :class="{ 'object-cover': media.frame_position }"
+                            :style="media.frame_position ? { objectPosition: media.frame_position } : null"
                             :alt="media.alt"
-                            v-on:error="onMediaError($event)"
+                            v-on:error="$emit('media-error', $event)"
                         />
                     </template>
                 </div>
@@ -82,6 +85,8 @@
             template: '#v-product-carousel-template',
 
             props: ['options'],
+
+            emits: ['media-error'],
 
             data() {
                 return {

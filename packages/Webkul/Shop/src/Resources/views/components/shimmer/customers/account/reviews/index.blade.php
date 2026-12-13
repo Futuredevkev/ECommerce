@@ -1,15 +1,15 @@
 @props(['count' => 0])
 
-<div class="mt-14 grid gap-5 max-1060:grid-cols-[1fr] max-md:mt-5">
+<div class="mt-14 grid gap-5 max-1060:grid-cols-[minmax(0,1fr)] max-md:mt-5">
     @for ($i = 0;  $i < $count; $i++)
         <!-- Single Card -->
         <div class="rounded-xl border border-zinc-200 p-6 max-md:grid max-md:gap-2.5 max-md:p-4">
             <div class="flex gap-5 max-md:gap-2.5">
                 <div class="shimmer h-36.5 max-h-36.5 w-32 min-w-32 max-w-32 rounded-xl max-md:h-20 max-md:w-20 max-md:min-w-20 max-md:rounded-lg"></div>
 
-                <div class="w-full">
-                    <div class="flex justify-between max-md:grid">
-                        <p class="shimmer h-7 w-40 max-md:h-6 max-md:w-32"></p>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap justify-between gap-2 max-md:grid">
+                        <p class="shimmer h-7 w-40 max-w-full max-md:h-6 max-md:w-32"></p>
 
                         <!-- For Desktop Screen -->
                         <div class="flex items-center gap-0.5 max-md:hidden">

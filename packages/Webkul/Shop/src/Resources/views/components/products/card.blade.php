@@ -24,8 +24,10 @@
                 >
                     <x-shop::media.images.lazy
                         class="after:content-[' '] relative bg-zinc-100 transition-all duration-300 after:block after:pb-[calc(100%+9px)] group-hover:scale-105"
-                        ::src="product.base_image.medium_image_url"
-                        ::srcset="`
+                        ::src="product.base_image.frame_card_url ?? product.base_image.medium_image_url"
+                        ::class="{ 'aspect-[291/300] max-h-75 w-full object-cover max-md:max-h-60 max-sm:max-h-50': product.base_image.frame_card_url }"
+                        ::style="product.base_image.frame_card_url ? { objectPosition: product.base_image.frame_position } : null"
+                        ::srcset="product.base_image.frame_card_url ? null : `
                             ${product.base_image.medium_image_url} 350w,
                             ${product.base_image.large_image_url} 560w,
                         `"
@@ -146,17 +148,17 @@
                 {!! view_render_event('bagisto.shop.components.products.card.price.after') !!}
 
                 <!-- Product Actions Section -->
-                <div class="action-items flex items-center justify-between opacity-0 transition-all duration-300 ease-in-out group-hover:opacity-100 max-md:hidden">
+                <div class="action-items flex items-center justify-between opacity-0 transition-all duration-300 ease-in-out group-hover:opacity-100 group-focus-within:opacity-100 max-md:hidden">
                     @if (core()->getConfigData('sales.checkout.shopping_cart.cart_page'))
                         {!! view_render_event('bagisto.shop.components.products.card.add_to_cart.before') !!}
 
                         <button
-                            class="secondary-button w-full max-w-full p-2.5 text-sm font-medium max-sm:rounded-xl max-sm:p-2"
+                            class="secondary-button w-full min-w-0 max-w-full wrap-anywhere p-2.5 text-sm font-medium max-sm:rounded-xl max-sm:p-2"
                             :disabled="! product.is_saleable || isAddingToCart"
                             @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('cards', 'action'))
                             @click="addToCart()"
                         >
-                            @lang('shop::app.components.products.card.add-to-cart')
+                            <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('cards', 'action') }}</span>
                         </button>
 
                         {!! view_render_event('bagisto.shop.components.products.card.add_to_cart.after') !!}
@@ -208,7 +210,9 @@
                 <a :href="'{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', product.url_key)">
                     <x-shop::media.images.lazy
                         class="after:content-[' '] relative min-w-62.5 bg-zinc-100 transition-all duration-300 after:block after:pb-[calc(100%+9px)] group-hover:scale-105"
-                        ::src="product.base_image.medium_image_url"
+                        ::src="product.base_image.frame_card_url ?? product.base_image.medium_image_url"
+                        ::class="{ 'aspect-[291/300] max-h-64.5 w-full object-cover': product.base_image.frame_card_url }"
+                        ::style="product.base_image.frame_card_url ? { objectPosition: product.base_image.frame_position } : null"
                         ::key="product.id"
                         ::index="product.id"
                         width="291"
@@ -330,7 +334,7 @@
 
                     <x-shop::button
                         class="primary-button whitespace-nowrap px-8 py-2.5"
-                        :title="trans('shop::app.components.products.card.add-to-cart')"
+                        :title="app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('cards', 'action')"
                         :style="\Illuminate\Support\Arr::toCssStyles(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('cards', 'action'))"
                         ::loading="isAddingToCart"
                         ::disabled="! product.is_saleable || isAddingToCart"

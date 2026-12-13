@@ -95,6 +95,57 @@ it('should save the alt text of an existing image', function () {
     expect($image->fresh()->alt_text)->toBe('Blue running shoe from the side');
 });
 
+it('saves clears and validates an image focal point through the product form', function () {
+    [$product, $image] = makeProductWithStoredImage();
+
+    $this->loginAsAdmin();
+
+    $route = route('admin.catalog.products.update', $product->id);
+    $payload = fn (array $meta) => productUpdatePayload($product, [
+        'files' => [$image->id => ''],
+        'meta' => [$image->id => $meta],
+    ]);
+
+    $gallery = fn () => product_image()->getGalleryImages($product->fresh())[0];
+    expect($gallery())->not->toHaveKey('frame_image_url');
+
+    putJson($route, $payload(['focus_x' => 0, 'focus_y' => 88]))
+        ->assertRedirect(route('admin.catalog.products.index'));
+
+    expect($gallery()['frame_position'])->toBe('0% 88%')
+        ->and($gallery()['frame_image_url'])->toContain('/product-frame/')
+        ->and($gallery()['frame_thumbnail_url'])->toContain('/product-frame-thumbnail/');
+
+    putJson($route, $payload(['alt_text' => 'The original alt treatment']))
+        ->assertRedirect(route('admin.catalog.products.index'));
+    expect($gallery()['frame_position'])->toBe('0% 88%');
+
+    putJson($route, $payload(['focus_x' => 101, 'focus_y' => '7.5']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(["images.meta.{$image->id}.focus_x", "images.meta.{$image->id}.focus_y"]);
+    expect($gallery()['frame_position'])->toBe('0% 88%');
+
+    putJson($route, $payload(['focus_x' => null, 'focus_y' => null]))
+        ->assertRedirect(route('admin.catalog.products.index'));
+    expect($gallery())->not->toHaveKey('frame_image_url');
+});
+
+it('does not apply image framing to media from another product', function () {
+    [$product, $image] = makeProductWithStoredImage();
+    [, $previous] = makeProductWithStoredImage();
+
+    app(ProductImageRepository::class)->upload([
+        'images' => [
+            'files' => [$image->id => '', $previous->id => ''],
+            'meta' => [$previous->id => ['focus_x' => 100, 'focus_y' => 100]],
+        ],
+    ], $product, 'images');
+
+    expect($previous->fresh()->focus_x)->toBeNull()
+        ->and($previous->fresh()->focus_y)->toBeNull()
+        ->and($image->fresh()->focus_x)->toBeNull();
+});
+
 it('should rename the file of an existing image', function () {
     Storage::fake();
 

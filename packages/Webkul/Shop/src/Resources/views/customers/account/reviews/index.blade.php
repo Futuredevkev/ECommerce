@@ -15,7 +15,14 @@
         <x-shop::layouts.account.navigation />
     </div>
 
-    <div class="mx-4 flex-auto max-md:mx-6 max-sm:mx-4">
+    @php
+        $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+    @endphp
+
+    <div
+        class="mx-4 flex-auto max-md:mx-6 max-sm:mx-4"
+        @style($design->accountScreenSurfaceStyle('reviews'))
+    >
         <div class="mb-8 flex items-center max-md:mb-5">
             <!-- Back Button -->
             <a
@@ -25,7 +32,10 @@
                 <span class="icon-arrow-left rtl:icon-arrow-right text-2xl"></span>
             </a>
 
-            <h2 class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0">
+            <h2
+                class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0"
+                @style($design->accountScreenHeadingStyle('reviews'))
+            >
                 @lang('shop::app.customers.account.reviews.title')
             </h2>
         </div>
@@ -54,7 +64,7 @@
                 <template v-else>
                     @if (! $reviews->isEmpty())
                         <!-- Review Information -->
-                        <div class="mt-14 grid gap-5 max-1060:grid-cols-[1fr] max-md:mt-5">
+                        <div class="mt-14 grid gap-5 max-1060:grid-cols-[minmax(0,1fr)] max-md:mt-5">
                             @foreach($reviews as $review)
                                 @php
                                     $productBaseImage = product_image()->getProductBaseImage($review->product);
@@ -77,8 +87,8 @@
 
                                         {!! view_render_event('bagisto.shop.customers.account.reviews.image.after', ['reviews' => $reviews]) !!}
 
-                                        <div class="w-full">
-                                            <div class="flex justify-between">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex flex-wrap justify-between gap-2">
                                                 {!! view_render_event('bagisto.shop.customers.account.reviews.title.before', ['reviews' => $reviews]) !!}
 
                                                 <p
@@ -208,7 +218,7 @@
                                 class="text-xl max-md:text-sm"
                                 role="heading"
                             >
-                                @lang('shop::app.customers.account.reviews.empty-review')
+                                <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('account', 'reviews_empty') }}</span>
                             </p>
                         </div>
                     @endif

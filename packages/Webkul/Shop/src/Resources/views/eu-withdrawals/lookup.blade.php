@@ -1,11 +1,21 @@
-<x-shop::layouts>
+@php
+    $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+@endphp
+
+<x-shop::layouts storefront-area="account">
     <x-slot:title>
         @lang('shop::app.eu-withdrawal.lookup.page-title')
     </x-slot>
 
-    <div class="container mt-10 mx-auto max-w-xl px-5 max-md:mt-6 max-md:px-4">
-        <div class="rounded-xl border border-zinc-200 bg-white p-8 max-sm:p-5">
-            <h1 class="text-2xl font-medium max-md:text-xl">
+    <div class="container storefront-page-start mx-auto max-w-xl px-5 pb-8 max-md:px-4">
+        <div
+            class="rounded-xl border border-zinc-200 bg-white p-8 max-sm:p-5"
+            @style($design->accountScreenSurfaceStyle('withdrawal'))
+        >
+            <h1
+                class="text-2xl font-medium max-md:text-xl"
+                @style($design->accountScreenHeadingStyle('withdrawal'))
+            >
                 @lang('shop::app.eu-withdrawal.lookup.heading')
             </h1>
 

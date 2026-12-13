@@ -15,7 +15,14 @@
         <x-shop::layouts.account.navigation />
     </div>
 
-    <div class="flex-auto mx-4">
+    @php
+        $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+    @endphp
+
+    <div
+        class="flex-auto mx-4"
+        @style($design->accountScreenSurfaceStyle('addresses'))
+    >
         <div class="flex items-center justify-between">
             <div class="flex items-center">
                 <!-- Back Button -->
@@ -26,7 +33,10 @@
                     <span class="text-2xl icon-arrow-left rtl:icon-arrow-right"></span>
                 </a>
     
-                <h2 class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0">
+                <h2
+                    class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0"
+                    @style($design->accountScreenHeadingStyle('addresses'))
+                >
                     @lang('shop::app.customers.account.addresses.index.title')
                 </h2>
             </div>
@@ -168,7 +178,7 @@
                     class="text-xl max-md:text-sm"
                     role="heading"
                 >
-                    @lang('shop::app.customers.account.addresses.index.empty-address')
+                    <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('account', 'addresses_empty') }}</span>
                 </p>
             </div>    
         @endif

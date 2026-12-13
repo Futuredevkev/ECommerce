@@ -11,7 +11,7 @@
         name="order_note"
         rows="3"
         maxlength="{{ \Webkul\Checkout\Cart::ORDER_NOTE_MAX_LENGTH }}"
-        placeholder="{{ trans('shop::app.checkout.onepage.order-note.placeholder') }}"
+        placeholder="{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('checkout', 'order_note_hint') }}"
         class="w-full rounded-lg border px-5 py-3 text-base font-normal text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 max-sm:text-sm"
         v-model="orderNote"
         @change="saveOrderNote"

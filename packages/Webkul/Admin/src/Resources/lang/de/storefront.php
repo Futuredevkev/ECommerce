@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Visueller Editor',
     'start-blank' => 'Mit einem leeren Startseitenentwurf beginnen',
     'split-full-width-mobile' => 'Geteilt mit vollbreitem Bild auf Mobilgeräten',
     'full-width-image' => 'Bild über die volle Breite',

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Editor visuale',
     'start-blank' => 'Inizia con una bozza di pagina iniziale vuota',
     'split-full-width-mobile' => 'Divisa con foto a tutta larghezza su mobile',
     'full-width-image' => 'Foto a tutta larghezza',

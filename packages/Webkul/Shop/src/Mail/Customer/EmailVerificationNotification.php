@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Customer\Contracts\Customer;
 use Webkul\Shop\Mail\Mailable;
+use Webkul\Theme\Sections\Brand;
 
 class EmailVerificationNotification extends Mailable
 {
@@ -26,7 +27,7 @@ class EmailVerificationNotification extends Mailable
             to: [
                 new Address($this->customer->email),
             ],
-            subject: trans('shop::app.emails.customers.verification.subject'),
+            subject: app(Brand::class)->mailSubject('customer_verification', trans('shop::app.emails.customers.verification.subject'), $this->customer->channel),
         );
     }
 

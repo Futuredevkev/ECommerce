@@ -1,3 +1,8 @@
+@php
+    $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+    $emptyMessage = $design->commercialLabel('account', 'rma_empty');
+@endphp
+
 <x-shop::layouts.account>
     <!-- Page Title -->
     <x-slot:title>
@@ -13,7 +18,10 @@
         <x-shop::layouts.account.navigation />
     </div>
 
-    <div class="mx-4 flex-auto max-md:mx-6 max-sm:mx-4">
+    <div
+        class="mx-4 flex-auto max-md:mx-6 max-sm:mx-4"
+        @style($design->accountScreenSurfaceStyle('rma'))
+    >
         <div class="flex items-center justify-between">
             <div class="flex items-center">
                 <!-- Back Button -->
@@ -24,7 +32,10 @@
                     <span class="text-2xl icon-arrow-left rtl:icon-arrow-right"></span>
                 </a>
 
-                <h2 class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0">
+                <h2
+                    class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0"
+                    @style($design->accountScreenHeadingStyle('rma'))
+                >
                     @lang('shop::app.rma.customer-rma-index.heading')
                 </h2>
             </div>
@@ -41,7 +52,10 @@
 
         <!-- Datagrid -->
         <div class="max-md:hidden">
-            <x-shop::datagrid :src="route('shop.customers.account.rma.index')" />
+            <x-shop::datagrid
+                :src="route('shop.customers.account.rma.index')"
+                :empty-message="$emptyMessage"
+            />
         </div>
 
         <div class="md:hidden">
@@ -71,7 +85,8 @@
                     </template>
 
                     <template v-else>
-                        <template v-for="record in available.records">
+                        <template v-if="available.records.length">
+                            <template v-for="record in available.records">
                             <div class="mb-4 w-full rounded-lg border p-4 transition-all last:mb-0 hover:bg-gray-50">
                                 <div class="block space-y-3">
                                     <!-- Row 1 -->
@@ -147,7 +162,12 @@
                                         </p>
                                     </div>
                                 </div>
-                            </div>
+                                </div>
+                            </template>
+                        </template>
+
+                        <template v-else>
+                            <p class="py-4 text-center text-gray-600 wrap-anywhere" v-pre>{{ $emptyMessage }}</p>
                         </template>
                     </template>
                 </template>

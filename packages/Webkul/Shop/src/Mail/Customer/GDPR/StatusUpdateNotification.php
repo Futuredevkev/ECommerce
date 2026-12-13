@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Admin\Mail\Mailable;
 use Webkul\GDPR\Contracts\GDPRDataRequest;
+use Webkul\Theme\Sections\Brand;
 
 class StatusUpdateNotification extends Mailable
 {
@@ -26,7 +27,7 @@ class StatusUpdateNotification extends Mailable
             to: [
                 new Address($this->gdprRequest->email),
             ],
-            subject: trans('shop::app.emails.customers.gdpr.status-update.subject')
+            subject: app(Brand::class)->mailSubject('privacy_status', trans('shop::app.emails.customers.gdpr.status-update.subject'), $this->gdprRequest->customer?->channel)
         );
     }
 

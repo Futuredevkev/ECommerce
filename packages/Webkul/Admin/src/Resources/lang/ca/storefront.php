@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Editor visual',
     'start-blank' => 'Comença amb un esborrany de portada en blanc',
     'split-full-width-mobile' => 'Dividida amb foto a tota amplada al mòbil',
     'full-width-image' => 'Imatge a tota amplada',

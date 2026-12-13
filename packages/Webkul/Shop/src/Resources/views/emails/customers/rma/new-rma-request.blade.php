@@ -1,4 +1,4 @@
-@component('shop::emails.layout')
+@component('shop::emails.layout', ['mailTemplate' => 'return_requested', 'mailChannel' => $rma->order?->channel])
     <!-- Header Section -->
     <div style="margin-bottom: 40px;">
         <h1 style="font-size: 28px; font-weight: 700; color: #121A26; margin: 0 0 20px 0;">

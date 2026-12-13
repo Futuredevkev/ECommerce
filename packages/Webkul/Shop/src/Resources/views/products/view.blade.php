@@ -76,6 +76,7 @@
             <x-shop::tabs
                 position="center"
                 ref="productTabs"
+                :tab-title-style="\Illuminate\Support\Arr::toCssStyles(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('product', 'detail_navigation'))"
             >
                 <!-- Description Tab -->
                 {!! view_render_event('bagisto.shop.products.view.description.before', ['product' => $product]) !!}
@@ -165,7 +166,7 @@
             :is-active="true"
         >
             <x-slot:header class="bg-gray-100 max-md:py-3! max-sm:py-2!">
-                <p class="text-base font-medium 1180:hidden">
+                <p class="text-base font-medium 1180:hidden" @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('product', 'detail_navigation'))>
                     @lang('shop::app.products.view.description')
                 </p>
             </x-slot>
@@ -184,7 +185,7 @@
                 :is-active="false"
             >
                 <x-slot:header class="bg-gray-100 max-md:py-3! max-sm:py-2!">
-                    <p class="text-base font-medium 1180:hidden">
+                    <p class="text-base font-medium 1180:hidden" @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('product', 'detail_navigation'))>
                         @lang('shop::app.products.view.additional-information')
                     </p>
                 </x-slot>
@@ -248,7 +249,7 @@
                 class="bg-gray-100 max-md:py-3! max-sm:py-2!"
                 id="review-accordian-button"
             >
-                <p class="text-base font-medium">
+                <p class="text-base font-medium" @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('product', 'detail_navigation'))>
                     @lang('shop::app.products.view.review')
                 </p>
             </x-slot>
@@ -381,17 +382,19 @@
 
                                 {!! view_render_event('bagisto.shop.products.short_description.after', ['product' => $product]) !!}
 
-                                @include('shop::products.view.types.simple')
+                                <x-shop::products.options-group :product-type="$product->type">
+                                    @include('shop::products.view.types.simple')
 
-                                @include('shop::products.view.types.configurable')
+                                    @include('shop::products.view.types.configurable')
 
-                                @include('shop::products.view.types.grouped')
+                                    @include('shop::products.view.types.grouped')
 
-                                @include('shop::products.view.types.bundle')
+                                    @include('shop::products.view.types.bundle')
 
-                                @include('shop::products.view.types.downloadable')
+                                    @include('shop::products.view.types.downloadable')
 
-                                @include('shop::products.view.types.booking')
+                                    @include('shop::products.view.types.booking')
+                                </x-shop::products.options-group>
 
                                 <!-- Product Actions and Quantity Box -->
                                 <div class="mt-8 flex max-w-117.5 gap-4 max-sm:mt-4 max-sm:flex-wrap">
@@ -414,10 +417,10 @@
 
                                         <x-shop::button
                                             type="submit"
-                                            class="secondary-button w-full max-w-full max-sm:max-w-none! max-sm:w-auto! max-md:py-3 max-sm:rounded-lg max-sm:py-1.5"
+                                            class="secondary-button w-full min-w-0 max-w-full wrap-anywhere max-md:py-3 max-sm:w-auto! max-sm:rounded-lg max-sm:py-1.5"
                                             button-type="secondary-button"
                                             :loading="false"
-                                            :title="trans('shop::app.products.view.add-to-cart')"
+                                            :title="app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('product', 'add_to_cart')"
                                             :style="\Illuminate\Support\Arr::toCssStyles(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('product', 'add_to_cart'))"
                                             :disabled="! $product->isSaleable(1)"
                                             ::loading="isStoring.addToCart"
@@ -444,9 +447,9 @@
                                     @if (core()->getConfigData('catalog.products.product_view_page.buy_now_button_display'))
                                         <x-shop::button
                                             type="submit"
-                                            class="primary-button mt-5 w-full max-w-117.5 max-md:py-3 max-sm:mt-3 max-sm:rounded-lg max-sm:py-1.5"
+                                            class="primary-button mt-5 w-full max-w-117.5 wrap-anywhere max-md:py-3 max-sm:mt-3 max-sm:rounded-lg max-sm:py-1.5"
                                             button-type="primary-button"
-                                            :title="trans('shop::app.products.view.buy-now')"
+                                            :title="app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('product', 'buy_now')"
                                             :style="\Illuminate\Support\Arr::toCssStyles(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('product', 'buy_now'))"
                                             :disabled="! $product->isSaleable(1)"
                                             ::loading="isStoring.buyNow"
@@ -816,13 +819,15 @@
                 <template v-if="isVisible">
                     <!-- Featured Products -->
                     <x-shop::products.carousel
-                        :title="trans('shop::app.products.view.related-product-title')"
+                        :title="app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('product', 'related_title')"
+                        :presentation="['title_appearance' => app(\Webkul\Theme\Sections\NativeLayout::class)->current()['product_appearance']['related_heading']]"
                         :src="route('shop.api.products.related.index', ['id' => $product->id])"
                     />
 
                     <!-- Up-sell Products -->
                     <x-shop::products.carousel
-                        :title="trans('shop::app.products.view.up-sell-title')"
+                        :title="app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('product', 'up_sell_title')"
+                        :presentation="['title_appearance' => app(\Webkul\Theme\Sections\NativeLayout::class)->current()['product_appearance']['up_sell_heading']]"
                         :src="route('shop.api.products.up_sell.index', ['id' => $product->id])"
                     />
                 </template>

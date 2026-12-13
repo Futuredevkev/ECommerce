@@ -84,7 +84,8 @@
 
             <!-- Cross-sell Product Carousal -->
             <x-shop::products.carousel
-                :title="trans('shop::app.checkout.cart.index.cross-sell.title')"
+                :title="app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('cart', 'cross_sell_title')"
+                :presentation="['title_appearance' => app(\Webkul\Theme\Sections\NativeLayout::class)->current()['cart_appearance']['cross_sell_heading']]"
                 :src="route('shop.api.checkout.cart.cross_sell.index')"
             >
             </x-shop::products.carousel>
@@ -408,10 +409,10 @@
                                 {!! view_render_event('bagisto.shop.checkout.cart.continue_shopping.before') !!}
 
                                 <a
-                                    class="secondary-button max-h-14 rounded-2xl max-md:rounded-lg max-md:px-6 max-md:py-3 max-md:text-sm max-sm:py-2"
+                                    class="secondary-button max-w-full rounded-2xl text-center max-md:rounded-lg max-md:px-6 max-md:py-3 max-md:text-sm max-sm:py-2"
                                     href="{{ route('shop.home.index') }}"
                                 >
-                                    @lang('shop::app.checkout.cart.index.continue-shopping')
+                                    <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('cart', 'continue_shopping') }}</span>
                                 </a>
 
                                 {!! view_render_event('bagisto.shop.checkout.cart.continue_shopping.after') !!}
@@ -448,7 +449,7 @@
                         <img
                             class="max-md:h-25 max-md:w-25"
                             src="{{ bagisto_asset('images/thank-you.png') }}"
-                            alt="@lang('shop::app.checkout.cart.index.empty-product')"
+                            alt=""
                             loading="lazy"
                             decoding="async"
                         />
@@ -457,7 +458,7 @@
                             class="text-xl max-md:text-sm"
                             role="heading"
                         >
-                            @lang('shop::app.checkout.cart.index.empty-product')
+                            <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('cart', 'empty') }}</span>
                         </p>
                     </div>
                 </template>

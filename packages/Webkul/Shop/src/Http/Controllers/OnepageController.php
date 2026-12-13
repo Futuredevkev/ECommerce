@@ -8,6 +8,7 @@ use Illuminate\View\View;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\MagicAI\Facades\MagicAI;
 use Webkul\Sales\Repositories\OrderRepository;
+use Webkul\Shop\Http\Middleware\PreviewStorefrontPage;
 
 class OnepageController extends Controller
 {
@@ -66,6 +67,10 @@ class OnepageController extends Controller
      */
     public function success(OrderRepository $orderRepository)
     {
+        if (request()->attributes->get(PreviewStorefrontPage::class)) {
+            return view('shop::checkout.success', ['order' => null]);
+        }
+
         if (! $orderId = session()->pull('order_id')) {
             return redirect()->route('shop.checkout.cart.index');
         }

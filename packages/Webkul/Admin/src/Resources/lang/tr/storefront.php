@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Görsel düzenleyici',
     'start-blank' => 'Boş bir ana sayfa taslağıyla başlayın',
     'split-full-width-mobile' => 'Bölünmüş, mobilde tam genişlikte fotoğraf',
     'full-width-image' => 'Tam genişlikte fotoğraf',

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Editor visual',
     'start-blank' => 'Mulai dengan draf beranda kosong',
     'split-full-width-mobile' => 'Terbagi dengan foto selebar layar di ponsel',
     'full-width-image' => 'Foto selebar halaman',

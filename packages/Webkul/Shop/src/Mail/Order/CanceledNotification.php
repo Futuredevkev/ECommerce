@@ -6,6 +6,7 @@ use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Shop\Mail\Mailable;
+use Webkul\Theme\Sections\Brand;
 
 class CanceledNotification extends Mailable
 {
@@ -25,7 +26,7 @@ class CanceledNotification extends Mailable
             to: [
                 new Address($this->order->customer_email, $this->order->customer_full_name),
             ],
-            subject: trans('shop::app.emails.orders.canceled.subject'),
+            subject: app(Brand::class)->mailSubject('order_canceled', trans('shop::app.emails.orders.canceled.subject'), $this->order->channel),
         );
     }
 

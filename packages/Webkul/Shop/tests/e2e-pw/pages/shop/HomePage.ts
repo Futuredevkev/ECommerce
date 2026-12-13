@@ -20,6 +20,46 @@ export class HomePage extends BasePage {
         await expect(this.subscribeButton).toBeVisible();
     }
 
+    async expectReadablePageStart(
+        path: string,
+        headingLevel: number,
+    ): Promise<void> {
+        await this.visit(path);
+
+        const main = this.page.getByRole("main");
+        const title = main
+            .getByRole("heading", { level: headingLevel })
+            .first();
+        const newsletter = this.page
+            .getByRole("contentinfo")
+            .locator("#storefront-newsletter-title");
+
+        await expect(title).toBeVisible();
+        await expect(newsletter).toBeVisible();
+        await expect
+            .poll(() =>
+                title.evaluate((element) => {
+                    const region = element.closest("main")!;
+                    return (
+                        element.getBoundingClientRect().top -
+                        region.getBoundingClientRect().top
+                    );
+                }),
+            )
+            .toBeGreaterThanOrEqual(24);
+        await expect
+            .poll(() =>
+                newsletter.evaluate((element) => {
+                    const style = getComputedStyle(element);
+                    return (
+                        parseFloat(style.lineHeight) /
+                        parseFloat(style.fontSize)
+                    );
+                }),
+            )
+            .toBeLessThanOrEqual(1.3);
+    }
+
     async subscribeToNewsletter(email: string): Promise<void> {
         await this.open();
         await this.newsletterEmailInput.fill(email);
@@ -29,7 +69,9 @@ export class HomePage extends BasePage {
 
     async expectSubscriptionMessage(expectedMessage: string): Promise<void> {
         await expect(
-            this.page.getByRole("paragraph").filter({ hasText: expectedMessage }),
+            this.page
+                .getByRole("paragraph")
+                .filter({ hasText: expectedMessage }),
         ).toBeVisible();
     }
 }

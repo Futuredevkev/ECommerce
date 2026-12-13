@@ -33,8 +33,7 @@ class Hero extends SectionType
             ['key' => 'description', 'type' => SectionSchema::TEXTAREA, 'label' => trans('admin::storefront.description')],
             ['key' => 'image', 'type' => SectionSchema::IMAGE, 'label' => trans('admin::storefront.image')],
             ['key' => 'alt', 'type' => SectionSchema::TEXT, 'label' => trans('admin::storefront.image-alt')],
-            ['key' => 'focus_x', 'type' => SectionSchema::NUMBER, 'label' => trans('admin::storefront.image-focus-horizontal'), 'max' => 100, 'fallback' => 50],
-            ['key' => 'focus', 'type' => SectionSchema::NUMBER, 'label' => trans('admin::storefront.image-focus'), 'max' => 100, 'fallback' => 50],
+            ...SectionAppearance::imageFocusFields(),
             ['key' => 'link', 'type' => SectionSchema::TEXT, 'label' => trans('admin::storefront.link')],
             ['key' => 'link_label', 'type' => SectionSchema::TEXT, 'label' => trans('admin::storefront.link-label')],
             ...SectionPlacement::fields(),
@@ -66,16 +65,14 @@ class Hero extends SectionType
      */
     public function sanitize(array $options): array
     {
-        $image = $this->text($options['image'] ?? null, 255);
         $style = $options['style'] ?? null;
 
         return [
             'title' => $this->text($options['title'] ?? null, 160),
             'description' => $this->text($options['description'] ?? null, 1600),
-            'image' => preg_match('~\Athemes/[a-zA-Z0-9_-]+/sections/[0-9]+/[a-zA-Z0-9]+\.webp\z~', $image) ? $image : '',
+            'image' => $this->uploadedImage($options['image'] ?? null),
             'alt' => $this->text($options['alt'] ?? null, 255),
-            'focus_x' => is_numeric($options['focus_x'] ?? null) ? max(0, min(100, (int) $options['focus_x'])) : 50,
-            'focus' => is_numeric($options['focus'] ?? null) ? max(0, min(100, (int) $options['focus'])) : 50,
+            ...SectionAppearance::imageFocus($options),
             'link' => $this->sanitizeUrl($this->text($options['link'] ?? null, 2048)),
             'link_label' => $this->text($options['link_label'] ?? null, 80),
             'title_appearance' => SectionAppearance::sanitizeElement($options['title_appearance'] ?? null),

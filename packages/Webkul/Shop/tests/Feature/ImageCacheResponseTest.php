@@ -121,6 +121,17 @@ it('should serve a stored image as its own image type, which the browser may nei
         ->assertHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
 })->with(['original', 'download', 'small']);
 
+it('retains the aspect ratio through both focal point image cache templates', function (string $template, array $expected) {
+    File::put(storage_path('app/public/imagecache-responses/frame.png'), UploadedFile::fake()->image('frame.png', 1400, 700)->getContent());
+
+    $response = get('cache/'.$template.'/imagecache-responses/frame.png')->assertOk();
+
+    expect(array_slice(getimagesizefromstring($response->getContent()), 0, 2))->toBe($expected);
+})->with([
+    'gallery' => ['product-frame', [1200, 600]],
+    'thumbnail' => ['product-frame-thumbnail', [200, 100]],
+]);
+
 it('should serve a stored Windows icon as an original icon', function () {
     File::put(storage_path('app/public/imagecache-responses/icon.ico'), windowsIcon());
 

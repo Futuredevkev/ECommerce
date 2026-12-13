@@ -1,4 +1,4 @@
-@component('shop::emails.layout')
+@component('shop::emails.layout', ['mailTemplate' => 'order_invoiced', 'mailChannel' => $invoice->order?->channel])
     <div style="margin-bottom: 34px;">
         <span style="font-size: 22px;font-weight: 600;color: #121A26">
             @lang('shop::app.emails.orders.invoiced.title')

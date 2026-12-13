@@ -3,47 +3,60 @@
 namespace Webkul\Shop\Http\Controllers\Customer\Account;
 
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
+use Illuminate\View\View;
+use Webkul\Customer\Contracts\CustomerAddress;
 use Webkul\Customer\Repositories\CustomerAddressRepository;
 use Webkul\Shop\Http\Controllers\Controller;
+use Webkul\Shop\Http\Middleware\PreviewStorefrontPage;
 use Webkul\Shop\Http\Requests\Customer\AddressRequest;
 
 class AddressController extends Controller
 {
     /**
      * Create a new controller instance.
-     *
-     * @return void
      */
     public function __construct(protected CustomerAddressRepository $customerAddressRepository) {}
 
     /**
-     * Address route index page.
-     *
-     * @return \Illuminate\View\View
+     * Display the authenticated customer's addresses or an isolated design preview.
      */
-    public function index()
+    public function index(): View
     {
-        return view('shop::customers.account.addresses.index')->with('addresses', auth()->guard('customer')->user()->addresses);
+        if (request()->attributes->get(PreviewStorefrontPage::class)) {
+            return view('shop::customers.account.addresses.index', [
+                'addresses' => collect([$this->previewAddress()]),
+            ]);
+        }
+
+        return view('shop::customers.account.addresses.index')
+            ->with('addresses', auth()->guard('customer')->user()->addresses);
     }
 
     /**
-     * Show the address create form.
-     *
-     * @return \Illuminate\View\View
+     * Render the empty addresses state only for an authorized appearance preview.
      */
-    public function create()
+    public function previewEmpty(): View
+    {
+        abort_unless(request()->attributes->get(PreviewStorefrontPage::class), 404);
+
+        return view('shop::customers.account.addresses.index', [
+            'addresses' => collect(),
+        ]);
+    }
+
+    /**
+     * Show the address creation form.
+     */
+    public function create(): View
     {
         return view('shop::customers.account.addresses.create');
     }
 
     /**
-     * Create a new address for customer.
-     *
-     * @return view
+     * Create a new address for the authenticated customer.
      */
-    public function store(AddressRequest $request)
+    public function store(AddressRequest $request): RedirectResponse
     {
         $customer = auth()->guard('customer')->user();
 
@@ -83,11 +96,21 @@ class AddressController extends Controller
     }
 
     /**
-     * For editing the existing addresses of current logged in customer.
-     *
-     * @return \Illuminate\View\View
+     * Render the address edit screen with synthetic data for an authorized appearance preview.
      */
-    public function edit(int $id)
+    public function previewEdit(): View
+    {
+        abort_unless(request()->attributes->get(PreviewStorefrontPage::class), 404);
+
+        return view('shop::customers.account.addresses.edit', [
+            'address' => $this->previewAddress(),
+        ]);
+    }
+
+    /**
+     * Show the edit form for an address owned by the authenticated customer.
+     */
+    public function edit(int $id): View
     {
         $address = $this->customerAddressRepository->findOneWhere([
             'id' => $id,
@@ -102,11 +125,9 @@ class AddressController extends Controller
     }
 
     /**
-     * Edit's the pre-made resource of customer called Address.
-     *
-     * @return RedirectResponse
+     * Update an existing address owned by the authenticated customer.
      */
-    public function update(int $id, AddressRequest $request)
+    public function update(int $id, AddressRequest $request): RedirectResponse
     {
         $customer = auth()->guard('customer')->user();
 
@@ -145,12 +166,9 @@ class AddressController extends Controller
     }
 
     /**
-     * To change the default address or make the default address,
-     * by default when first address is created will be the default address.
-     *
-     * @return Response
+     * Mark an address owned by the authenticated customer as their default address.
      */
-    public function makeDefault(int $id)
+    public function makeDefault(int $id): RedirectResponse
     {
         $customer = auth()->guard('customer')->user();
 
@@ -158,7 +176,10 @@ class AddressController extends Controller
 
         $addressToSetDefault = $customer->addresses()->find($id);
 
-        if ($defaultAddress && $defaultAddress->id !== $id) {
+        if (
+            $defaultAddress
+            && $defaultAddress->id !== $id
+        ) {
             $defaultAddress->update(['default_address' => 0]);
         }
 
@@ -172,11 +193,9 @@ class AddressController extends Controller
     }
 
     /**
-     * Delete address of the current customer.
-     *
-     * @return Response
+     * Delete an address owned by the authenticated customer.
      */
-    public function destroy(int $id)
+    public function destroy(int $id): RedirectResponse
     {
         $address = $this->customerAddressRepository->findOneWhere([
             'id' => $id,
@@ -196,5 +215,31 @@ class AddressController extends Controller
         session()->flash('success', trans('shop::app.customers.account.addresses.index.delete-success'));
 
         return redirect()->route('shop.customers.account.addresses.index');
+    }
+
+    /**
+     * Build an unsaved sample address so previews never read buyer records.
+     */
+    protected function previewAddress(): CustomerAddress
+    {
+        $address = app(CustomerAddress::class);
+
+        $address->forceFill([
+            'id' => 0,
+            'company_name' => core()->getCurrentChannel()->name,
+            'first_name' => trans('shop::app.layouts.my-account'),
+            'last_name' => '',
+            'vat_id' => '',
+            'address' => '18 de Julio 1000',
+            'country' => config('app.default_country') ?: 'US',
+            'state' => '',
+            'city' => 'Montevideo',
+            'postcode' => '11100',
+            'phone' => '000000000',
+            'email' => 'preview@example.test',
+            'default_address' => true,
+        ]);
+
+        return $address;
     }
 }

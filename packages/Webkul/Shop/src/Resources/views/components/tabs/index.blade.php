@@ -25,6 +25,7 @@
                     v-for="tab in tabs"
                     class="cursor-pointer rounded-sm px-8 py-5 text-xl font-medium text-zinc-600 max-md:px-4 max-md:py-3 max-md:text-sm max-sm:px-2.5 max-sm:py-2.5 focus-visible:ring-2 focus-visible:ring-navyBlue focus-visible:ring-offset-2 focus-visible:outline-hidden"
                     :class="{'border-b-2 border-navyBlue text-black! transition': tab.isActive }"
+                    :style="tabTitleStyle"
                     :id="tab.$attrs.id + '-button'"
                     :aria-selected="tab.isActive ? 'true' : 'false'"
                     :aria-controls="tab.$attrs.id"
@@ -46,7 +47,7 @@
         app.component('v-tabs', {
             template: '#v-tabs-template',
 
-            props: ['position'],
+            props: ['position', 'tabTitleStyle'],
 
             data() {
                 return {

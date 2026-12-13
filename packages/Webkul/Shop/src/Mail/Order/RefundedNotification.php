@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Sales\Contracts\Refund;
 use Webkul\Shop\Mail\Mailable;
+use Webkul\Theme\Sections\Brand;
 
 class RefundedNotification extends Mailable
 {
@@ -29,7 +30,7 @@ class RefundedNotification extends Mailable
                     $this->refund->order->customer_full_name
                 ),
             ],
-            subject: trans('shop::app.emails.orders.refunded.subject'),
+            subject: app(Brand::class)->mailSubject('order_refunded', trans('shop::app.emails.orders.refunded.subject'), $this->refund->order?->channel),
         );
     }
 

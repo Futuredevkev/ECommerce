@@ -79,7 +79,10 @@
             </span>
 
             <div>
-                <h2 class="text-2xl font-medium max-md:text-xl max-sm:text-base">
+                <h2
+                    class="text-2xl font-medium max-md:text-xl max-sm:text-base"
+                    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->accountScreenHeadingStyle('withdrawal'))
+                >
                     @lang('shop::app.eu-withdrawal.confirmation.heading-'.$withdrawal->status)
                 </h2>
 

@@ -6,7 +6,7 @@
     $titleKey = trans()->has($titleKey) ? $titleKey : 'shop::app.eu-withdrawal.emails.confirmation.title';
 @endphp
 
-@component('shop::emails.layout')
+@component('shop::emails.layout', ['mailTemplate' => 'withdrawal_confirmed', 'mailChannel' => $withdrawal->order?->channel])
     <div style="margin-bottom: 34px;">
         <span style="font-size: 22px;font-weight: 600;color: #121A26;">
             @lang($titleKey)

@@ -34,13 +34,18 @@
 
                 <img
                     v-else
-                    :class="`transparent max-h-25 min-w-25 cursor-pointer rounded-xl border ${isActiveMedia(index) ? 'pointer-events-none border border-navyBlue' : 'border-white'}`"
-                    :src="media.small_image_url"
+                    :class="`transparent max-h-25 min-w-25 cursor-pointer rounded-xl border ${isActiveMedia(index) ? 'pointer-events-none border border-navyBlue' : 'border-white'} ${media.frame_position ? 'aspect-square object-cover' : ''}`"
+                    :src="media.frame_thumbnail_url ?? media.small_image_url"
+                    :style="media.frame_position ? { objectPosition: media.frame_position } : null"
                     :alt="media.alt"
                     width="100"
                     height="100"
+                    role="button"
+                    :aria-pressed="isActiveMedia(index)"
                     tabindex="0"
                     @click="change(media, index)"
+                    @keydown.enter.prevent="change(media, index)"
+                    @keydown.space.prevent="change(media, index)"
                 />
             </template>
         </div>
@@ -72,6 +77,8 @@
         <img
             class="min-w-112.5 cursor-pointer rounded-xl"
             :src="baseFile.path"
+            :class="{ 'aspect-[56/61] object-cover': baseFile.framePosition }"
+            :style="baseFile.framePosition ? { objectPosition: baseFile.framePosition } : null"
             v-if="baseFile.type == 'image'"
             :alt="baseFile.alt"
             width="560"

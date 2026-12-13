@@ -59,6 +59,7 @@ class ProductMediaRepository extends Repository
         if (! empty($data[$uploadFileType]['files'])) {
             foreach ($data[$uploadFileType]['files'] as $indexOrModelId => $file) {
                 $meta = $metaData[$indexOrModelId] ?? [];
+                $attributes = $this->mediaAttributes($meta);
 
                 if ($file instanceof UploadedFile) {
                     $path = $this->storeUploadedFile($file, $product, $meta);
@@ -75,19 +76,21 @@ class ProductMediaRepository extends Repository
                         $model = $this->update([
                             'path' => $path,
                             'position' => ++$position,
-                        ], $indexOrModelId);
+                        ] + $attributes, $indexOrModelId);
                     } else {
                         $model = $this->create([
                             'type' => $uploadFileType,
                             'path' => $path,
                             'product_id' => $product->id,
                             'position' => ++$position,
-                        ]);
+                        ] + $attributes);
                     }
                 } else {
-                    if (is_numeric($index = $previousIds->search($indexOrModelId))) {
-                        $previousIds->forget($index);
+                    if (! is_numeric($index = $previousIds->search($indexOrModelId))) {
+                        continue;
                     }
+
+                    $previousIds->forget($index);
 
                     if (! $model = $this->find($indexOrModelId)) {
                         continue;
@@ -96,7 +99,7 @@ class ProductMediaRepository extends Repository
                     $model = $this->update([
                         'path' => $this->mediaFileName->rename($model->path, $meta['file_name'] ?? null),
                         'position' => ++$position,
-                    ], $indexOrModelId);
+                    ] + $attributes, $indexOrModelId);
                 }
 
                 $this->saveAltText($model, $meta);
@@ -145,6 +148,14 @@ class ProductMediaRepository extends Repository
         }
 
         return $file->store($directory);
+    }
+
+    /**
+     * Read metadata specific to the media model.
+     */
+    protected function mediaAttributes(array $meta): array
+    {
+        return [];
     }
 
     /**

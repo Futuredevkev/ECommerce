@@ -24,15 +24,15 @@
             </template>
 
             <template v-else>
-                <div class="flex w-full items-center gap-x-1">
+                <div class="flex min-w-0 flex-1 items-center gap-x-1">
                     <!-- Search Panel -->
-                    <div class="flex max-w-111.25 items-center max-md:w-full max-md:max-w-62.5">
+                    <div class="flex min-w-0 max-w-111.25 flex-1 items-center max-md:max-w-62.5">
                         <div class="relative w-full">
                             <input
                                 type="text"
                                 name="search"
                                 :value="getSearchedValues('all')"
-                                class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 max-md:max-w-62.5 max-md:py-2 max-sm:py-1.5 ltr:pr-8 rtl:pl-8"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 max-md:max-w-62.5 max-md:py-2 max-sm:py-1.5 ltr:pr-8 rtl:pl-8"
                                 placeholder="@lang('shop::app.components.datagrid.toolbar.search.title')"
                                 autocomplete="off"
                                 @keyup.enter="search"

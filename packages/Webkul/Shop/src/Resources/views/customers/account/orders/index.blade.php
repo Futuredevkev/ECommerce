@@ -1,3 +1,8 @@
+@php
+    $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+    $emptyMessage = $design->commercialLabel('account', 'orders_empty');
+@endphp
+
 <x-shop::layouts.account>
     <!-- Page Title -->
     <x-slot:title>
@@ -15,7 +20,10 @@
         <x-shop::layouts.account.navigation />
     </div>
 
-    <div class="mx-4 flex-auto max-md:mx-6 max-sm:mx-4">
+    <div
+        class="mx-4 flex-auto max-md:mx-6 max-sm:mx-4"
+        @style($design->accountScreenSurfaceStyle('orders'))
+    >
         <div class="mb-8 flex items-center max-sm:mb-5">
             <!-- Back Button -->
             <a
@@ -25,7 +33,10 @@
                 <span class="icon-arrow-left rtl:icon-arrow-right text-2xl"></span>
             </a>
 
-            <h2 class="text-2xl font-medium ltr:ml-2.5 rtl:mr-2.5 max-sm:text-base md:ltr:ml-0 md:rtl:mr-0">
+            <h2
+                class="text-2xl font-medium ltr:ml-2.5 rtl:mr-2.5 max-sm:text-base md:ltr:ml-0 md:rtl:mr-0"
+                @style($design->accountScreenHeadingStyle('orders'))
+            >
                 @lang('shop::app.customers.account.orders.title')
             </h2>
         </div>
@@ -37,6 +48,7 @@
             <x-shop::datagrid
                 :src="route('shop.customers.account.orders.index')"
                 :shimmerColumns="5"
+                :empty-message="$emptyMessage"
             />
         </div>
 
@@ -68,30 +80,36 @@
                     </template>
     
                     <template v-else>
-                        <template v-for="record in available.records">
-                            <div class="w-full p-4 border rounded-md transition-all hover:bg-gray-50 [&>*]:border-0 mb-4 last:mb-0">
-                                <a :href="record.actions[0].url">
-                                    <div class="flex justify-between">
-                                        <div class="text-sm font-semibold">
-                                            @lang('shop::app.customers.account.orders.order-id'): #@{{ record.increment_id }}
-    
-                                            <p class="text-xs font-normal text-neutral-500">
-                                                @{{ record.created_at }}
+                        <template v-if="available.records.length">
+                            <template v-for="record in available.records">
+                                <div class="w-full p-4 border rounded-md transition-all hover:bg-gray-50 [&>*]:border-0 mb-4 last:mb-0">
+                                    <a :href="record.actions[0].url">
+                                        <div class="flex justify-between">
+                                            <div class="text-sm font-semibold">
+                                                @lang('shop::app.customers.account.orders.order-id'): #@{{ record.increment_id }}
+
+                                                <p class="text-xs font-normal text-neutral-500">
+                                                    @{{ record.created_at }}
+                                                </p>
+                                            </div>
+
+                                            <p v-html="record.status"></p>
+                                        </div>
+
+                                        <div class="mt-2.5 text-xs font-normal text-neutral-500">
+                                            @lang('shop::app.customers.account.orders.subtotal')
+
+                                            <p class="text-xl font-semibold text-black">
+                                                @{{ record.grand_total }}
                                             </p>
                                         </div>
-    
-                                        <p v-html="record.status"></p>
-                                    </div>
-        
-                                    <div class="mt-2.5 text-xs font-normal text-neutral-500">
-                                        @lang('shop::app.customers.account.orders.subtotal')
-    
-                                        <p class="text-xl font-semibold text-black">
-                                            @{{ record.grand_total }}
-                                        </p>
-                                    </div>
-                                </a>
-                            </div>
+                                    </a>
+                                </div>
+                            </template>
+                        </template>
+
+                        <template v-else>
+                            <p class="py-4 text-center text-gray-600 wrap-anywhere" v-pre>{{ $emptyMessage }}</p>
                         </template>
                     </template>
                 </template>

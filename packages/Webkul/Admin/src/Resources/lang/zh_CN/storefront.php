@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => '可视化编辑器',
     'start-blank' => '从空白首页草稿开始',
     'split-full-width-mobile' => '分栏布局，移动端照片铺满宽度',
     'full-width-image' => '全宽照片',

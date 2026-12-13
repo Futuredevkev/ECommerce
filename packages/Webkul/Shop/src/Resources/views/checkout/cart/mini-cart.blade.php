@@ -1,3 +1,8 @@
+@php
+    $cartDesign = app(\Webkul\Theme\Sections\NativeLayout::class);
+    $miniOffer = $cartDesign->current()['cart_appearance']['label_mini_offer'] ?: core()->getConfigData('sales.checkout.mini_cart.offer_info');
+@endphp
+
 <!-- Mini Cart Vue Component -->
 <v-mini-cart>
     <button
@@ -53,13 +58,13 @@
                     {!! view_render_event('bagisto.shop.checkout.mini-cart.drawer.header.before') !!}
 
                     <div class="flex items-center justify-between">
-                        <p class="text-2xl font-medium max-md:text-xl max-sm:text-xl">
-                            @lang('shop::app.checkout.cart.mini-cart.shopping-cart')
+                        <p class="text-2xl font-medium wrap-anywhere max-md:text-xl max-sm:text-xl" @style($cartDesign->elementStyle('cart', 'mini_title')) v-pre>
+                            {{ $cartDesign->commercialLabel('cart', 'mini_title') }}
                         </p>
                     </div>
 
-                    <p class="text-base max-md:text-zinc-500 max-sm:text-xs">
-                        {{ core()->getConfigData('sales.checkout.mini_cart.offer_info')}}
+                    <p class="text-base wrap-anywhere max-md:text-zinc-500 max-sm:text-xs" @style($cartDesign->elementStyle('cart', 'mini_offer')) v-pre>
+                        {{ $miniOffer }}
                     </p>
 
                     {!! view_render_event('bagisto.shop.checkout.mini-cart.drawer.header.after') !!}
@@ -248,7 +253,7 @@
                                 class="text-xl max-md:text-sm"
                                 role="heading"
                             >
-                                @lang('shop::app.checkout.cart.mini-cart.empty-cart')
+                                <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('cart', 'empty', 'shop::app.checkout.cart.mini-cart.empty-cart') }}</span>
                             </p>
                         </div>
                     </div>
@@ -337,14 +342,14 @@
                                 href="{{ route('shop.checkout.onepage.index') }}"
                                 class="mx-auto block w-full cursor-pointer rounded-2xl bg-navyBlue px-11 py-4 text-center text-base font-medium text-white max-md:rounded-lg max-md:px-5 max-md:py-2"
                             >
-                                @lang('shop::app.checkout.cart.mini-cart.continue-to-checkout')
+                                <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('cart', 'proceed', 'shop::app.checkout.cart.mini-cart.continue-to-checkout') }}</span>
                             </a>
 
                             {!! view_render_event('bagisto.shop.checkout.mini-cart.continue_to_checkout.after') !!}
 
                             <div class="block cursor-pointer text-center text-base font-medium max-md:py-1.5">
                                 <a href="{{ route('shop.checkout.cart.index') }}">
-                                    @lang('shop::app.checkout.cart.mini-cart.view-cart')
+                                    <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('cart', 'view_cart') }}</span>
                                 </a>
                             </div>
                         </div>

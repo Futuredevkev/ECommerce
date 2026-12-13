@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Admin\Mail\Mailable;
 use Webkul\GDPR\Contracts\GDPRDataRequest;
+use Webkul\Theme\Sections\Brand;
 
 class NewRequestNotification extends Mailable
 {
@@ -30,7 +31,7 @@ class NewRequestNotification extends Mailable
             to: [
                 new Address($this->gdprRequest->email),
             ],
-            subject: trans($subjectKey)
+            subject: app(Brand::class)->mailSubject('privacy_request', trans($subjectKey), $this->gdprRequest->customer?->channel)
         );
     }
 

@@ -8,6 +8,17 @@ const SUBSCRIBED = "You have successfully subscribed to our newsletter.";
 
 const ALREADY_SUBSCRIBED = "You are already subscribed to our newsletter.";
 
+test("should keep page titles and the footer readable on mobile", async ({
+    shopPage,
+}) => {
+    await shopPage.setViewportSize({ width: 390, height: 900 });
+
+    const homePage = new HomePage(shopPage);
+
+    await homePage.expectReadablePageStart("contact-us", 1);
+    await homePage.expectReadablePageStart("search", 2);
+});
+
 test.describe("newsletter subscription", () => {
     let email: string;
 

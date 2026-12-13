@@ -1,4 +1,4 @@
-@component('shop::emails.layout')
+@component('shop::emails.layout', ['mailTemplate' => 'withdrawal_guest_link'])
     <div style="margin-bottom: 34px;">
         <span style="font-size: 22px;font-weight: 600;color: #121A26;">
             @lang('shop::app.eu-withdrawal.emails.guest-link.title')

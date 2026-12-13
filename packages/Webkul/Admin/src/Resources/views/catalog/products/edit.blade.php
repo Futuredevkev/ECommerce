@@ -56,9 +56,12 @@
             $channels = core()->getAllChannels();
 
             $currentChannel = core()->getRequestedChannel();
+            $weightUnit = \Webkul\Product\Helpers\ProductWeight::unit($currentChannel->code);
 
             $currentLocale = core()->getAllLocales()->firstWhere('code', $currentChannel->resolveLocaleCode(core()->getRequestedLocaleCode()));
         @endphp
+
+        <input type="hidden" name="_catalog_weight_unit" value="{{ $weightUnit }}">
 
         <!-- Channel and Locale Switcher -->
         <div class="mt-7 flex items-center justify-between gap-4 max-md:flex-wrap">
@@ -199,6 +202,10 @@
                                     <x-admin::form.control-group class="last:mb-0!">
                                         <x-admin::form.control-group.label>
                                             {!! e($attribute->admin_name) . ($attribute->is_required ? '<span class="required"></span>' : '') !!}
+
+                                            @if ($attribute->code === 'weight')
+                                                <span>({{ $weightUnit }})</span>
+                                            @endif
 
                                             @if (
                                                 $attribute->value_per_channel

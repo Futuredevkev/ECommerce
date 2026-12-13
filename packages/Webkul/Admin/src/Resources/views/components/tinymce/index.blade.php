@@ -1,3 +1,5 @@
+@props(['registerOnly' => false])
+
 @php
     use Webkul\MagicAI\AiProvider;
 
@@ -8,7 +10,9 @@
     $defaultModel = $models[0]['value'] ?? '';
 @endphp
 
-<v-tinymce {{ $attributes }}></v-tinymce>
+@if (! $registerOnly)
+    <v-tinymce {{ $attributes }}></v-tinymce>
+@endif
 
 @pushOnce('scripts')
     <!--
@@ -17,6 +21,8 @@
     -->
     <script
         src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.6.2/tinymce.min.js"
+        id="admin-tinymce-script"
+        @if ($registerOnly) async @endif
         crossorigin="anonymous"
         referrerpolicy="no-referrer"
     ></script>
@@ -145,7 +151,7 @@
         app.component('v-tinymce', {
             template: '#v-tinymce-template',
 
-            props: ['selector', 'field', 'prompt'],
+            props: ['selector', 'field', 'prompt', 'appearance'],
 
             data() {
                 return {
@@ -218,6 +224,7 @@
                                 },
 
                                 images_upload_handler: image_upload_handler,
+                                automatic_uploads: ! self.appearance,
                             });
                         },
 
@@ -309,8 +316,10 @@
 
                     tinyMCEHelper.initTinyMCE({
                         selector: this.selector,
-                        plugins: 'image media wordcount save fullscreen code table lists link',
-                        toolbar1: 'blocks | bold italic strikethrough forecolor backcolor image alignleft aligncenter alignright alignjustify | link hr | numlist bullist outdent indent | removeformat | code | table | aibutton',
+                        plugins: this.appearance ? 'lists link table' : 'image media wordcount save fullscreen code table lists link',
+                        toolbar1: this.appearance
+                            ? 'undo redo | blocks | bold italic strikethrough | alignleft aligncenter alignright | numlist bullist | link table | removeformat'
+                            : 'blocks | bold italic strikethrough forecolor backcolor image alignleft aligncenter alignright alignjustify | link hr | numlist bullist outdent indent | removeformat | code | table | aibutton',
                         image_advtab: true,
                         directionality : "{{ core()->getCurrentLocale()->direction }}",
 

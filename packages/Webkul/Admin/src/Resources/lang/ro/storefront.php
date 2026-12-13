@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Editor vizual',
     'start-blank' => 'Începe cu o ciornă de pagină de pornire goală',
     'split-full-width-mobile' => 'Împărțită cu fotografie pe toată lățimea pe mobil',
     'full-width-image' => 'Fotografie pe toată lățimea',

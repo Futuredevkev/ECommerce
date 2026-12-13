@@ -215,7 +215,7 @@ class SectionController extends Controller
         $options = $translation?->draft_options ?? $translation?->options ?? [];
 
         return new JsonResponse([
-            'schema' => $type?->getFields() ?? [],
+            'schema' => $type?->getEditorFields($section) ?? [],
             'options' => ($type?->prepareForEditor($options) ?? $options) ?: (object) [],
         ]);
     }
@@ -254,15 +254,22 @@ class SectionController extends Controller
     {
         $section = $this->sectionOrFail($id);
 
+        $font = request()->input('kind') === 'font';
+        abort_if($font && $section->type !== 'brand', 422);
+
         $this->validate(request(), [
-            'file' => in_array($section->type, ['brand', 'hero'], true)
-                ? 'required|mimes:bmp,jpeg,jpg,png,webp|max:10240|dimensions:max_width=6000,max_height=6000'
-                : 'required|mimes:bmp,jpeg,jpg,png,webp,mp4,webm,ogg|max:51200',
+            'file' => $font
+                ? 'required|file|max:2048|mimetypes:font/woff,font/woff2,application/font-woff,application/font-woff2,application/x-font-woff'
+                : (in_array($section->type, ['brand', 'hero', 'native_layout'], true)
+                    ? 'required|mimes:bmp,jpeg,jpg,png,webp|max:10240|dimensions:max_width=6000,max_height=6000'
+                    : 'required|mimes:bmp,jpeg,jpg,png,webp,mp4,webm,ogg|max:51200'),
         ]);
 
         Event::dispatch('section.media.upload.before', $id);
 
-        $media = $this->sectionRepository->storeMedia($id, request()->file('file'));
+        $media = $font
+            ? $this->sectionRepository->storeFont($id, request()->file('file'))
+            : $this->sectionRepository->storeMedia($id, request()->file('file'));
 
         Event::dispatch('section.media.upload.after', $media);
 

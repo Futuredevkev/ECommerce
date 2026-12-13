@@ -15,7 +15,14 @@
         <x-shop::layouts.account.navigation />
     </div>
 
-    <div class="mx-4 flex-auto">
+    @php
+        $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+    @endphp
+
+    <div
+        class="mx-4 flex-auto"
+        @style($design->accountScreenSurfaceStyle('wishlist'))
+    >
         <!-- Wishlist Vue Component -->
         <v-wishlist-products>
             <!-- Wishlist Shimmer Effect -->
@@ -48,7 +55,10 @@
                                 <span class="icon-arrow-left rtl:icon-arrow-right text-2xl"></span>
                             </a>
 
-                            <h2 class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0">
+                            <h2
+                                class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0"
+                                @style($design->accountScreenHeadingStyle('wishlist'))
+                            >
                                 @lang('shop::app.customers.account.wishlist.page-title')
                             </h2>
                         </div>
@@ -92,7 +102,7 @@
                                 class="text-xl max-md:text-sm"
                                 role="heading"
                             >
-                                @lang('shop::app.customers.account.wishlist.empty')
+                                <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('account', 'wishlist_empty') }}</span>
                             </p>
                         </div>
                     </template>

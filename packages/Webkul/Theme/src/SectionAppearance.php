@@ -98,6 +98,38 @@ class SectionAppearance
     }
 
     /**
+     * Offer the two image focal points as percentages.
+     */
+    public static function imageFocusFields(): array
+    {
+        return [
+            ['key' => 'focus_x', 'type' => SectionSchema::NUMBER, 'label' => trans('admin::storefront.image-focus-horizontal'), 'max' => 100, 'fallback' => 50],
+            ['key' => 'focus', 'type' => SectionSchema::NUMBER, 'label' => trans('admin::storefront.image-focus'), 'max' => 100, 'fallback' => 50],
+        ];
+    }
+
+    /**
+     * Keep both focal points within the image.
+     */
+    public static function imageFocus(array $options): array
+    {
+        return [
+            'focus_x' => is_numeric($options['focus_x'] ?? null) ? max(0, min(100, (int) $options['focus_x'])) : 50,
+            'focus' => is_numeric($options['focus'] ?? null) ? max(0, min(100, (int) $options['focus'])) : 50,
+        ];
+    }
+
+    /**
+     * Build a style only when an image moves away from its default crop.
+     */
+    public static function imagePosition(array $options): ?string
+    {
+        ['focus_x' => $horizontal, 'focus' => $vertical] = self::imageFocus($options);
+
+        return $horizontal === 50 && $vertical === 50 ? null : $horizontal.'% '.$vertical.'%';
+    }
+
+    /**
      * Offer fonts without accepting arbitrary CSS or remote font URLs.
      */
     public static function fontField(string $key, string $label): array

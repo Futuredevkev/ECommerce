@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'ভিজ্যুয়াল সম্পাদক',
     'start-blank' => 'ফাঁকা হোমপেজের খসড়া দিয়ে শুরু করুন',
     'split-full-width-mobile' => 'বিভক্ত, মোবাইলে পূর্ণ প্রস্থের ছবি',
     'full-width-image' => 'পূর্ণ প্রস্থের ছবি',

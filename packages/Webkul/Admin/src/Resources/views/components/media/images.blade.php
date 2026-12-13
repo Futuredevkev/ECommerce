@@ -17,6 +17,7 @@
     'width'            => '120px',
     'height'           => '120px',
     'enableSeo'        => false,
+    'enableFraming'    => false,
     'metaName'         => '',
     'acceptedTypes'    => 'image/*',
     'maxSize'          => 0,
@@ -43,6 +44,7 @@
     v-bind:allow-multiple="{{ $allowMultiple ? 'true' : 'false' }}"
     v-bind:show-placeholders="{{ $showPlaceholders ? 'true' : 'false' }}"
     v-bind:enable-seo="{{ $enableSeo ? 'true' : 'false' }}"
+    v-bind:enable-framing="{{ $enableFraming ? 'true' : 'false' }}"
     meta-name="{{ $metaName }}"
     accepted-types="{{ $acceptedTypes }}"
     v-bind:max-size="{{ (int) $maxSize }}"
@@ -132,6 +134,7 @@
                             :width="width"
                             :height="height"
                             :enable-seo="enableSeo"
+                            :enable-framing="enableFraming"
                             :meta-name="metaName"
                             :accepted-types="acceptedTypes"
                             :refusal-for="refusalFor"
@@ -407,7 +410,7 @@
                 :style="{'width': this.width, 'height': this.height}"
             />
 
-            <div class="invisible absolute bottom-0 top-0 flex w-full flex-col justify-between bg-white p-3 opacity-80 transition-all group-hover:visible dark:bg-gray-900">
+            <div class="pointer-events-none absolute bottom-0 top-0 flex w-full flex-col justify-between bg-white p-3 opacity-0 transition-all group-hover:pointer-events-auto group-hover:opacity-80 focus-within:pointer-events-auto focus-within:opacity-80 dark:bg-gray-900">
                 <!-- Image Name -->
                 <p class="break-all text-xs font-semibold text-gray-600 dark:text-gray-300">
                     @{{ image.file_name }}
@@ -421,11 +424,13 @@
                     ></span>
 
                     <!-- Opens the seo drawer, where replacing the file is one of the options -->
-                    <span
+                    <button
+                        type="button"
                         class="icon-edit cursor-pointer rounded-md p-1.5 text-2xl hover:bg-gray-200 dark:hover:bg-gray-800"
+                        aria-label="@lang('admin::app.components.media.images.seo.title')"
                         v-if="enableSeo"
                         @click="openSeoDrawer"
-                    ></span>
+                    ></button>
 
                     <label
                         class="icon-edit cursor-pointer rounded-md p-1.5 text-2xl hover:bg-gray-200 dark:hover:bg-gray-800"
@@ -467,6 +472,11 @@
                     :name="metaName + '[' + image.id + '][file_name]'"
                     :value="image.file_name ?? ''"
                 />
+
+                <template v-if="enableFraming">
+                    <input type="hidden" :name="metaName + '[' + image.id + '][focus_x]'" :value="image.focus_x ?? ''" />
+                    <input type="hidden" :name="metaName + '[' + image.id + '][focus_y]'" :value="image.focus_y ?? ''" />
+                </template>
             </template>
 
             <!-- Image SEO Drawer -->
@@ -489,8 +499,41 @@
                     <div class="mb-4 flex justify-center rounded-sm border border-gray-200 p-4 dark:border-gray-800">
                         <img
                             class="max-h-45 max-w-full rounded-sm"
+                            :class="{ 'aspect-square w-45 object-cover': enableFraming }"
+                            :style="enableFraming ? { objectPosition: framePosition } : null"
                             :src="image.url"
+                            alt=""
                         />
+                    </div>
+
+                    <div v-if="enableFraming" class="mb-4 grid grid-cols-2 gap-3">
+                        <label class="grid gap-1.5 text-xs font-medium">
+                            @lang('admin::storefront.image-focus-horizontal')
+
+                            <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="1"
+                                placeholder="50"
+                                class="min-w-0 rounded-md border px-3 py-2"
+                                v-model="image.focus_x"
+                            />
+                        </label>
+
+                        <label class="grid gap-1.5 text-xs font-medium">
+                            @lang('admin::storefront.image-focus')
+
+                            <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="1"
+                                placeholder="50"
+                                class="min-w-0 rounded-md border px-3 py-2"
+                                v-model="image.focus_y"
+                            />
+                        </label>
                     </div>
 
                     <!-- Alt Text -->
@@ -609,6 +652,11 @@
                 },
 
                 enableSeo: {
+                    type: Boolean,
+                    default: false,
+                },
+
+                enableFraming: {
                     type: Boolean,
                     default: false,
                 },
@@ -1020,7 +1068,7 @@
         app.component('v-media-image-item', {
             template: '#v-media-image-item-template',
 
-            props: ['index', 'image', 'name', 'width', 'height', 'enableSeo', 'metaName', 'acceptedTypes', 'refusalFor'],
+            props: ['index', 'image', 'name', 'width', 'height', 'enableSeo', 'enableFraming', 'metaName', 'acceptedTypes', 'refusalFor'],
 
             mounted() {
                 if (this.image.file instanceof File) {
@@ -1028,6 +1076,14 @@
 
                     this.readFile(this.image.file);
                 }
+            },
+
+            computed: {
+                framePosition() {
+                    return [this.image.focus_x, this.image.focus_y]
+                        .map(value => (value === '' ? 50 : value ?? 50) + '%')
+                        .join(' ');
+                },
             },
 
             methods: {

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Éditeur visuel',
     'start-blank' => 'Commencer par un brouillon de page d’accueil vierge',
     'split-full-width-mobile' => 'Divisée avec photo pleine largeur sur mobile',
     'full-width-image' => 'Photo pleine largeur',

@@ -69,6 +69,24 @@ Route::prefix('customer')->group(function () {
     });
 
     /**
+     * Authorized design preview routes for account and address screens.
+     */
+    Route::prefix('account')->middleware([PreviewStorefrontPage::class, 'customer:customer,appearance-preview', NoCacheMiddleware::class])->group(function () {
+        Route::get('', [CustomerController::class, 'account'])->name('shop.customers.account.index');
+
+        Route::controller(AddressController::class)->prefix('addresses')->group(function () {
+            Route::get('', 'index')->name('shop.customers.account.addresses.index');
+
+            Route::get('empty', 'previewEmpty')->name('shop.appearance.preview_addresses_empty');
+
+            Route::get('create', 'create')->name('shop.customers.account.addresses.create');
+
+            Route::get('edit', 'previewEdit')->name('shop.appearance.preview_addresses_edit');
+
+        });
+    });
+
+    /**
      * Customer authenticated routes. All the below routes only be accessible
      * if customer is authenticated.
      */
@@ -88,8 +106,6 @@ Route::prefix('customer')->group(function () {
          * customer account details.
          */
         Route::prefix('account')->group(function () {
-            Route::get('', [CustomerController::class, 'account'])->name('shop.customers.account.index')->middleware(PreviewStorefrontPage::class);
-
             /**
              * Wishlist.
              */
@@ -141,10 +157,6 @@ Route::prefix('customer')->group(function () {
              * Addresses.
              */
             Route::controller(AddressController::class)->prefix('addresses')->group(function () {
-                Route::get('', 'index')->name('shop.customers.account.addresses.index');
-
-                Route::get('create', 'create')->name('shop.customers.account.addresses.create');
-
                 Route::post('create', 'store')->name('shop.customers.account.addresses.store');
 
                 Route::get('edit/{id}', 'edit')->name('shop.customers.account.addresses.edit');

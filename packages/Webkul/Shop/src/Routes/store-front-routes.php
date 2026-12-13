@@ -20,7 +20,7 @@ use Webkul\Shop\Http\Middleware\PreviewStorefrontPage;
 Route::prefix('withdraw')->middleware([NoCacheMiddleware::class])->group(function () {
     Route::controller(EUWithdrawalController::class)->group(function () {
         Route::get('/', 'lookupForm')
-            ->middleware('throttle:eu-withdraw-lookup')
+            ->middleware([PreviewStorefrontPage::class, 'throttle:eu-withdraw-lookup'])
             ->name('shop.eu_withdrawal.guest.lookup');
 
         Route::post('lookup', 'lookupSubmit')
@@ -79,9 +79,21 @@ Route::get('appearance-preview', [HomeController::class, 'preview'])
     ->middleware('preview')
     ->name('shop.appearance.preview');
 
+Route::get('appearance-preview/not-found', [HomeController::class, 'previewNotFound'])
+    ->middleware(PreviewStorefrontPage::class)
+    ->name('shop.appearance.preview_not_found');
+
+Route::get('appearance-preview/maintenance', [HomeController::class, 'previewMaintenance'])
+    ->middleware(PreviewStorefrontPage::class)
+    ->name('shop.appearance.preview_maintenance');
+
+Route::get('appearance-preview/email/{emailTemplate}', [HomeController::class, 'previewEmail'])
+    ->middleware(PreviewStorefrontPage::class)
+    ->name('shop.appearance.preview_email');
+
 Route::get('contact-us', [HomeController::class, 'contactUs'])
     ->name('shop.home.contact_us')
-    ->middleware('cache.response');
+    ->middleware([PreviewStorefrontPage::class, 'cache.response']);
 
 Route::post('contact-us/send-mail', [HomeController::class, 'sendContactUsMail'])
     ->name('shop.home.contact_us.send_mail')
@@ -112,7 +124,7 @@ Route::controller(SubscriptionController::class)->group(function () {
  */
 Route::get('compare', [CompareController::class, 'index'])
     ->name('shop.compare.index')
-    ->middleware('cache.response');
+    ->middleware([PreviewStorefrontPage::class, 'cache.response']);
 
 /**
  * Downloadable products.

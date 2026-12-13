@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Sales\Contracts\OrderComment;
 use Webkul\Shop\Mail\Mailable;
+use Webkul\Theme\Sections\Brand;
 
 class CommentedNotification extends Mailable
 {
@@ -26,7 +27,7 @@ class CommentedNotification extends Mailable
             to: [
                 new Address($this->comment->order->customer_email, $this->comment->order->customer_full_name),
             ],
-            subject: trans('shop::app.emails.orders.commented.subject'),
+            subject: app(Brand::class)->mailSubject('order_commented', trans('shop::app.emails.orders.commented.subject'), $this->comment->order?->channel),
         );
     }
 

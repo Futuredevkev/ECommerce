@@ -7,6 +7,7 @@
     :is-loading="isLoading"
     :available="available"
     :applied="applied"
+    {{ $attributes }}
     @selectAll="selectAll"
     @sort="sort"
     @actionSuccess="get"
@@ -163,7 +164,8 @@
                         <template v-else>
                             <div class="row grid border-b border-gray-300 px-4 py-4 text-center text-gray-600">
                                 <p>
-                                    @lang('shop::app.components.datagrid.table.no-records-available')
+                                    <span v-if="emptyMessage">@{{ emptyMessage }}</span>
+                                    <span v-else>@lang('shop::app.components.datagrid.table.no-records-available')</span>
                                 </p>
                             </div>
                         </template>
@@ -234,7 +236,7 @@
         app.component('v-datagrid-table', {
             template: '#v-datagrid-table-template',
 
-            props: ['isLoading', 'available', 'applied'],
+            props: ['isLoading', 'available', 'applied', 'emptyMessage'],
 
             emits: ['selectAll', 'sort', 'actionSuccess', 'changePage'],
 

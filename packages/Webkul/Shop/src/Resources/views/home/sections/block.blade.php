@@ -58,7 +58,7 @@
             :title="$data['title'] ?? ''"
             :presentation="$data"
             :src="route('shop.api.categories.index', array_merge($filters, $catalogQuery ?? []))"
-            :navigation-link="route('shop.home.index')"
+            :navigation-link="($data['link_url'] ?? '') ?: (! empty($data['link_label']) ? route('shop.home.index') : '')"
             aria-label="{{ trans('shop::app.home.index.categories-carousel') }}"
         />
 
@@ -69,7 +69,7 @@
             :title="$data['title'] ?? ''"
             :presentation="$data"
             :src="route('shop.api.products.index', array_merge($filters, $catalogQuery ?? []))"
-            :navigation-link="route('shop.search.index', $filters)"
+            :navigation-link="($data['link_url'] ?? '') ?: route('shop.search.index', $filters)"
             aria-label="{{ trans('shop::app.home.index.product-carousel') }}"
         />
 

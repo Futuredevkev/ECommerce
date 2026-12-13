@@ -1,8 +1,6 @@
 @php
     $presentation = (array) ($presentation ?? []);
-    $displayPresentation = (object) (\Illuminate\Support\Arr::only($presentation, ['layout', 'desktop', 'mobile', 'scroll_motion']) + [
-        'titleStyle' => \Webkul\Theme\SectionAppearance::elementStyleString($presentation['title_appearance'] ?? null, 64),
-    ]);
+    $displayPresentation = \Webkul\Theme\Sections\CatalogCarousel::presentation($presentation);
 @endphp
 
 <v-categories-carousel
@@ -83,7 +81,7 @@
 
                 <button
                     type="button"
-                    v-if="presentation.layout !== 'grid'"
+                    v-if="presentation.layout !== 'grid' && presentation.showArrows !== false"
                     class="icon-arrow-left-stylish absolute -left-10 top-9 flex h-12.5 w-12.5 cursor-pointer items-center justify-center rounded-full border border-black bg-white text-2xl transition hover:bg-black hover:text-white max-lg:-left-7 max-md:hidden"
                     aria-label="@lang('shop::app.components.carousel.previous')"
                     @click="swipeLeft"
@@ -92,14 +90,27 @@
 
                 <button
                     type="button"
-                    v-if="presentation.layout !== 'grid'"
+                    v-if="presentation.layout !== 'grid' && presentation.showArrows !== false"
                     class="icon-arrow-right-stylish absolute -right-6 top-9 flex h-12.5 w-12.5 cursor-pointer items-center justify-center rounded-full border border-black bg-white text-2xl transition hover:bg-black hover:text-white max-lg:-right-7 max-md:hidden"
                     aria-label="@lang('shop::app.components.carousel.next')"
                     @click="swipeRight"
                 >
                 </button>
             </div>
+
+            <a
+                v-if="navigationLink"
+                :href="navigationLink"
+                class="secondary-button mx-auto mt-7 block w-fit max-w-full rounded-2xl px-6 py-3 text-center text-base wrap-anywhere max-md:rounded-lg"
+                v-text="presentation.linkLabel || defaultLinkLabel"
+            ></a>
         </div>
+
+        <p
+            v-else-if="! isLoading && ! failedToLoad && presentation.emptyText"
+            class="container px-4 py-8 text-center wrap-anywhere"
+            v-text="presentation.emptyText"
+        ></p>
 
         <!-- Category Carousel Shimmer -->
         <template v-if="isLoading">
@@ -124,6 +135,8 @@
             data() {
                 return {
                     isLoading: true,
+                    failedToLoad: false,
+                    defaultLinkLabel: @js(trans('shop::app.components.products.carousel.view-all')),
 
                     categories: [],
 
@@ -148,7 +161,7 @@
 
                             this.categories = response.data.data;
                         })
-                        .catch(() => this.categories = [])
+                        .catch(() => { this.failedToLoad = true; this.categories = []; })
                         .finally(() => this.isLoading = false);
                 },
 

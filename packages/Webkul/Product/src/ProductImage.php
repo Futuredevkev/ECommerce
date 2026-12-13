@@ -38,7 +38,16 @@ class ProductImage
                 continue;
             }
 
-            $images[] = $this->getCachedImageUrls($image->path, $this->resolveAltText($image, $product, count($images)));
+            $imageData = $this->getCachedImageUrls($image->path, $this->resolveAltText($image, $product, count($images)));
+
+            if ($image->focus_x !== null || $image->focus_y !== null) {
+                $urls = app(ImageUrlBuilder::class);
+                $imageData['frame_image_url'] = $urls->url($image->path, 'product-frame') ?? $imageData['original_image_url'];
+                $imageData['frame_thumbnail_url'] = $urls->url($image->path, 'product-frame-thumbnail') ?? $imageData['original_image_url'];
+                $imageData['frame_position'] = $this->framePosition($image);
+            }
+
+            $images[] = $imageData;
         }
 
         if (
@@ -125,9 +134,26 @@ class ProductImage
     {
         $images = $product?->images;
 
-        return $images && $images->count()
-            ? $this->getCachedImageUrls($images[0]->path, $this->resolveAltText($images[0], $product, 0))
-            : $this->getFallbackImageUrls($product?->name);
+        if (! $image = $images?->first()) {
+            return $this->getFallbackImageUrls($product?->name);
+        }
+
+        $urls = $this->getCachedImageUrls($image->path, $this->resolveAltText($image, $product, 0));
+
+        if ($image->focus_x !== null || $image->focus_y !== null) {
+            $urls['frame_card_url'] = app(ImageUrlBuilder::class)->url($image->path, 'product-frame-card') ?? $urls['original_image_url'];
+            $urls['frame_position'] = $this->framePosition($image);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Represent a stored focal point as a CSS object position.
+     */
+    private function framePosition(Contracts\ProductImage $image): string
+    {
+        return ($image->focus_x ?? 50).'% '.($image->focus_y ?? 50).'%';
     }
 
     /**

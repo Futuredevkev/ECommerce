@@ -81,17 +81,21 @@
 
         <!-- News Letter subscription -->
         @if (core()->getConfigData('customer.settings.newsletter.subscription'))
-            <div class="grid content-start gap-2.5">
+            <section
+                class="grid content-start gap-2.5"
+                aria-labelledby="storefront-newsletter-title"
+            >
                 <p
-                    class="max-w-72 text-3xl italic leading-11.25 text-navyBlue max-md:text-2xl max-sm:text-lg"
+                    id="storefront-newsletter-title"
+                    class="max-w-72 text-3xl text-balance italic text-navyBlue max-md:text-2xl max-sm:text-lg"
                     role="heading"
                     aria-level="2"
                 >
-                    @lang('shop::app.components.layouts.footer.newsletter-text')
+                    <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('footer', 'newsletter_title') }}</span>
                 </p>
 
                 <p class="text-xs">
-                    @lang('shop::app.components.layouts.footer.subscribe-stay-touch')
+                    <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('footer', 'newsletter_intro') }}</span>
                 </p>
 
                 <div>
@@ -102,10 +106,10 @@
                         tooldescription="{{ trans('shop::app.components.layouts.webmcp.subscribe-newsletter') }}"
                         toolautosubmit
                     >
-                        <div class="relative w-full">
+                        <div class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 max-sm:grid-cols-1">
                             <x-shop::form.control-group.control
                                 type="email"
-                                class="block w-105 max-w-full rounded-xl border-2 border-[#e9decc] bg-[#F1EADF] px-5 py-4 text-base max-1060:w-full max-md:p-3.5 max-sm:mb-0 max-sm:rounded-lg max-sm:border-2 max-sm:p-2 max-sm:text-sm"
+                                class="block w-full min-w-0 rounded-xl border-2 border-[#e9decc] bg-[#F1EADF] px-5 py-4 text-base max-1060:w-full max-md:p-3.5 max-sm:mb-0 max-sm:rounded-lg max-sm:border-2 max-sm:p-2 max-sm:text-sm"
                                 name="email"
                                 rules="required|email"
                                 label="Email"
@@ -114,19 +118,19 @@
                                 toolparamdescription="{{ trans('shop::app.components.layouts.webmcp.subscribe-newsletter-email') }}"
                             />
     
-                            <x-shop::form.control-group.error control-name="email" />
-    
                             <button
                                 type="submit"
                                 @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('footer', 'subscribe'))
-                                class="absolute top-1.5 flex w-max items-center rounded-xl bg-white px-7 py-2.5 font-medium hover:bg-zinc-100 ltr:right-2 rtl:left-2 max-md:top-1 max-md:px-5 max-md:text-xs max-sm:mt-0 max-sm:rounded-lg max-sm:px-4 max-sm:py-2"
+                                class="min-h-full max-w-40 rounded-xl bg-white px-5 py-2.5 font-medium hover:bg-zinc-100 max-md:text-xs max-sm:max-w-full max-sm:rounded-lg"
                             >
-                                @lang('shop::app.components.layouts.footer.subscribe')
+                                <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('footer', 'subscribe') }}</span>
                             </button>
+
+                            <x-shop::form.control-group.error control-name="email" class="col-span-full" />
                         </div>
                     </x-shop::form>
                 </div>
-            </div>
+            </section>
         @endif
 
         {!! view_render_event('bagisto.shop.layout.footer.newsletter_subscription.after') !!}

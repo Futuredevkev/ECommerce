@@ -15,6 +15,29 @@
         />
 
         @php
+            $orderChannel = $invoice->order->channel;
+            $channel = $orderChannel instanceof \Webkul\Core\Contracts\Channel ? $orderChannel : core()->getCurrentChannel();
+            $palette = app(\Webkul\Theme\Sections\Brand::class)->publishedPaletteFor($channel, app()->getLocale(), 'invoice_brand');
+            $logo = core()->getConfigData('sales.invoice_settings.pdf_print_outs.logo', $channel->code);
+            $footer = core()->getConfigData('sales.invoice_settings.pdf_print_outs.footer_text', $channel->code, app()->getLocale());
+            $origin = collect(['store_name', 'address', 'zipcode', 'city', 'state', 'country', 'vat_number', 'contact', 'bank_details'])
+                ->mapWithKeys(fn (string $key) => [$key => core()->getConfigData(
+                    'sales.shipping.origin.'.$key,
+                    $channel->code,
+                    app()->getLocale(),
+                )]);
+            $storeDetails = collect([
+                $origin['address'],
+                trim($origin['zipcode'].' '.$origin['city']),
+                collect([$origin['state'], $origin['country']])->filter(fn ($part) => filled($part))->implode(', '),
+                filled($origin['vat_number'])
+                    ? trans('admin::app.configuration.index.sales.shipping-setting.origin.vat-number').': '.$origin['vat_number']
+                    : null,
+                filled($origin['contact'])
+                    ? trans('admin::app.configuration.index.sales.shipping-setting.origin.contact-number').': '.$origin['contact']
+                    : null,
+            ])->filter(fn ($line) => filled($line));
+
             $fontPath = [];
 
             if (app()->getLocale() == 'en' && $orderCurrencyCode == 'INR') {
@@ -126,7 +149,7 @@
             }
 
             .page-header {
-                border-bottom: 1px solid #E9EFFC;
+                border-bottom: {{ $palette ? '3px solid '.$palette[0] : '1px solid #E9EFFC' }};
                 text-align: center;
                 font-size: 24px;
                 text-transform: uppercase;
@@ -238,7 +261,7 @@
 
     <body dir="{{ core()->getCurrentLocale()->direction }}">
         <div class="logo-container {{ core()->getCurrentLocale()->direction }}">
-            @if (($logo = core()->getConfigData('sales.invoice_settings.pdf_print_outs.logo')) && Storage::exists($logo))
+            @if ($logo && Storage::exists($logo))
                 <img src="data:{{ Storage::mimeType($logo) }};base64,{{ base64_encode(Storage::get($logo)) }}"/>
             @else
                 <img src="data:image/png;base64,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"/>
@@ -309,19 +332,17 @@
                 <table class="{{ core()->getCurrentLocale()->direction }}">
                     <tbody>
                         <tr>
-                            @if (! empty(core()->getConfigData('sales.shipping.origin.country')))
+                            @if (filled($origin['store_name']) || $storeDetails->isNotEmpty())
                                 <td style="width: 50%; padding: 2px 18px;border:none;">
-                                    <b style="display: inline-block; margin-bottom: 4px;">
-                                        {{ core()->getConfigData('sales.shipping.origin.store_name') }}
-                                    </b>
+                                    @if (filled($origin['store_name']))
+                                        <b style="display: inline-block; margin-bottom: 4px;">
+                                            {{ $origin['store_name'] }}
+                                        </b>
+                                    @endif
 
-                                    <div>
-                                        <div>{{ core()->getConfigData('sales.shipping.origin.address') }}</div>
-
-                                        <div>{{ core()->getConfigData('sales.shipping.origin.zipcode') . ' ' . core()->getConfigData('sales.shipping.origin.city') }}</div>
-
-                                        <div>{{ core()->getConfigData('sales.shipping.origin.state') . ', ' . core()->getConfigData('sales.shipping.origin.country') }}</div>
-                                    </div>
+                                    @foreach ($storeDetails as $line)
+                                        <div>{{ $line }}</div>
+                                    @endforeach
                                 </td>
                             @endif
 
@@ -338,14 +359,14 @@
                                     </div>
                                 @endif
 
-                                @if (core()->getConfigData('sales.shipping.origin.bank_details'))
+                                @if (filled($origin['bank_details']))
                                     <div>
                                         <b style="display: inline-block; margin-bottom: 4px;">
                                             @lang('shop::app.customers.account.orders.invoice-pdf.bank-details'):
                                         </b>
 
                                         <div>
-                                            {!! nl2br(core()->getConfigData('sales.shipping.origin.bank_details')) !!}
+                                            {!! nl2br(e($origin['bank_details'])) !!}
                                         </div>
                                     </div>
                                 @endif
@@ -647,9 +668,9 @@
                     </table>
                 </div>
 
-                @if (core()->getConfigData('sales.invoice_settings.pdf_print_outs.footer_text'))
+                @if ($footer)
                     <div class="footer">
-                        {!! nl2br(e(core()->getConfigData('sales.invoice_settings.pdf_print_outs.footer_text'))) !!}
+                        {!! nl2br(e($footer)) !!}
                     </div>
                 @endif
             </div>

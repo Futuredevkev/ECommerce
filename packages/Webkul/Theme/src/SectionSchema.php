@@ -25,6 +25,11 @@ class SectionSchema
     public const IMAGE = 'image';
 
     /**
+     * An uploaded web font, stored as a path.
+     */
+    public const FONT_FILE = 'font-file';
+
+    /**
      * One value from a fixed list of options.
      */
     public const SELECT = 'select';

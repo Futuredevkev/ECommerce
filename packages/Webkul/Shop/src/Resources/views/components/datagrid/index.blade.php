@@ -21,6 +21,7 @@
                 <x-shop::datagrid.table
                     :isMultiRow="$isMultiRow"
                     :shimmerColumns="$shimmerColumns"
+                    ::empty-message="emptyMessage"
                 >
                     <template #header="{
                         isLoading,
@@ -70,7 +71,7 @@
         app.component('v-datagrid', {
             template: '#v-datagrid-template',
 
-            props: ['src'],
+            props: ['src', 'emptyMessage'],
 
             data() {
                 return {

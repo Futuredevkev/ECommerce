@@ -1,7 +1,10 @@
 <?php
 
 use Webkul\Customer\Models\Customer;
+use Webkul\RMA\Enums\DefaultRMAStatusEnum;
+use Webkul\RMA\Models\RMA;
 use Webkul\Sales\Models\Order;
+use Webkul\Theme\Repositories\SectionRepository;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
@@ -200,4 +203,61 @@ it('should not serve the invoice of another customer', function () {
 
     get(route('shop.customers.account.orders.print_invoice', $invoice->id))
         ->assertNotFound();
+});
+
+it('applies the published design to order and return details without changing access or status', function () {
+    $channel = core()->getCurrentChannel();
+    $customer = Customer::factory()->create();
+    $order = $this->createOrder(customer: $customer, items: [['product' => $this->createSimpleProduct()]]);
+    $rma = RMA::create([
+        'order_id' => $order->id,
+        'rma_status_id' => DefaultRMAStatusEnum::PENDING->value,
+        'information' => 'Synthetic return detail',
+    ]);
+    $sections = app(SectionRepository::class);
+    $layout = $sections->create([
+        'type' => 'native_layout',
+        'status' => true,
+        'theme_code' => $channel->theme ?: 'default',
+        'channel_id' => $channel->id,
+        'name' => 'Post-sale design',
+    ]);
+    $sections->saveDraft($layout->id, 'en', [
+        'account_appearance' => [
+            'orders_screen' => ['background' => '#cadfed'],
+            'rma_screen' => ['background' => '#f1d9cb'],
+        ],
+    ]);
+
+    $orderPage = route('shop.customers.account.orders.view', $order->id);
+    $rmaPage = route('shop.customers.account.rma.view', $rma->id);
+    $this->loginAsCustomer($customer);
+
+    get($orderPage)->assertOk()->assertDontSee('background-color: #cadfed', false);
+    get($rmaPage)->assertOk()->assertDontSee('background-color: #f1d9cb', false);
+
+    $sections->publishDesign($channel->id, $channel->theme ?: 'default');
+
+    get($orderPage)->assertOk()
+        ->assertSee('background-color: #cadfed', false)
+        ->assertSee(route('shop.customers.account.orders.cancel', $order->id), false);
+    get($rmaPage)->assertOk()
+        ->assertSee('background-color: #f1d9cb', false)
+        ->assertSee('Synthetic return detail')
+        ->assertSee(route('shop.customers.account.rma.update_status', $rma->id), false);
+
+    post(route('shop.customers.account.orders.cancel', $order->id))
+        ->assertRedirect()
+        ->assertSessionHas('success');
+    $rma->update(['rma_status_id' => DefaultRMAStatusEnum::SOLVED->value]);
+
+    get($orderPage)->assertOk()->assertSee('background-color: #cadfed', false)
+        ->assertDontSee(route('shop.customers.account.orders.cancel', $order->id), false);
+    get($rmaPage)->assertOk()->assertSee('background-color: #f1d9cb', false)
+        ->assertDontSee(route('shop.customers.account.rma.update_status', $rma->id), false);
+
+    $this->loginAsCustomer(Customer::factory()->create());
+
+    get($orderPage)->assertNotFound();
+    get($rmaPage)->assertNotFound();
 });

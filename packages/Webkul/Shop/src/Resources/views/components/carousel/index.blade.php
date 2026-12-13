@@ -9,14 +9,20 @@
                 return null;
             }
 
+            $position = \Webkul\Theme\SectionAppearance::imagePosition($image);
+            $preserved = $position ? bagisto_theme_storage()->resizedUrl($image['image'], 'hero') : null;
+
             return array_merge($image, [
                 'link'   => filled($image['link'] ?? null) ? url($image['link']) : null,
-                'url'    => $resolved['url'],
-                'srcset' => $resolved['url'].' 1920w, '
-                    .$resolved['srcset']['large'].' 1280w, '
-                    .$resolved['srcset']['medium'].' 1024w, '
-                    .$resolved['srcset']['small'].' 768w',
-                'preload' => $resolved['srcset']['small'],
+                'url'    => $preserved ?? $resolved['url'],
+                'srcset' => $preserved
+                    ? $resolved['url'].' 1920w, '.$preserved.' 1280w'
+                    : $resolved['url'].' 1920w, '
+                        .$resolved['srcset']['large'].' 1280w, '
+                        .$resolved['srcset']['medium'].' 1024w, '
+                        .$resolved['srcset']['small'].' 768w',
+                'preload' => $preserved ?? $resolved['srcset']['small'],
+                'position' => $position,
             ]);
         })
         ->filter()
@@ -24,6 +30,7 @@
         ->all();
 
     $firstImage = data_get($carouselImages, '0.url');
+    $firstPosition = data_get($carouselImages, '0.position') ?? 'center';
 
     $firstImageSrcset = data_get($carouselImages, '0.srcset');
 
@@ -71,7 +78,7 @@
                 srcset="{{ $firstImageSrcset }}"
                 sizes="100vw"
                 class="aspect-[2.743/1] max-h-screen w-screen select-none object-cover"
-                style="width:100vw;aspect-ratio:2.743/1;max-height:100vh;object-fit:cover;display:block"
+                style="width:100vw;aspect-ratio:2.743/1;max-height:100vh;object-fit:cover;object-position:{{ $firstPosition }};display:block"
                 alt="{{ $firstImageTitle ?? trans('shop::app.home.index.image-carousel') }}"
                 fetchpriority="high"
                 decoding="sync"
@@ -118,6 +125,7 @@
                         ::lazy="index === 0 ? false : true"
                         ::src="image.url"
                         ::srcset="image.srcset"
+                        ::style="{ objectPosition: image.position }"
                         sizes="100vw"
                         ::alt="image?.alt ?? image?.title ?? ''"
                         tabindex="0"

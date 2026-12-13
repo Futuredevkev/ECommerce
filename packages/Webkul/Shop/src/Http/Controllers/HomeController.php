@@ -3,6 +3,7 @@
 namespace Webkul\Shop\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 use Webkul\Category\Repositories\CategoryRepository;
@@ -15,6 +16,7 @@ use Webkul\Shop\Http\Requests\ContactRequest;
 use Webkul\Shop\Http\Resources\CategoryTreeResource;
 use Webkul\Shop\Mail\ContactUs;
 use Webkul\Theme\Repositories\SectionRepository;
+use Webkul\Theme\Sections\Brand;
 use Webkul\Theme\ThemeCatalog;
 
 class HomeController extends Controller
@@ -110,6 +112,43 @@ class HomeController extends Controller
     public function notFound(): never
     {
         abort(404);
+    }
+
+    /**
+     * Render the not-found design in an authorized appearance preview.
+     */
+    public function previewNotFound(): Response
+    {
+        abort_unless(request()->attributes->get(PreviewStorefrontPage::class), 404);
+
+        return response()->view('shop::errors.404', [], 404);
+    }
+
+    /**
+     * Render maintenance design without enabling maintenance for the channel.
+     */
+    public function previewMaintenance(): Response
+    {
+        abort_unless(request()->attributes->get(PreviewStorefrontPage::class), 404);
+
+        return response()->view('shop::errors.503', [], 503);
+    }
+
+    /**
+     * Preview the selected email's commercial fields around sample content without sending a message.
+     */
+    public function previewEmail(string $emailTemplate, Brand $brand): View
+    {
+        abort_unless(request()->attributes->get(PreviewStorefrontPage::class), 404);
+        abort_unless(isset(Brand::MAIL_TEMPLATES[$emailTemplate]), 404);
+
+        $options = $brand->current() ?: $brand->sanitize([]);
+
+        return view('shop::emails.appearance-preview', [
+            'mailTemplate' => $emailTemplate,
+            'mailPreviewOptions' => $options,
+            'mailPreviewSubject' => ($options['mail_templates'][$emailTemplate]['subject'] ?? '') ?: trans(Brand::MAIL_TEMPLATES[$emailTemplate]),
+        ]);
     }
 
     /**

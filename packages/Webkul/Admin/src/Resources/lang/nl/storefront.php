@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Visuele editor',
     'start-blank' => 'Begin met een leeg concept voor de startpagina',
     'split-full-width-mobile' => 'Gesplitst met foto over de volle breedte op mobiel',
     'full-width-image' => 'Foto over de volle breedte',

@@ -1,4 +1,11 @@
 @php
+    $variantsForEditor = $product->variants()->with(['attribute_family', 'attribute_values', 'images', 'inventories'])->get()
+        ->map(function ($variant) use ($weightUnit) {
+            $data = $variant->toArray();
+            $data['weight'] = \Webkul\Product\Helpers\ProductWeight::display($data['weight'] ?? null, $weightUnit);
+
+            return $data;
+        });
     $inventorySources = app(\Webkul\Inventory\Repositories\InventorySourceRepository::class)->findWhere(['status' => 1]);
 @endphp
 
@@ -394,7 +401,7 @@
                                             <div class="flex items-end gap-2.5">
                                                 <x-admin::form.control-group class="mb-0! flex-1">
                                                     <x-admin::form.control-group.label>
-                                                        @lang('admin::app.catalog.products.edit.types.configurable.mass-edit.apply-to-all-weight')
+                                                        @lang('admin::app.catalog.products.edit.types.configurable.mass-edit.apply-to-all-weight') ({{ $weightUnit }})
                                                     </x-admin::form.control-group.label>
                         
                                                     <div class="relative">
@@ -544,7 +551,7 @@
                                                 :name="'variants[variant_' + variant.id + ']'"
                                                 ::rules="{ required: true, regex: /^([0-9]*[1-9][0-9]*(\.[0-9]+)?|[0]+\.[0-9]*[1-9][0-9]*)$/ }"
                                                 v-model="variant.weight"
-                                                label="@lang('admin::app.catalog.products.edit.types.configurable.mass-edit.weight')"
+                                                label="@lang('admin::app.catalog.products.edit.types.configurable.mass-edit.weight') ({{ $weightUnit }})"
                                             >
                                             </v-field>
                                         </div>
@@ -1015,7 +1022,7 @@
 
                                         <x-admin::form.control-group>
                                             <x-admin::form.control-group.label class="required">
-                                                @lang('admin::app.catalog.products.edit.types.configurable.edit.weight')
+                                                @lang('admin::app.catalog.products.edit.types.configurable.edit.weight') ({{ $weightUnit }})
                                             </x-admin::form.control-group.label>
                 
                                             <x-admin::form.control-group.control
@@ -1117,7 +1124,7 @@
                 return {
                     defaultId: parseInt('{{ $product->additional['default_variant_id'] ?? null }}'),
 
-                    variants: @json($product->variants()->with(['attribute_family', 'images', 'inventories'])->get()),
+                    variants: @json($variantsForEditor),
 
                     superAttributes: @json($product->super_attributes()->with(['options', 'options.attribute', 'options.translations'])->get()),
 

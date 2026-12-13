@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'दृश्य संपादक',
     'start-blank' => 'खाली होम पेज के ड्राफ़्ट से शुरू करें',
     'split-full-width-mobile' => 'विभाजित, मोबाइल पर पूरी चौड़ाई वाला फ़ोटो',
     'full-width-image' => 'पूरी चौड़ाई वाला फ़ोटो',

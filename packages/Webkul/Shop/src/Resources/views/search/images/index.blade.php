@@ -61,7 +61,7 @@
             />
 
             <img
-                id="uploaded-image-url"
+                ref="uploadedImage"
                 class="hidden"
                 :src="uploadedImageUrl"
                 alt=""
@@ -115,9 +115,11 @@
 
                     this.isSearching = true;
 
+                    let file = imageInput.files[0];
+
                     let formData = new FormData();
 
-                    formData.append('image', imageInput.files[0]);
+                    formData.append('image', file);
 
                     this.$axios.post('{{ route('shop.search.upload') }}', formData, {
                             headers: {
@@ -127,16 +129,22 @@
                         .then(response => {
                             let data = response.data;
 
-                            this.uploadedImageUrl = data.image_url;
-
                             localStorage.searchedImageUrl = data.image_url;
 
                             if (
                                 data.engine === 'ai'
                                 && data.keywords
                             ) {
+                                this.uploadedImageUrl = data.image_url;
+
                                 this.handleAiResult(data.keywords);
                             } else {
+                                if (this.uploadedImageUrl.startsWith('blob:')) {
+                                    URL.revokeObjectURL(this.uploadedImageUrl);
+                                }
+
+                                this.uploadedImageUrl = URL.createObjectURL(file);
+
                                 this.handleTensorflowResult();
                             }
                         })
@@ -183,9 +191,11 @@
                             this.$shop.loadDynamicScript(
                                 'https://cdn.jsdelivr.net/npm/tensorflow-models-mobilenet-patch@2.1.1/dist/mobilenet.min.js', () => {
                                     this.classifyWithTensorflow();
-                                }
+                                },
+                                this.handleTensorflowFailure,
                             );
-                        }
+                        },
+                        this.handleTensorflowFailure,
                     );
                 },
 
@@ -196,9 +206,23 @@
                     try {
                         let analysedResult = [];
 
-                        let net = await mobilenet.load();
+                        await this.$nextTick();
 
-                        const result = await net.classify(document.getElementById('uploaded-image-url'));
+                        const imageElement = this.$refs.uploadedImage;
+
+                        if (imageElement?.decode) {
+                            await imageElement.decode();
+                        }
+
+                        const imageSize = 224;
+                        const canvas = document.createElement('canvas');
+                        const scale = imageSize / Math.max(imageElement.naturalWidth, imageElement.naturalHeight);
+                        canvas.width = Math.max(1, Math.round(imageElement.naturalWidth * scale));
+                        canvas.height = Math.max(1, Math.round(imageElement.naturalHeight * scale));
+                        canvas.getContext('2d').drawImage(imageElement, 0, 0, canvas.width, canvas.height);
+
+                        const net = await mobilenet.load();
+                        const result = await net.classify(canvas);
 
                         result.forEach(function(value) {
                             let queryString = value.className.split(',');
@@ -210,16 +234,34 @@
                             }
                         });
 
+                        this.releaseUploadedImage();
                         localStorage.searchedTerms = analysedResult.join('_');
 
                         let query = analysedResult[0].split(' ').join('+');
 
                         window.location.href = `{{ route('shop.search.index') }}?query=${query}&image-search=1`;
                     } catch (error) {
-                        this.$emitter.emit('add-flash', { type: 'error', message: "@lang('shop::app.search.images.index.something-went-wrong')"});
-
-                        this.isSearching = false;
+                        this.handleTensorflowFailure();
                     }
+                },
+
+                handleTensorflowFailure() {
+                    this.releaseUploadedImage();
+                    this.$refs.imageSearchInput.value = '';
+                    this.isSearching = false;
+
+                    this.$emitter.emit('add-flash', {
+                        type: 'error',
+                        message: "@lang('shop::app.search.images.index.something-went-wrong')",
+                    });
+                },
+
+                releaseUploadedImage() {
+                    if (this.uploadedImageUrl.startsWith('blob:')) {
+                        URL.revokeObjectURL(this.uploadedImageUrl);
+                    }
+
+                    this.uploadedImageUrl = '';
                 },
             },
         });

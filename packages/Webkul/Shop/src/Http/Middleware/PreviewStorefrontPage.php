@@ -20,7 +20,7 @@ class PreviewStorefrontPage
      */
     public static function catalogQuery(): array
     {
-        if (! request()->attributes->get(self::class)) {
+        if (! request()->attributes->get(SectionRepository::PREVIEWING)) {
             return [];
         }
 

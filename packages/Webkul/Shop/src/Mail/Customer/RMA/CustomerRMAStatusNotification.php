@@ -9,6 +9,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Webkul\RMA\Contracts\RMA;
+use Webkul\Theme\Sections\Brand;
 
 class CustomerRMAStatusNotification extends Mailable
 {
@@ -33,7 +34,7 @@ class CustomerRMAStatusNotification extends Mailable
                 $this->rma->order->customer->email,
                 $this->rma->order->customer->name
             )],
-            subject: trans('shop::app.rma.mail.status.title'),
+            subject: app(Brand::class)->mailSubject('return_status', trans('shop::app.rma.mail.status.title'), $this->rma->order?->channel),
         );
     }
 

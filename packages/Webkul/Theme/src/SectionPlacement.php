@@ -9,13 +9,14 @@ class SectionPlacement
     /**
      * Insertion points around the storefront's native page content.
      */
-    public const AREAS = ['home', 'header', 'footer', 'content', 'catalog', 'category', 'product', 'cart', 'checkout'];
+    public const AREAS = ['home', 'header', 'footer', 'content', 'catalog', 'category', 'product', 'cart', 'checkout', 'account', 'compare', 'contact', 'success', 'not_found', 'maintenance'];
 
     /**
      * Types that can be placed outside the home page.
      */
     public const TYPES = [
         'hero',
+        SectionTypeEnum::STATIC_CONTENT->value,
         SectionTypeEnum::IMAGE_CAROUSEL->value,
         SectionTypeEnum::CATEGORY_CAROUSEL->value,
         SectionTypeEnum::PRODUCT_CAROUSEL->value,
@@ -32,11 +33,27 @@ class SectionPlacement
                 'type' => SectionSchema::SELECT,
                 'label' => trans('admin::storefront.placement'),
                 'options' => collect(self::AREAS)
-                    ->mapWithKeys(fn ($key) => [$key => trans('admin::storefront.area-'.$key)])
+                    ->mapWithKeys(fn ($key) => [$key => self::label($key)])
                     ->all(),
             ],
             ['key' => 'page_path', 'type' => SectionSchema::TEXT, 'label' => trans('admin::storefront.page-path')],
         ];
+    }
+
+    /**
+     * Resolve the editor's translated name for a placement area.
+     */
+    public static function label(string $area): string
+    {
+        return match ($area) {
+            'account' => trans('shop::app.layouts.my-account'),
+            'compare' => trans('shop::app.compare.title'),
+            'contact' => trans('shop::app.home.contact.title'),
+            'success' => trans('shop::app.checkout.success.thanks'),
+            'not_found' => trans('shop::app.errors.404.title'),
+            'maintenance' => trans('shop::app.errors.503.title'),
+            default => trans('admin::storefront.area-'.$area),
+        };
     }
 
     /**

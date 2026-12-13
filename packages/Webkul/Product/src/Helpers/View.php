@@ -24,7 +24,10 @@ class View
         foreach ($attributes as $attribute) {
             $value = $product->{$attribute->code};
 
-            if ($attribute->type == 'boolean') {
+            if ($attribute->code === 'weight' && is_numeric($value)) {
+                $unit = ProductWeight::unit(core()->getCurrentChannelCode());
+                $value = ProductWeight::display($value, $unit).' '.$unit;
+            } elseif ($attribute->type == 'boolean') {
                 $value = $value ? 'Yes' : 'No';
             } elseif ($value) {
                 if ($attribute->type == 'select') {

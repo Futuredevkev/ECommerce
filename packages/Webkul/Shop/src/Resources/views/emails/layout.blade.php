@@ -1,3 +1,15 @@
+@php
+    $channel = ($mailChannel ?? null) instanceof \Webkul\Core\Contracts\Channel ? $mailChannel : core()->getCurrentChannel();
+    $brand = app(\Webkul\Theme\Sections\Brand::class);
+    $options = $mailPreviewOptions ?? $brand->publishedOptionsFor($channel, app()->getLocale());
+    $palette = $options['mail_brand'] === '1' ? $brand->palette($options) : null;
+    $copy = $options['mail_templates'][$mailTemplate ?? ''] ?? [];
+    $intro = ($copy['intro'] ?? '') ?: $options['mail_intro'];
+    $signature = ($copy['signature'] ?? '') ?: $options['mail_signature'];
+    $accent = $palette[0] ?? null;
+    $background = $palette[1] ?? null;
+@endphp
+
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
     <head>
@@ -26,12 +38,19 @@
         <div style="max-width: 640px; margin-left: auto; margin-right: auto;">
             <div style="padding: 30px;">
                 <!-- Email Header -->
-                <div style="margin-bottom: 65px;">
+                <div
+                    @style([
+                        'margin-bottom: 65px',
+                        'border-top: 4px solid '.$accent => $accent !== null,
+                        'background-color: '.$background => $background !== null,
+                        'padding: 16px' => $background !== null,
+                    ])
+                >
                     <a href="{{ route('shop.home.index') }}">
-                        @if ($logo = core()->getCurrentChannel()->logo_url)
+                        @if ($logo = $channel->logo_url)
                             <img
-                                src="{{ $logo }}"
-                                alt="{{ core()->getCurrentChannel()->logo_alt ?: config('app.name') }}"
+                                src="{{ url($logo) }}"
+                                alt="{{ $channel->logo_alt ?: config('app.name') }}"
                                 style="height: 40px; width: 110px;"
                             />
                         @else
@@ -47,7 +66,19 @@
                 </div>
 
                 <!-- Email Content -->
+                @if ($intro !== '')
+                    <p style="font-size: 16px;color: #202B3C;line-height: 24px;overflow-wrap: anywhere;">
+                        {{ $intro }}
+                    </p>
+                @endif
+
                 {{ $slot }}
+
+                @if ($signature !== '')
+                    <p style="font-size: 16px;color: #202B3C;line-height: 24px;overflow-wrap: anywhere;">
+                        {{ $signature }}
+                    </p>
+                @endif
 
                 <!-- Email Footer -->
                 <p style="font-size: 16px;color: #202B3C;line-height: 24px;">

@@ -4,7 +4,9 @@
             type="text"
             name="{{ $attribute->code }}"
             :rules="{{ $attribute->validations }}"
-            value="{{ old($attribute->code) ?: $product[$attribute->code] }}"
+            value="{{ $attribute->code === 'weight'
+                ? old('weight', \Webkul\Product\Helpers\ProductWeight::display($product->weight, $weightUnit))
+                : (old($attribute->code) ?: $product[$attribute->code]) }}"
             v-slot="{ field }"
             label="{{ $attribute->admin_name }}"
         >

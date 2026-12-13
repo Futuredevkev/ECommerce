@@ -11,7 +11,6 @@
 
         <a
             href="{{ route('shop.home.index') }}"
-            aria-label="@lang('shop::app.components.layouts.header.desktop.bottom.bagisto')"
         >
             <img
                 src="{{ app(\Webkul\Theme\Sections\Brand::class)->logo() }}"
@@ -89,7 +88,7 @@
                     class="block w-full py-3 text-xs font-medium text-gray-900 transition-all border border-transparent rounded-lg bg-zinc-100 px-11 hover:border-gray-400 focus:border-gray-400"
                     minlength="{{ $minQueryLength }}"
                     maxlength="{{ $maxQueryLength }}"
-                    placeholder="@lang('shop::app.components.layouts.header.desktop.bottom.search-text')"
+                    placeholder="{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('header', 'search_hint', 'shop::app.components.layouts.header.desktop.bottom.search-text') }}"
                     aria-label="@lang('shop::app.components.layouts.header.desktop.bottom.search-text')"
                     aria-required="true"
                     pattern="[^\\]+"
@@ -314,9 +313,9 @@
                     <a
                         class="block max-w-60 truncate px-5 uppercase"
                         :href="category.url"
-                        :title="category.name"
+                        :title="(categoryAliases[category.id] || category.name)"
                     >
-                        @{{ category.name }}
+                        @{{ (categoryAliases[category.id] || category.name) }}
                     </a>
                 </span>
 
@@ -334,9 +333,9 @@
                                 <p class="line-clamp-2 max-w-60 font-medium text-navyBlue wrap-anywhere">
                                     <a
                                         :href="secondLevelCategory.url"
-                                        :title="secondLevelCategory.name"
+                                        :title="(categoryAliases[secondLevelCategory.id] || secondLevelCategory.name)"
                                     >
-                                        @{{ secondLevelCategory.name }}
+                                        @{{ (categoryAliases[secondLevelCategory.id] || secondLevelCategory.name) }}
                                     </a>
                                 </p>
 
@@ -350,9 +349,9 @@
                                     >
                                         <a
                                             :href="thirdLevelCategory.url"
-                                            :title="thirdLevelCategory.name"
+                                            :title="(categoryAliases[thirdLevelCategory.id] || thirdLevelCategory.name)"
                                         >
-                                            @{{ thirdLevelCategory.name }}
+                                            @{{ (categoryAliases[thirdLevelCategory.id] || thirdLevelCategory.name) }}
                                         </a>
                                     </li>
                                 </ul>
@@ -388,9 +387,9 @@
                         <a
                             class="block max-w-60 truncate px-5 uppercase"
                             :href="category.url"
-                            :title="category.name"
+                            :title="(categoryAliases[category.id] || category.name)"
                         >
-                            @{{ category.name }}
+                            @{{ (categoryAliases[category.id] || category.name) }}
                         </a>
                     </span>
 
@@ -408,9 +407,9 @@
                                 <p class="line-clamp-2 max-w-60 font-medium text-navyBlue wrap-anywhere">
                                     <a
                                         :href="secondLevelCategory.url"
-                                        :title="secondLevelCategory.name"
+                                        :title="(categoryAliases[secondLevelCategory.id] || secondLevelCategory.name)"
                                     >
-                                        @{{ secondLevelCategory.name }}
+                                        @{{ (categoryAliases[secondLevelCategory.id] || secondLevelCategory.name) }}
                                     </a>
                                 </p>
 
@@ -424,9 +423,9 @@
                                     >
                                         <a
                                             :href="thirdLevelCategory.url"
-                                            :title="thirdLevelCategory.name"
+                                            :title="(categoryAliases[thirdLevelCategory.id] || thirdLevelCategory.name)"
                                         >
-                                            @{{ thirdLevelCategory.name }}
+                                            @{{ (categoryAliases[thirdLevelCategory.id] || thirdLevelCategory.name) }}
                                         </a>
                                     </li>
                                 </ul>
@@ -477,9 +476,9 @@
                                             <a
                                                 class="line-clamp-2 min-w-0 text-base font-medium text-black wrap-anywhere"
                                                 :href="category.url"
-                                                :title="category.name"
+                                                :title="(categoryAliases[category.id] || category.name)"
                                             >
-                                                @{{ category.name }}
+                                                @{{ (categoryAliases[category.id] || category.name) }}
                                             </a>
                                         </div>
 
@@ -496,9 +495,9 @@
                                                     <a
                                                         class="line-clamp-2 min-w-0 text-sm font-normal wrap-anywhere"
                                                         :href="secondLevelCategory.url"
-                                                        :title="secondLevelCategory.name"
+                                                        :title="(categoryAliases[secondLevelCategory.id] || secondLevelCategory.name)"
                                                     >
-                                                        @{{ secondLevelCategory.name }}
+                                                        @{{ (categoryAliases[secondLevelCategory.id] || secondLevelCategory.name) }}
                                                     </a>
 
                                                     <span
@@ -541,9 +540,9 @@
                                         <a
                                             class="line-clamp-2 px-6 py-2 text-sm transition-colors duration-200 wrap-anywhere hover:bg-gray-100"
                                             :href="thirdLevelCategory.url"
-                                            :title="thirdLevelCategory.name"
+                                            :title="(categoryAliases[thirdLevelCategory.id] || thirdLevelCategory.name)"
                                         >
-                                            @{{ thirdLevelCategory.name }}
+                                            @{{ (categoryAliases[thirdLevelCategory.id] || thirdLevelCategory.name) }}
                                         </a>
                                     </div>
                                 </div>
@@ -563,6 +562,8 @@
                 return {
                     isLoading: true,
                     categories: [],
+                    categoryAliases: @js((object) app(\Webkul\Theme\Sections\NativeLayout::class)->categoryAliases()),
+                    previewingCategories: @js((bool) request()->attributes->get(\Webkul\Theme\Repositories\SectionRepository::PREVIEWING)),
                     isDrawerActive: false,
                     currentViewLevel: 'main',
                     currentSecondLevelCategory: null,
@@ -594,6 +595,12 @@
                  * Show the category tree kept in the browser for this channel and locale, or fetch it when there is none.
                  */
                 initCategories() {
+                    if (this.previewingCategories) {
+                        this.getCategories();
+
+                        return;
+                    }
+
                     try {
                         const stored = localStorage.getItem(this.categoriesStorageKey);
 
@@ -614,11 +621,13 @@
                  * Fetch the category tree and keep it in the browser for this channel and locale.
                  */
                 getCategories() {
-                    this.$axios.get("{{ route('shop.api.categories.tree') }}")
+                    this.$axios.get(@js(route('shop.api.categories.tree', \Webkul\Shop\Http\Middleware\PreviewStorefrontPage::catalogQuery())))
                         .then(response => {
                             this.isLoading = false;
                             this.categories = response.data.data;
-                            localStorage.setItem(this.categoriesStorageKey, JSON.stringify(this.categories));
+                            if (! this.previewingCategories) {
+                                localStorage.setItem(this.categoriesStorageKey, JSON.stringify(this.categories));
+                            }
 
                             this.$nextTick(this.positionMegaMenus);
                         })

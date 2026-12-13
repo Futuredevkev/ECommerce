@@ -101,12 +101,7 @@ export class SectionsPage extends BasePage {
     }
 
     private field(label: string) {
-        return this.page
-            .locator("p")
-            .filter({ hasText: new RegExp(`^${label}$`) })
-            .locator(
-                "xpath=following-sibling::*[self::input or self::textarea][1]",
-            );
+        return this.page.getByRole("textbox", { name: label, exact: true });
     }
 
     private readHtml(): Promise<string> {
@@ -520,9 +515,11 @@ export class SectionsPage extends BasePage {
     async expectEditorFields(labels: string[]): Promise<void> {
         for (const label of labels) {
             await expect(
-                this.page
-                    .locator("p")
-                    .filter({ hasText: new RegExp(`^${label}$`) }),
+                this.field(label).or(
+                    this.page
+                        .locator("p")
+                        .filter({ hasText: new RegExp(`^${label}$`) }),
+                ),
             ).toBeVisible();
         }
     }

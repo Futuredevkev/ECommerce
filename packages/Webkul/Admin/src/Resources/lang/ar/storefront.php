@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'المحرر المرئي',
     'start-blank' => 'ابدأ بمسودة صفحة رئيسية فارغة',
     'split-full-width-mobile' => 'تقسيم مع صورة بعرض كامل على الهاتف',
     'full-width-image' => 'صورة بعرض كامل',

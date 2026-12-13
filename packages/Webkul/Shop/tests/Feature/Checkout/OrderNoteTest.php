@@ -2,6 +2,7 @@
 
 use Webkul\Checkout\Cart;
 use Webkul\Sales\Models\Order;
+use Webkul\Theme\Repositories\SectionRepository;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
@@ -42,6 +43,62 @@ it('should not offer the order note field at checkout when order notes are off',
     get(route('shop.checkout.onepage.index'))
         ->assertOk()
         ->assertDontSee('id="order_note"', false);
+});
+
+it('publishes independent checkout and confirmation copy while preserving the existing cart fallback', function () {
+    allowOrderNote(true);
+    $this->setConfig('sales.checkout.shopping_cart.allow_guest_checkout', '1');
+    $this->addProductToCart($this->createSimpleProduct()->id);
+    $order = $this->createGuestOrder();
+    $channel = core()->getCurrentChannel();
+    $theme = $channel->theme ?: 'default';
+    $sections = app(SectionRepository::class);
+    $layout = $sections->create([
+        'type' => 'native_layout',
+        'channel_id' => $channel->id,
+        'theme_code' => $theme,
+        'name' => 'Checkout and confirmation copy',
+        'status' => true,
+    ]);
+    $cart = ['label_continue_shopping' => 'QA browse from cart'];
+    $sections->saveDraft($layout->id, 'en', ['cart_appearance' => $cart]);
+    $sections->publishDesign($channel->id, $theme);
+
+    $checkout = route('shop.checkout.onepage.index');
+    $success = route('shop.checkout.onepage.success');
+
+    $sections->saveDraft($layout->id, 'en', [
+        'cart_appearance' => $cart,
+        'checkout_appearance' => [
+            'label_login' => 'QA use your account',
+            'label_summary_title' => 'QA review your basket',
+            'label_order_note_hint' => 'QA tell us where to leave it',
+        ],
+        'success_appearance' => [
+            'label_intro' => 'QA we will get your order ready',
+            'label_continue_shopping' => 'QA return after purchase',
+            'introduction' => ['foreground' => '#303852'],
+        ],
+    ]);
+
+    get($checkout)->assertOk()->assertDontSee('QA review your basket');
+    $this->withSession(['order_id' => $order->id]);
+    get($success)->assertOk()->assertSee('QA browse from cart')->assertDontSee('QA return after purchase');
+
+    $sections->publishDesign($channel->id, $theme);
+
+    get($checkout)->assertOk()
+        ->assertSee('QA use your account')
+        ->assertSee('QA review your basket')
+        ->assertSee('placeholder="QA tell us where to leave it"', false)
+        ->assertSee('name="order_note"', false);
+    $this->withSession(['order_id' => $order->id]);
+    get($success)->assertOk()
+        ->assertSee('QA we will get your order ready')
+        ->assertSee('color: #303852', false)
+        ->assertSee('QA return after purchase')
+        ->assertDontSee('QA browse from cart')
+        ->assertSee($order->increment_id);
 });
 
 // ============================================================================

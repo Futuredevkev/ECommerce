@@ -42,11 +42,11 @@
                 class="font-dmserif text-4xl max-md:text-3xl max-sm:text-xl"
                 @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('account', 'title'))
             >
-                @lang('shop::app.customers.login-form.page-title')
+                <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('account', 'login_title') }}</span>
             </h1>
 
             <p class="mt-4 text-xl text-zinc-500 max-sm:mt-0 max-sm:text-sm">
-                @lang('shop::app.customers.login-form.form-login-text')
+                <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('account', 'login_intro') }}</span>
             </p>
 
             {!! view_render_event('bagisto.shop.customers.login.before') !!}

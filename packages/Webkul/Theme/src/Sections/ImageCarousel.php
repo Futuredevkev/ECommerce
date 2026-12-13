@@ -64,6 +64,7 @@ class ImageCarousel extends SectionType
                     ['key' => 'image', 'type' => SectionSchema::IMAGE, 'label' => $this->label('slider-image')],
                     ['key' => 'title', 'type' => SectionSchema::TEXT, 'label' => $this->label('image-title')],
                     ['key' => 'alt', 'type' => SectionSchema::TEXT, 'label' => trans('admin::storefront.image-alt')],
+                    ...SectionAppearance::imageFocusFields(),
                     ['key' => 'link', 'type' => SectionSchema::TEXT, 'label' => $this->label('link')],
                 ],
             ],
@@ -97,6 +98,10 @@ class ImageCarousel extends SectionType
                 unset($options['images'][$index]);
 
                 continue;
+            }
+
+            if (array_key_exists('focus', $image) || array_key_exists('focus_x', $image)) {
+                $options['images'][$index] = SectionAppearance::imageFocus($image) + $image;
             }
 
             if (array_key_exists('link', $image)) {

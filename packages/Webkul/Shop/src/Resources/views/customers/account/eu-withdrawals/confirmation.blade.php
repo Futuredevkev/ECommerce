@@ -13,7 +13,14 @@
         <x-shop::layouts.account.navigation />
     </div>
 
-    <div class="mx-4 flex-auto max-md:mx-6 max-sm:mx-4">
+    @php
+        $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+    @endphp
+
+    <div
+        class="mx-4 flex-auto max-md:mx-6 max-sm:mx-4"
+        @style($design->accountScreenSurfaceStyle('withdrawal'))
+    >
         @include('shop::customers.account.eu-withdrawals.receipt', ['withdrawal' => $withdrawal, 'isGuest' => false])
     </div>
 </x-shop::layouts.account>

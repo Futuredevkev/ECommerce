@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Customer\Models\Customer;
 use Webkul\Shop\Mail\Mailable;
+use Webkul\Theme\Sections\Brand;
 
 class UpdatePasswordNotification extends Mailable
 {
@@ -26,7 +27,7 @@ class UpdatePasswordNotification extends Mailable
             to: [
                 new Address($this->customer->email, $this->customer->name),
             ],
-            subject: trans('shop::app.emails.customers.update-password.subject'),
+            subject: app(Brand::class)->mailSubject('customer_password_updated', trans('shop::app.emails.customers.update-password.subject'), $this->customer->channel),
         );
     }
 

@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Admin\Mail\Mailable;
 use Webkul\Customer\Contracts\Customer;
+use Webkul\Theme\Sections\Brand;
 
 class NewCustomerNotification extends Mailable
 {
@@ -29,7 +30,7 @@ class NewCustomerNotification extends Mailable
             to: [
                 new Address($this->customer->email),
             ],
-            subject: trans('shop::app.emails.customers.registration.subject'),
+            subject: app(Brand::class)->mailSubject('admin_created_customer', trans('shop::app.emails.customers.registration.subject'), $this->customer->channel),
         );
     }
 

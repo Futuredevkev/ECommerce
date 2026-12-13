@@ -15,6 +15,7 @@ use Webkul\Core\Rules\Regex;
 use Webkul\Core\Rules\Slug;
 use Webkul\Product\Contracts\Product;
 use Webkul\Product\Helpers\Indexers\Flat;
+use Webkul\Product\Helpers\ProductWeight;
 use Webkul\Product\Repositories\ProductAttributeValueRepository;
 use Webkul\Product\Repositories\ProductRepository;
 
@@ -81,6 +82,8 @@ class ProductForm extends FormRequest
             'images.files.*' => ['nullable', 'mimes:bmp,jpeg,jpg,png,webp'],
             'images.positions.*' => ['nullable', 'integer'],
             'images.meta.*.alt_text' => ['nullable', 'string', 'max:255'],
+            'images.meta.*.focus_x' => ['nullable', 'integer', 'between:0,100'],
+            'images.meta.*.focus_y' => ['nullable', 'integer', 'between:0,100'],
             'images.meta.*.file_name' => ['nullable', 'string', 'max:'.MediaFileName::MAX_LENGTH],
             'videos.files.*' => ['nullable', 'mimetypes:application/octet-stream,'.product_video()->getAllowedMimeTypes()->implode(','), 'max:'.$this->maxVideoFileSize],
             'videos.positions.*' => ['nullable', 'integer'],
@@ -91,6 +94,7 @@ class ProductForm extends FormRequest
             'visible_individually' => ['sometimes', 'required', 'in:0,1'],
             'status' => ['sometimes', 'required', 'in:0,1'],
             'guest_checkout' => ['sometimes', 'required', 'in:0,1'],
+            '_catalog_weight_unit' => ['sometimes', 'required', 'in:kg,lbs'],
             'new' => ['sometimes', 'required', 'in:0,1'],
             'featured' => ['sometimes', 'required', 'in:0,1'],
             'rma_rule_id' => [
@@ -115,6 +119,11 @@ class ProductForm extends FormRequest
                     ]);
                 }
             }
+        }
+
+        if ($this->has('_catalog_weight_unit') && isset($this->rules['variants.*.weight'])) {
+            $this->rules['variants'] = ['sometimes', 'array'];
+            $this->rules['variants.*.weight'] = ['required', new Decimal];
         }
 
         $this->productEditableAttributes = $this->product->getEditableAttributes();
@@ -218,6 +227,8 @@ class ProductForm extends FormRequest
         return [
             'images.files.*' => trans('admin::app.components.media.images.image'),
             'images.meta.*.alt_text' => trans('admin::app.components.media.images.seo.alt-text'),
+            'images.meta.*.focus_x' => trans('admin::storefront.image-focus-horizontal'),
+            'images.meta.*.focus_y' => trans('admin::storefront.image-focus'),
             'images.meta.*.file_name' => trans('admin::app.components.media.images.seo.file-name'),
             'videos.files.*' => trans('admin::app.components.media.videos.video'),
             'videos.meta.*.file_name' => trans('admin::app.components.media.images.seo.file-name'),
@@ -261,6 +272,8 @@ class ProductForm extends FormRequest
      */
     protected function passedValidation(): void
     {
+        $this->normalizeWeight();
+
         $tinyMCEFields = $this->productEditableAttributes
             ->filter(fn ($attribute) => $attribute->type === AttributeTypeEnum::TEXTAREA->value && $attribute->enable_wysiwyg)
             ->pluck('code')
@@ -273,5 +286,31 @@ class ProductForm extends FormRequest
                 ]);
             }
         }
+    }
+
+    /**
+     * Normalize weights from the catalog form so every channel shares kilogram values.
+     */
+    protected function normalizeWeight(): void
+    {
+        if (! $unit = $this->input('_catalog_weight_unit')) {
+            return;
+        }
+
+        if (is_numeric($weight = $this->input('weight'))) {
+            $this->merge(['weight' => ProductWeight::store($weight, $unit, $this->product->weight)]);
+        }
+
+        if ($this->product->type !== 'configurable' || ! $variants = $this->input('variants')) {
+            return;
+        }
+
+        $existing = $this->product->variants->keyBy('id');
+
+        foreach ($variants as $id => &$variant) {
+            $variant['weight'] = ProductWeight::store($variant['weight'], $unit, $existing->get($id)?->weight);
+        }
+
+        $this->merge(['variants' => $variants]);
     }
 }

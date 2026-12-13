@@ -33,6 +33,16 @@ class ProductImage extends TranslatableModel implements ProductImageContract
         'path',
         'product_id',
         'position',
+        'focus_x',
+        'focus_y',
+    ];
+
+    /**
+     * Percentages from the image's left and top edges.
+     */
+    protected $casts = [
+        'focus_x' => 'integer',
+        'focus_y' => 'integer',
     ];
 
     /**

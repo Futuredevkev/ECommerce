@@ -332,8 +332,8 @@
                             </div>
                         </div>
 
-                        <form class="flex items-end gap-2 border-b px-4 py-2 dark:border-gray-800" @submit.prevent="previewPage">
-                            <label class="grid flex-1 gap-1 text-xs font-medium">
+                        <form class="flex flex-wrap items-end gap-2 border-b px-4 py-2 dark:border-gray-800" @submit.prevent="previewPage">
+                            <label class="grid min-w-44 flex-1 gap-1 text-xs font-medium">
                                 @lang('admin::storefront.page-path')
 
                                 <input
@@ -344,8 +344,39 @@
                                 />
                             </label>
 
+                            <select
+                                :value="pagePath"
+                                :aria-label="@js(trans('admin::storefront.preview'))"
+                                class="rounded border px-2 py-1.5 text-xs font-medium dark:border-gray-800 dark:bg-gray-900"
+                                @change="pagePath = $event.target.value; previewPage()"
+                            >
+                                <option value="">@lang('admin::storefront.area-home')</option>
+                                <option value="/customer/account">@lang('shop::app.layouts.my-account')</option>
+                                <option value="/customer/account/addresses">@lang('shop::app.customers.account.addresses.index.title')</option>
+                                <option value="/customer/account/addresses/empty">@lang('shop::app.customers.account.addresses.index.title') (@lang('shop::app.customers.account.addresses.index.empty-address'))</option>
+                                <option value="/customer/account/addresses/create">@lang('shop::app.customers.account.addresses.create.add-address')</option>
+                                <option value="/customer/account/addresses/edit">@lang('shop::app.customers.account.addresses.edit.edit')</option>
+                                <option value="/withdraw">@lang('shop::app.eu-withdrawal.lookup.page-title')</option>
+                                <option value="/checkout/onepage/success">@lang('shop::app.checkout.success.thanks')</option>
+                                <option value="/appearance-preview/not-found">@lang('shop::app.errors.404.title')</option>
+                                <option value="/appearance-preview/maintenance">@lang('shop::app.errors.503.title')</option>
+                                <optgroup label="@lang('admin::app.marketing.communications.templates.email-template')">
+                                    @foreach (\Webkul\Theme\Sections\Brand::MAIL_TEMPLATES as $templateCode => $subject)
+                                        <option value="/appearance-preview/email/{{ $templateCode }}">{{ \Webkul\Theme\Sections\Brand::mailTemplateLabel($templateCode) }}</option>
+                                    @endforeach
+                                </optgroup>
+                            </select>
+
                             <button type="submit" class="secondary-button">
                                 @lang('admin::storefront.preview')
+                            </button>
+
+                            <button
+                                type="button"
+                                class="secondary-button"
+                                @click="pagePath = '/appearance-preview/not-found'; previewPage()"
+                            >
+                                @lang('shop::app.errors.404.title')
                             </button>
                         </form>
 
@@ -360,6 +391,7 @@
                                 <iframe
                                     class="border-0 bg-white"
                                     ref="preview"
+                                    :key="frameUrl"
                                     :src="frameUrl"
                                     :style="frameStyle"
                                     @load="onPreviewLoad"
@@ -1327,8 +1359,12 @@
                     const path = this.pagePath.trim().replace(/^\/+|\/+$/g, '');
 
                     if (! path) {
+                        const changed = this.pagePreviewUrl !== '';
                         this.pagePreviewUrl = '';
-                        this.reloadPreview();
+
+                        if (! changed) {
+                            this.reloadPreview();
+                        }
 
                         return;
                     }
@@ -1343,8 +1379,12 @@
                     const base = url.pathname.slice(0, url.pathname.lastIndexOf('/') + 1);
                     url.pathname = base + path;
                     url.searchParams.set('design_preview', '1');
+                    const changed = this.pagePreviewUrl !== url.href;
                     this.pagePreviewUrl = url.href;
-                    this.reloadPreview();
+
+                    if (! changed) {
+                        this.reloadPreview();
+                    }
                 },
             },
         });

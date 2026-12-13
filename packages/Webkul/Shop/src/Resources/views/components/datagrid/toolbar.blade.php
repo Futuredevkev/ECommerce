@@ -3,9 +3,9 @@
 </template>
 
 <template v-else>
-    <div class="mt-7 flex items-center justify-between gap-4 max-md:block">
+    <div class="mt-7 flex flex-wrap items-center justify-between gap-4 max-md:block">
         <!-- Left Toolbar -->
-        <div class="flex w-full gap-x-1">
+        <div class="flex min-w-0 flex-1 basis-44 gap-x-1">
             <!-- Mass Actions Panel -->
             <template v-if="applied.massActions.indices.length">
                 <x-shop::datagrid.toolbar.mass-action>
@@ -49,7 +49,7 @@
                     </template>
                 </x-shop::datagrid.toolbar.search>
 
-                <div class="hidden w-11 max-md:block">
+                <div class="hidden w-11 shrink-0 max-md:block">
                     <x-shop::datagrid.toolbar.filter>
                         <template #filter="{
                             available,
@@ -84,7 +84,7 @@
         </div>
 
         <!-- Right Toolbar -->
-        <div class="flex gap-x-4 max-md:my-4 max-md:items-center max-md:justify-between">
+        <div class="flex min-w-0 flex-wrap items-center gap-x-4 max-md:my-4 max-md:items-center max-md:justify-between">
             <!-- Pagination Panel -->
             <x-shop::datagrid.toolbar.pagination>
                 <template #pagination="{

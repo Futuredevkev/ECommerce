@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Customer\Models\Wishlist;
 use Webkul\Product\Models\Product;
 use Webkul\Shop\Http\Resources\ProductResource;
@@ -41,6 +43,26 @@ it('should read the wishlist from the customer guard, whichever guard the reques
 
     expect(listedProductCard($product)['is_wishlist'])->toBeTrue()
         ->and((new ProductResource($product))->resolve()['is_wishlist'])->toBeTrue();
+});
+
+it('only sends the framed base image to cards whose main photo has a focal point', function () {
+    Storage::fake();
+    $product = $this->createSimpleProduct();
+    $image = $product->images()->create([
+        'path' => UploadedFile::fake()->image('asymmetric.png', 1200, 600)->store('product'),
+        'focus_x' => 0,
+    ]);
+
+    $card = listedProductCard($product)['base_image'];
+
+    expect($card['frame_position'])->toBe('0% 50%')
+        ->and($card['frame_card_url'])->toContain('/product-frame-card/')
+        ->and($card['medium_image_url'])->toContain('/medium/');
+
+    $image->update(['focus_x' => null]);
+    event('catalog.product.update.after', $product->fresh());
+
+    expect(listedProductCard($product)['base_image'])->not->toHaveKeys(['frame_card_url', 'frame_position']);
 });
 
 it('should keep the fields the product card needs in the listing', function () {

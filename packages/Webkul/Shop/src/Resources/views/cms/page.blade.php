@@ -16,7 +16,7 @@
 
     <!-- Page Content -->
     <div
-        class="rich-text container mt-8 px-15 max-lg:px-8"
+        class="rich-text container storefront-page-start px-15 max-lg:px-8"
         @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('content', 'body'))
     >
         {!! $page->html_content !!}

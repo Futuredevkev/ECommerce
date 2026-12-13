@@ -70,7 +70,7 @@
             <div class="container px-15 max-lg:px-8 max-md:px-4">
                 <div class="flex items-start gap-10 max-lg:gap-5 md:mt-10">
                     <!-- Product Listing Filters -->
-                    @include('shop::categories.filters')
+                    @include('shop::categories.filters', ['filterArea' => 'category'])
 
                     <!-- Product Listing Container -->
                     <div class="flex-1">
@@ -102,22 +102,7 @@
 
                                 <!-- Empty Products Container -->
                                 <template v-else>
-                                    <div class="m-auto grid w-full place-content-center items-center justify-items-center py-32 text-center">
-                                        <img
-                                            class="max-md:h-25 max-md:w-25"
-                                            src="{{ bagisto_asset('images/thank-you.png') }}"
-                                            alt="@lang('shop::app.categories.view.empty')"
-                                            loading="lazy"
-                                            decoding="async"
-                                        />
-
-                                        <p
-                                            class="text-xl max-md:text-sm"
-                                            role="heading"
-                                        >
-                                            @lang('shop::app.categories.view.empty')
-                                        </p>
-                                    </div>
+                                    <x-shop::products.no-results area="category" />
                                 </template>
                             </template>
 
@@ -148,22 +133,7 @@
 
                                 <!-- Empty Products Container -->
                                 <template v-else>
-                                    <div class="m-auto grid w-full place-content-center items-center justify-items-center py-32 text-center">
-                                        <img
-                                            class="max-md:h-25 max-md:w-25"
-                                            src="{{ bagisto_asset('images/thank-you.png') }}"
-                                            alt="@lang('shop::app.categories.view.empty')"
-                                            loading="lazy"
-                                            decoding="async"
-                                        />
-
-                                        <p
-                                            class="text-xl max-md:text-sm"
-                                            role="heading"
-                                        >
-                                            @lang('shop::app.categories.view.empty')
-                                        </p>
-                                    </div>
+                                    <x-shop::products.no-results area="category" />
                                 </template>
                             </template>
 

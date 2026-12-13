@@ -1,3 +1,5 @@
+@php($design = app(\Webkul\Theme\Sections\NativeLayout::class))
+
 <v-image-search-result-component>
     <div class="mt-8 rounded-lg border border-gray-200 p-5 max-sm:grid max-sm:gap-y-2.5 max-sm:p-2.5">
         <div class="flex gap-12 max-sm:items-center max-sm:gap-4">
@@ -33,7 +35,7 @@
         type="text/x-template"
         id="v-image-search-result-component-template"
     >
-        <div class="mt-8 rounded-lg border border-gray-200 bg-gray-100 p-5 max-sm:mt-0 max-sm:grid max-sm:gap-y-2.5 max-sm:p-2.5">
+        <div class="mt-8 rounded-lg border border-gray-200 bg-gray-100 p-5 max-sm:mt-0 max-sm:grid max-sm:gap-y-2.5 max-sm:p-2.5" @style($design->elementStyle('catalog', 'image_search_panel'))>
             <div class="flex gap-12 max-sm:items-center max-sm:gap-4">
                 <img
                     class="h-27.5 max-h-27.5 min-h-27.5 w-27.5 max-w-27.5 rounded-xs max-sm:h-15 max-sm:max-h-15 max-sm:min-h-15 max-sm:w-15 max-sm:max-w-15 max-sm:rounded-xl"
@@ -45,8 +47,12 @@
 
                 <div class="flex flex-col gap-4">
                     <h2 class="text-2xl font-medium max-sm:text-base">
-                        @lang('shop::app.search.images.results.analyzed-keywords')
+                        <span class="wrap-anywhere" v-pre>{{ $design->commercialLabel('catalog', 'image_search_title') }}</span>
                     </h2>
+
+                    @if ($intro = $design->current()['catalog_appearance']['image_search_intro'])
+                        <p class="max-w-prose wrap-anywhere" v-pre>{{ $intro }}</p>
+                    @endif
 
                     <div class="flex flex-wrap gap-5 max-sm:hidden">
                         <span 
@@ -89,7 +95,7 @@
                 return {
                     searchedTerms: [],
                     searchedImageUrl: localStorage.searchedImageUrl,
-                    queryParameter: "{{ request('query') }}",
+                    queryParameter: @js(is_string(request('query')) ? request('query') : ''),
                 };
             },
 

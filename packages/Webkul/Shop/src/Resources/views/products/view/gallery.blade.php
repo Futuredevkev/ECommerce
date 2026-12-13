@@ -46,7 +46,8 @@
 
                         path: '',
 
-                        alt: "{{ $product->name }}"
+                        alt: @js($product->name),
+                        framePosition: null,
                     },
 
                     activeIndex: 0,
@@ -63,9 +64,7 @@
                         let selectedImage = newImages?.[this.activeIndex];
 
                         if (JSON.stringify(newImages) !== JSON.stringify(oldImages) && selectedImage?.large_image_url) {
-                            this.baseFile.path = selectedImage.large_image_url;
-
-                            this.baseFile.alt = selectedImage.alt;
+                            this.selectImage(selectedImage);
                         }
                     },
                 },
@@ -74,11 +73,7 @@
             mounted() {
                 if (this.media.images.length) {
 
-                    this.baseFile.type = 'image';
-
-                    this.baseFile.path = this.media.images[0].large_image_url;
-
-                    this.baseFile.alt = this.media.images[0].alt;
+                    this.selectImage(this.media.images[0]);
                 } else if (this.media.videos.length) {
 
                     this.baseFile.type = 'video';
@@ -122,6 +117,13 @@
                     }
                 },
 
+                selectImage(image) {
+                    this.baseFile.type = 'image';
+                    this.baseFile.path = image.frame_image_url ?? image.large_image_url;
+                    this.baseFile.alt = image.alt;
+                    this.baseFile.framePosition = image.frame_position ?? null;
+                },
+
                 change(media, index) {
                     this.isMediaLoading = true;
 
@@ -132,11 +134,7 @@
 
                         this.onMediaLoad();
                     } else {
-                        this.baseFile.type = 'image';
-
-                        this.baseFile.path = media.large_image_url;
-
-                        this.baseFile.alt = media.alt;
+                        this.selectImage(media);
                     }
 
                     if (index > this.activeIndex) {

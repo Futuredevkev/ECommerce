@@ -4,6 +4,7 @@ namespace Webkul\Theme\Sections;
 
 use Webkul\Theme\Enums\SectionTypeEnum;
 use Webkul\Theme\SectionAppearance;
+use Webkul\Theme\SectionPlacement;
 use Webkul\Theme\SectionSchema;
 
 class StaticContent extends SectionType
@@ -29,8 +30,9 @@ class StaticContent extends SectionType
     public function getFields(): array
     {
         return [
-            ['key' => 'html', 'type' => SectionSchema::CODE, 'language' => 'html', 'label' => $this->label('html')],
+            ['key' => 'html', 'type' => SectionSchema::CODE, 'language' => 'html', 'visual' => true, 'label' => $this->label('html')],
             ['key' => 'css', 'type' => SectionSchema::CODE, 'language' => 'css', 'label' => $this->label('css')],
+            ...SectionPlacement::fields(),
             ...SectionAppearance::fields(),
         ];
     }
@@ -48,6 +50,6 @@ class StaticContent extends SectionType
             $options['css'] = $this->sanitizeCss($options['css']);
         }
 
-        return array_replace($options, array_intersect_key(SectionAppearance::sanitize($options), $options));
+        return array_replace(SectionPlacement::sanitize($options), array_intersect_key(SectionAppearance::sanitize($options), $options));
     }
 }

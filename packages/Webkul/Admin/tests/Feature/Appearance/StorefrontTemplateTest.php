@@ -1,12 +1,17 @@
 <?php
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\UploadedFile;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\BookingProduct\Repositories\BookingProductRepository;
 use Webkul\Category\Models\Category;
 use Webkul\Category\Repositories\CategoryRepository;
+use Webkul\Core\Exceptions\Handler;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\Locale;
+use Webkul\Customer\Models\Customer;
 use Webkul\Shop\Http\Middleware\PreviewChannel;
+use Webkul\Shop\Mail\Customer\RegistrationNotification;
 use Webkul\Theme\Enums\SectionTypeEnum;
 use Webkul\Theme\Repositories\SectionRepository;
 use Webkul\Theme\SectionAppearance;
@@ -115,6 +120,72 @@ it('stages an empty home page without changing the live design until publication
     post(route('admin.appearance.sections.restore', 'default'), ['confirmed' => '1'])->assertRedirect();
     auth()->shouldUse('customer');
     get(route('shop.home.index'))->assertSee('Existing welcome');
+});
+
+it('renders formatted content only on its selected page after publication', function (string $area, string $path, string $route) {
+    $this->loginAsAdmin();
+
+    $id = postJson(route('admin.appearance.sections.store', 'default'), [
+        'type' => 'static_content',
+        'name' => 'Formatted category intro',
+    ])->assertOk()->json('section.id');
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => [
+            'placement' => $area,
+            'page_path' => $path,
+            'html' => '<p><strong>Featured collections</strong></p><ul><li>Seasonal items</li></ul><iframe src="https://example.org"></iframe>',
+        ],
+    ])->assertOk();
+
+    get(route($route, ['design_preview' => '1']))
+        ->assertOk()
+        ->assertSee('<strong>Featured collections</strong>', false)
+        ->assertSee('<li>Seasonal items</li>', false)
+        ->assertDontSee('https://example.org');
+
+    get(route($route))->assertDontSee('Featured collections');
+
+    postJson(route('admin.appearance.sections.publish', 'default'))->assertOk();
+
+    auth()->shouldUse('customer');
+    get(route($route))->assertSee('<strong>Featured collections</strong>', false);
+    get(route('shop.home.index'))->assertDontSee('Featured collections');
+})->with([
+    'search' => ['catalog', '/search', 'shop.search.index'],
+    'account sign-in' => ['account', '/customer/login', 'shop.customer.session.index'],
+]);
+
+it('validates custom brand font uploads and renders their family in the draft preview', function () {
+    $this->loginAsAdmin();
+
+    $id = postJson(route('admin.appearance.sections.store', 'default'), [
+        'type' => 'brand',
+        'name' => 'Custom typography',
+    ])->assertOk()->json('section.id');
+
+    $media = route('admin.appearance.sections.media', $id);
+    postJson($media, ['kind' => 'font', 'file' => UploadedFile::fake()->create('font.woff', 1)])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('file');
+
+    $bytes = file_get_contents(base_path('packages/Webkul/Shop/src/Resources/assets/fonts/bagisto-shop.woff'));
+    $path = postJson($media, ['kind' => 'font', 'file' => UploadedFile::fake()->createWithContent('font.woff', $bytes)])
+        ->assertOk()
+        ->assertJsonPath('type', 'font')
+        ->json('path');
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => ['body_font_file' => $path, 'heading_font_file' => 'https://example.org/foreign.woff'],
+    ])->assertOk();
+
+    get(route('shop.appearance.preview', ['theme' => 'default']))
+        ->assertOk()
+        ->assertSee('font-family: StorefrontBody', false)
+        ->assertSee($path, false)
+        ->assertDontSee('https://example.org/foreign.woff');
+
+    get(route('shop.home.index'))->assertDontSee('font-family: StorefrontBody', false);
 });
 
 it('previews a full-width photo without changing the published composition', function () {
@@ -255,6 +326,452 @@ it('previews and publishes individual native element styles and restores their d
     get($search)->assertDontSee('color: #168440', false);
 });
 
+it('stages commercial labels alongside contact blocks and restores their translated defaults', function () {
+    $this->loginAsAdmin();
+
+    $id = postJson(route('admin.appearance.sections.store', 'default'), [
+        'type' => 'native_layout',
+        'name' => 'Commercial labels',
+    ])->assertOk()->json('section.id');
+
+    postJson(route('admin.appearance.sections.publish', 'default'))->assertOk();
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => [
+            'contact_appearance' => [
+                'label_title' => 'Hablemos de tu pedido',
+                'label_intro' => "Envianos\n tu consulta & comentarios",
+                'label_unknown' => 'Not a registered label',
+            ],
+            'header_appearance' => [
+                'label_search_hint' => str_repeat('á', 100),
+                'navigation_links' => [
+                    ['title' => 'Menú de fin de semana', 'url' => '/search'],
+                    ['title' => 'Catálogo seleccionado', 'url' => '/contact-us'],
+                    ['title' => 'Descarte', 'url' => "java\nscript:void(0)"],
+                ],
+            ],
+            'success_appearance' => ['label_thanks' => 'Gracias por elegirnos'],
+            'compare_appearance' => ['label_empty' => 'Agregá algo para comparar'],
+            'cart_appearance' => ['label_empty' => 'Explorá antes de llenar la bolsa'],
+            'product_appearance' => ['label_add_to_cart' => ['invalid']],
+        ],
+    ])->assertOk();
+
+    $block = postJson(route('admin.appearance.sections.store', 'default'), [
+        'type' => 'static_content',
+        'name' => 'Contact campaign',
+    ])->assertOk()->json('section.id');
+
+    postJson(route('admin.appearance.sections.draft', $block), [
+        'options' => [
+            'placement' => 'contact',
+            'page_path' => 'contact-us',
+            'html' => '<p>Consultas para tu próxima compra</p>',
+        ],
+    ])->assertOk();
+
+    get(route('admin.appearance.sections.fields', $id))
+        ->assertOk()
+        ->assertJsonPath('options.contact_appearance.label_intro', 'Envianos tu consulta & comentarios')
+        ->assertJsonPath('options.header_appearance.label_search_hint', str_repeat('á', 90))
+        ->assertJsonCount(2, 'options.header_appearance.navigation_links')
+        ->assertJsonPath('options.product_appearance.label_add_to_cart', '')
+        ->assertJsonMissingPath('options.contact_appearance.label_unknown');
+
+    $contact = route('shop.home.contact_us');
+
+    get(route('shop.compare.index', ['design_preview' => '1']))
+        ->assertOk()->assertSee('Agregá algo para comparar');
+    get(route('shop.compare.index'))->assertOk()->assertDontSee('Agregá algo para comparar');
+
+    get(route('shop.checkout.cart.index', ['design_preview' => '1']))
+        ->assertOk()->assertSee('Explorá antes de llenar la bolsa');
+    get(route('shop.checkout.cart.index'))->assertOk()->assertDontSee('Explorá antes de llenar la bolsa');
+
+    get($contact)->assertOk()->assertDontSee('Hablemos de tu pedido');
+    get(route('shop.checkout.onepage.success'))->assertRedirect(route('shop.checkout.cart.index'));
+    $preview = route('shop.checkout.onepage.success', ['design_preview' => '1']);
+
+    $this->withSession(['order_id' => -1]);
+    get($preview)->assertOk()
+        ->assertSee('Gracias por elegirnos')
+        ->assertSee('000000')
+        ->assertSessionHas('order_id', -1)
+        ->assertHeader('Cache-Control', 'no-store, private');
+
+    get(route('shop.home.contact_us', ['design_preview' => 1]))
+        ->assertOk()
+        ->assertSee('Hablemos de tu pedido')
+        ->assertSee('Envianos tu consulta & comentarios')
+        ->assertSee('Consultas para tu próxima compra');
+
+    postJson(route('admin.appearance.sections.publish', 'default'))->assertOk();
+
+    get($contact)->assertOk()
+        ->assertSee('Hablemos de tu pedido')
+        ->assertSeeInOrder(['Menú de fin de semana', 'Catálogo seleccionado'])
+        ->assertDontSee('Descarte');
+    get(route('shop.home.index'))->assertOk()->assertDontSee('Hablemos de tu pedido');
+
+    post(route('admin.appearance.sections.restore', 'default'), ['confirmed' => '1'])->assertRedirect();
+
+    get($contact)->assertOk()
+        ->assertDontSee('Hablemos de tu pedido')
+        ->assertDontSee('Menú de fin de semana');
+});
+
+it('uses menu aliases only for navigation and restricts confirmation images to uploads owned by the design section', function () {
+    $this->loginAsAdmin();
+    $channel = core()->getCurrentChannel();
+    $category = Category::factory()->create(['parent_id' => $channel->root_category_id, 'status' => 1]);
+    $outside = Category::factory()->create(['parent_id' => null, 'status' => 1]);
+
+    $id = postJson(route('admin.appearance.sections.store', 'default'), [
+        'type' => 'native_layout',
+        'name' => 'Menu aliases and confirmation image',
+    ])->assertOk()->json('section.id');
+
+    postJson(route('admin.appearance.sections.publish', 'default'))->assertOk();
+
+    $fields = get(route('admin.appearance.sections.fields', $id))->assertOk()->json('schema');
+    $header = collect($fields)->firstWhere('key', 'header_appearance');
+    $aliases = collect($header['fields'])->firstWhere('key', 'category_aliases');
+    $available = $aliases['fields'][0]['options'];
+
+    expect($available)->toHaveKey($category->id)->not->toHaveKey($outside->id);
+
+    $image = post(route('admin.appearance.sections.media', $id), [
+        'file' => UploadedFile::fake()->image('confirmation.png', 40, 20),
+    ])->assertOk()->json('path');
+    $preview = route('shop.checkout.onepage.success', ['design_preview' => '1']);
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => ['success_appearance' => ['illustration' => 'themes/default/sections/99999/other.webp']],
+    ])->assertOk();
+
+    get(route('admin.appearance.sections.fields', $id))->assertJsonPath('options.success_appearance.illustration', '');
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => [
+            'header_appearance' => ['category_aliases' => [
+                ['category_id' => $category->id, 'title' => 'QA independent menu title'],
+                ['category_id' => '-2', 'title' => 'Invalid category'],
+            ]],
+            'success_appearance' => ['illustration' => $image, 'illustration_alt' => 'QA confirmation image'],
+        ],
+    ])->assertOk();
+
+    get(route('shop.home.index'))->assertOk()->assertDontSee('QA independent menu title');
+    get($preview)->assertOk()->assertSee($image)->assertSee('QA confirmation image')->assertSee('QA independent menu title');
+
+    postJson(route('admin.appearance.sections.publish', 'default'))->assertOk();
+    get(route('shop.home.index'))->assertOk()->assertSee('QA independent menu title');
+    getJson(route('shop.api.categories.tree'))->assertOk()->assertDontSee('QA independent menu title');
+
+    post(route('admin.appearance.sections.restore', 'default'), ['confirmed' => '1'])->assertRedirect();
+    get($preview)->assertOk()->assertSee('thank-you')->assertDontSee('QA independent menu title');
+});
+
+it('renders only the applicable special product group and styles the cookie notice without replacing its actions', function () {
+    $this->setConfig([
+        'general.gdpr.settings.enabled' => 1,
+        'general.gdpr.cookie.enabled' => 1,
+    ]);
+
+    $bundle = $this->createProduct('bundle');
+    $configured = $this->createBundleProduct();
+    $configured->bundle_options()->update(['product_id' => $bundle->id]);
+    $downloadable = $this->createDownloadableProduct();
+    $this->loginAsAdmin();
+
+    $id = postJson(route('admin.appearance.sections.store', 'default'), [
+        'type' => 'native_layout',
+        'name' => 'Product groups and cookie styles',
+    ])->assertOk()->json('section.id');
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => [
+            'product_appearance' => [
+                'bundle_options' => ['title' => 'Build your kit', 'surface' => ['background' => '#aaccbb']],
+                'downloadable_options' => ['title' => 'Choose your downloads'],
+            ],
+            'header_appearance' => [
+                'cookie_panel' => ['background' => '#bbccaa'],
+                'cookie_action' => ['background' => '#334455'],
+            ],
+        ],
+    ])->assertOk();
+
+    $preview = fn ($product) => route('shop.product_or_category.index', [
+        'fallbackPlaceholder' => $product->url_key,
+        'design_preview' => '1',
+    ]);
+
+    get($preview($bundle))->assertOk()
+        ->assertSee('Build your kit')->assertSee('background-color: #aaccbb', false)
+        ->assertDontSee('Choose your downloads')
+        ->assertSee('background-color: #bbccaa', false)
+        ->assertSee('background-color: #334455', false)
+        ->assertSee('@click="createCookie()"', false)
+        ->assertSee('@click="rejectCookie()"', false);
+
+    get($preview($downloadable))->assertOk()->assertSee('Choose your downloads')->assertDontSee('Build your kit');
+
+    get(route('shop.product_or_category.index', $bundle->url_key))->assertOk()
+        ->assertDontSee('Build your kit')->assertDontSee('background-color: #bbccaa', false);
+});
+
+it('uses the published mail palette of the recipient channel and language', function () {
+    $default = core()->getCurrentChannel();
+    $channel = Channel::factory()->create(['theme' => 'default']);
+    $customer = Customer::factory()->create(['channel_id' => $channel->id]);
+    $otherCustomer = Customer::factory()->create(['channel_id' => $default->id]);
+    $repository = app(SectionRepository::class);
+    $brand = $repository->create([
+        'channel_id' => $channel->id,
+        'theme_code' => 'default',
+        'type' => 'brand',
+        'name' => 'Mail identity',
+        'status' => true,
+    ]);
+
+    $repository->saveDraft($brand->id, 'en', [
+        'mail_brand' => '1',
+        'palette' => 'cobalt',
+        'mail_intro' => 'General company introduction',
+        'mail_signature' => 'General signature',
+        'mail_templates' => [
+            'customer_registration' => ['subject' => "QA receipt\r\nBcc: literal", 'intro' => 'Buyer & seller'],
+            'unknown' => ['subject' => 'Ignored subject'],
+        ],
+    ]);
+    $repository->saveDraft($brand->id, 'es', [
+        'mail_brand' => '1',
+        'palette' => 'forest',
+        'mail_templates' => ['customer_registration' => ['subject' => 'Alta en QA', 'intro' => 'Saludo del comercio']],
+    ]);
+    request()->attributes->set(SectionRepository::PREVIEWING, true);
+
+    $render = fn ($recipient, $locale) => (new RegistrationNotification($recipient))->locale($locale)->render();
+
+    expect($render($customer, 'en'))->not->toContain('#153c92');
+
+    $repository->publishDesign($channel->id, 'default');
+
+    expect($render($customer, 'en'))->toContain('border-top: 4px solid #153c92', 'background-color: #f4f7ff')
+        ->and($render($customer, 'es'))->toContain('border-top: 4px solid #1e4834')->not->toContain('#153c92')
+        ->and($render($otherCustomer, 'en'))->not->toContain('#153c92', '#1e4834');
+
+    expect($render($customer, 'en'))->toContain('Buyer &amp; seller', 'General signature')
+        ->not->toContain('General company introduction');
+    expect($render($customer, 'es'))->toContain('Saludo del comercio');
+    expect($render($otherCustomer, 'en'))->not->toContain('Buyer &amp; seller');
+    expect((new RegistrationNotification($customer))->envelope()->subject)->toBe('QA receipt Bcc: literal');
+    expect(app(Brand::class)->publishedOptionsFor($channel, 'en')['mail_templates'])->not->toHaveKey('unknown');
+
+    $repository->saveDraft($brand->id, 'en', [
+        'mail_brand' => '1',
+        'palette' => 'terracotta',
+        'mail_templates' => ['customer_registration' => ['subject' => 'Private QA subject']],
+    ]);
+
+    expect((new RegistrationNotification($customer))->envelope()->subject)->toBe('QA receipt Bcc: literal');
+
+    expect($render($customer, 'en'))->toContain('#153c92')->not->toContain('#843721');
+});
+
+it('styles grouped, configurable and booking product controls while their native options still render', function () {
+    $grouped = $this->createProduct('grouped');
+    $associated = $this->createGroupedProduct();
+    $associated->grouped_products()->update(['product_id' => $grouped->id]);
+    $configurable = $this->createProduct('configurable');
+    $variants = $this->createConfigurableProduct();
+    $variants->variants()->update(['parent_id' => $configurable->id]);
+    $booking = $this->createProduct('booking');
+    app(BookingProductRepository::class)->create([
+        'product_id' => $booking->id,
+        'type' => 'default',
+        'qty' => 8,
+        'available_every_week' => true,
+        'booking_type' => 'one',
+    ]);
+
+    $this->loginAsAdmin();
+    $id = postJson(route('admin.appearance.sections.store', 'default'), [
+        'type' => 'native_layout',
+        'name' => 'Product controls',
+    ])->assertOk()->json('section.id');
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => ['product_appearance' => [
+            'grouped_options' => ['title' => 'Build your group'],
+            'configurable_options' => ['title' => 'Choose your variation'],
+            'booking_options' => ['title' => 'Choose your reservation', 'surface' => ['background' => '#ddccee']],
+        ]],
+    ])->assertOk();
+
+    foreach ([
+        [$grouped, 'Build your group', 'qty['.$grouped->grouped_products()->firstOrFail()->associated_product_id.']'],
+        [$configurable, 'Choose your variation', '<v-product-configurable-options'],
+        [$booking, 'Choose your reservation', '<v-booking-information'],
+    ] as [$product, $title, $component]) {
+        get(route('shop.product_or_category.index', [
+            'fallbackPlaceholder' => $product->url_key,
+            'design_preview' => '1',
+        ]))->assertOk()->assertSee($title)->assertSee($component, false);
+    }
+});
+
+it('previews address screens with synthetic data and keeps buyer routes guarded', function () {
+    $routes = [
+        'shop.customers.account.index',
+        'shop.customers.account.addresses.index',
+        'shop.appearance.preview_addresses_empty',
+        'shop.customers.account.addresses.create',
+        'shop.appearance.preview_addresses_edit',
+    ];
+
+    foreach ($routes as $name) {
+        get(route($name, ['design_preview' => '1']))->assertForbidden();
+    }
+
+    $this->loginAsAdminWithPermissions(['dashboard']);
+    get(route('shop.appearance.preview_addresses_edit', ['design_preview' => '1']))->assertForbidden();
+
+    $this->loginAsAdminWithPermissions(['appearance.sections']);
+    foreach ($routes as $name) {
+        get(route($name, ['design_preview' => '1']))->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')->assertSee('<div inert>', false);
+    }
+
+    get(route('shop.customers.account.addresses.index', ['design_preview' => '1']))->assertSee('18 de Julio 1000');
+    get(route('shop.appearance.preview_addresses_empty', ['design_preview' => '1']))->assertDontSee('18 de Julio 1000');
+    get(route('shop.appearance.preview_addresses_edit', ['design_preview' => '1']))->assertSee('preview@example.test');
+    get(route('shop.customers.account.addresses.edit', ['id' => 1, 'design_preview' => '1']))
+        ->assertRedirect(route('shop.customer.session.index'));
+    post(route('shop.customers.account.addresses.store', ['design_preview' => '1']))
+        ->assertRedirect(route('shop.customer.session.index'));
+});
+
+it('previews a customized maintenance page with status 503 without changing channel availability', function () {
+    $preview = route('shop.appearance.preview_maintenance', ['design_preview' => '1']);
+    get($preview)->assertForbidden();
+
+    $this->loginAsAdmin();
+    $id = postJson(route('admin.appearance.sections.store', 'default'), [
+        'type' => 'native_layout',
+        'name' => 'Maintenance design',
+    ])->assertOk()->json('section.id');
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => ['maintenance_appearance' => ['label_title' => 'We will be back soon']],
+    ])->assertOk();
+
+    get($preview)->assertServiceUnavailable()
+        ->assertHeader('Cache-Control', 'no-store, private')
+        ->assertSee('We will be back soon')
+        ->assertSee(trans('shop::app.errors.503.description'));
+
+    get(route('shop.home.index'))->assertOk()->assertDontSee('We will be back soon');
+});
+
+it('previews the 404 design without changing the public error status or copy', function () {
+    config(['app.debug' => false]);
+    app()->instance(
+        ExceptionHandler::class,
+        new Handler(app()),
+    );
+
+    $preview = route('shop.appearance.preview_not_found', ['design_preview' => '1']);
+    $missing = route('shop.home.index').'/missing-commercial-landing';
+
+    get($preview)->assertForbidden();
+
+    $this->loginAsAdmin();
+
+    $id = postJson(route('admin.appearance.sections.store', 'default'), [
+        'type' => 'native_layout',
+        'name' => '404 design',
+    ])->assertOk()->json('section.id');
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => ['not_found_appearance' => [
+            'label_title' => 'This collection has moved',
+            'label_intro' => 'Discover our new arrivals.',
+            'label_home' => 'Back to the shop',
+        ]],
+    ])->assertOk();
+
+    get($preview)->assertNotFound()
+        ->assertHeader('Cache-Control', 'no-store, private')
+        ->assertSee('This collection has moved')
+        ->assertSee('Back to the shop');
+
+    get($missing)->assertNotFound()->assertDontSee('This collection has moved');
+
+    postJson(route('admin.appearance.sections.publish', 'default'))->assertOk();
+
+    get($missing)->assertNotFound()
+        ->assertSee('This collection has moved')
+        ->assertSee('Discover our new arrivals.');
+
+    getJson($missing)->assertNotFound()
+        ->assertJsonPath('error', trans('shop::app.errors.404.title'));
+
+    post(route('admin.appearance.sections.restore', 'default'), ['confirmed' => '1'])->assertRedirect();
+
+    get($missing)->assertNotFound()->assertDontSee('This collection has moved');
+});
+
+it('keeps commercial labels in their own draft channel and locale', function () {
+    $this->loginAsAdmin();
+
+    $host = core()->getCurrentChannel();
+    $first = $host->default_locale;
+    $second = Locale::factory()->create();
+    $channel = Channel::factory()->create([
+        'theme' => 'default',
+        'root_category_id' => $host->root_category_id,
+        'default_locale_id' => $first->id,
+        'base_currency_id' => $host->base_currency_id,
+    ]);
+    $channel->locales()->sync([$first->id, $second->id]);
+    $channel->currencies()->sync([$host->base_currency_id]);
+
+    $id = postJson(route('admin.appearance.sections.store', [
+        'code' => 'default',
+        'channel' => $channel->code,
+        'locale' => $first->code,
+    ]), [
+        'type' => 'native_layout',
+        'name' => 'Localized commercial labels',
+    ])->assertOk()->json('section.id');
+
+    foreach ([$first->code => 'Selection for you', $second->code => 'Elegí tu selección'] as $locale => $text) {
+        postJson(route('admin.appearance.sections.draft', ['id' => $id, 'locale' => $locale]), [
+            'options' => ['cards_appearance' => ['label_action' => $text]],
+        ])->assertOk();
+    }
+
+    $preview = [
+        'design_preview' => '1',
+        PreviewChannel::PARAMETER => $channel->code,
+    ];
+
+    foreach ([$first->code => 'Selection for you', $second->code => 'Elegí tu selección'] as $locale => $text) {
+        core()->setCurrentChannel($host);
+        get(route('shop.search.index', $preview + [PreviewChannel::LOCALE_PARAMETER => $locale]))
+            ->assertOk()->assertSee($text);
+    }
+
+    core()->setCurrentChannel($host);
+    get(route('shop.search.index'))
+        ->assertOk()
+        ->assertDontSee('Selection for you')
+        ->assertDontSee('Elegí tu selección');
+});
+
 it('keeps catalog carousel content and layout through preview and publication', function (string $type) {
     $this->loginAsAdmin();
 
@@ -298,6 +815,34 @@ it('keeps catalog carousel content and layout through preview and publication', 
         ->assertSee('"mobile":1', false)
         ->assertSee('--storefront-font-size-desktop: 2.625rem', false);
 })->with(['product_carousel', 'category_carousel']);
+
+it('renders a slide and a gallery with a custom crop while leaving it out of the public page', function (string $layout) {
+    $this->loginAsAdmin();
+
+    $id = postJson(route('admin.appearance.sections.store', 'default'), [
+        'type' => 'image_carousel',
+        'name' => 'Framed catalog photo',
+    ])->assertOk()->json('section.id');
+
+    $photo = app(SectionRepository::class)->storeImage($id, UploadedFile::fake()->image('portrait.jpg', 600, 1000));
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => [
+            'layout' => $layout,
+            'images' => [['image' => $photo, 'focus_x' => -20, 'focus' => 85]],
+        ],
+    ])->assertOk();
+
+    get(route('admin.appearance.sections.fields', $id))
+        ->assertJsonPath('options.images.0.focus_x', 0)
+        ->assertJsonPath('options.images.0.focus', 85);
+
+    get(route('shop.appearance.preview', ['theme' => 'default']))
+        ->assertOk()
+        ->assertSee('0% 85%', false);
+
+    get(route('shop.home.index'))->assertDontSee($photo, false);
+})->with(['slider', 'grid']);
 
 it('bounds carousel motion and indicators and permits light brand accents', function () {
     $carousel = app(ImageCarousel::class);
@@ -456,6 +1001,41 @@ it('reorders the native catalog and custom content through draft publication and
     post(route('admin.appearance.sections.restore', 'default'), ['confirmed' => '1'])->assertRedirect();
 
     get($search)->assertSeeInOrder($default, false);
+});
+
+it('renders both configured purchase labels and the mobile gallery in a product preview', function () {
+    $this->setConfig([
+        'sales.checkout.shopping_cart.cart_page' => 1,
+        'catalog.products.product_view_page.buy_now_button_display' => 1,
+    ]);
+    $product = $this->createSimpleProduct();
+    $this->loginAsAdmin();
+
+    $id = postJson(route('admin.appearance.sections.store', 'default'), [
+        'name' => 'Product appearance',
+        'type' => 'native_layout',
+    ])->assertOk()->json('section.id');
+
+    postJson(route('admin.appearance.sections.draft', $id), [
+        'options' => ['product_appearance' => [
+            'label_add_to_cart' => 'Add this QA item',
+            'label_buy_now' => 'Buy this QA item',
+        ]],
+    ])->assertOk();
+
+    get(route('shop.product_or_category.index', [
+        'fallbackPlaceholder' => $product->url_key,
+        'design_preview' => '1',
+    ]))
+        ->assertOk()
+        ->assertSee('title="Add this QA item"', false)
+        ->assertSee('title="Buy this QA item"', false)
+        ->assertSee('v-on:error="$emit(', false);
+
+    get(route('shop.product_or_category.index', $product->url_key))
+        ->assertOk()
+        ->assertDontSee('Add this QA item')
+        ->assertDontSee('Buy this QA item');
 });
 
 it('previews only the matching page block and publishes it independently of the home page', function () {

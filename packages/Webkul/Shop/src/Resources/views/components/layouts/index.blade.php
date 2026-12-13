@@ -12,6 +12,12 @@
     $fonts = \Webkul\Theme\SectionAppearance::FONTS;
     $bodyFont = $fonts[$brand['font'] ?? ''] ?? null;
     $headingFont = $fonts[$brand['heading_font'] ?? ''] ?? null;
+    $brandFontFiles = array_filter([
+        'StorefrontBody' => bagisto_theme_storage()->url($brand['body_font_file'] ?? null),
+        'StorefrontHeading' => bagisto_theme_storage()->url($brand['heading_font_file'] ?? null),
+    ]);
+    $bodyFont = isset($brandFontFiles['StorefrontBody']) ? 'StorefrontBody, '.($bodyFont ?? 'sans-serif') : $bodyFont;
+    $headingFont = isset($brandFontFiles['StorefrontHeading']) ? 'StorefrontHeading, '.($headingFont ?? 'serif') : $headingFont;
     $accentInk = $palette ? \Webkul\Theme\SectionAppearance::foreground($palette[0]) : null;
     $shellAccent = $accentInk === '#ffffff' ? $palette[0] : '#060c3b';
     $sectionRepository = app(\Webkul\Theme\Repositories\SectionRepository::class);
@@ -104,6 +110,18 @@
                 href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap"
             />
         </noscript>
+
+        @if ($brandFontFiles)
+            <style>
+                @foreach ($brandFontFiles as $fontFamily => $fontUrl)
+                    @font-face {
+                        font-family: {{ $fontFamily }};
+                        src: url(@json($fontUrl, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES));
+                        font-display: swap;
+                    }
+                @endforeach
+            </style>
+        @endif
 
         @stack('styles')
 

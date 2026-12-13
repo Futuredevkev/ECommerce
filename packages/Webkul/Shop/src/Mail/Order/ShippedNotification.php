@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Webkul\Sales\Contracts\Shipment;
 use Webkul\Shop\Mail\Mailable;
+use Webkul\Theme\Sections\Brand;
 
 class ShippedNotification extends Mailable
 {
@@ -29,7 +30,7 @@ class ShippedNotification extends Mailable
                     $this->shipment->order->customer_full_name
                 ),
             ],
-            subject: trans('shop::app.emails.orders.shipped.subject'),
+            subject: app(Brand::class)->mailSubject('order_shipped', trans('shop::app.emails.orders.shipped.subject'), $this->shipment->order?->channel),
         );
     }
 

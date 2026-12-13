@@ -144,6 +144,27 @@
             </div>
         </div>
     </v-header-switcher>
+
+    @if (! empty($appearance['navigation_links']))
+        <nav
+            aria-label="@lang('shop::app.components.datagrid.table.page-navigation')"
+            class="border-t border-zinc-200 px-4 py-1 md:px-8"
+            v-pre
+        >
+            <ul class="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-5">
+                @foreach ($appearance['navigation_links'] as $link)
+                    <li class="min-w-0 max-w-full">
+                        <a
+                            href="{{ $link['url'] }}"
+                            class="block min-h-6 wrap-anywhere rounded px-1 py-1 text-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                        >
+                            {{ $link['title'] }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </nav>
+    @endif
 </header>
 
 {!! view_render_event('bagisto.shop.layout.header.after') !!}

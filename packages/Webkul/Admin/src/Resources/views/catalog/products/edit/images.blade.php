@@ -22,6 +22,7 @@
         allow-multiple="true"
         show-placeholders="true"
         enable-seo="true"
+        :enable-framing="true"
         :uploaded-images="$product->images"
     />
 

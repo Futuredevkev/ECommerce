@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Kihariri cha kuona',
     'start-blank' => 'Anza na rasimu tupu ya ukurasa wa mwanzo',
     'split-full-width-mobile' => 'Imegawanywa na picha ya upana kamili kwenye simu',
     'full-width-image' => 'Picha ya upana kamili',

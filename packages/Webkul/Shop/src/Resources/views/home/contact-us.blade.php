@@ -1,20 +1,36 @@
+@php
+    $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+    $appearance = $design->current()['contact_appearance'];
+    $illustration = bagisto_theme_storage()->url($appearance['illustration']);
+@endphp
+
 <!-- Page Layout -->
-<x-shop::layouts>
+<x-shop::layouts storefront-area="contact">
     <!-- Page Title -->
     <x-slot:title>
-        @lang('shop::app.home.contact.title')
+        {{ $design->commercialLabel('contact', 'title') }}
     </x-slot>
 
-    <div class="container mt-8 max-1180:px-5 max-md:mt-6 max-md:px-4">
+    <div class="container storefront-page-start max-1180:px-5 max-md:px-4">
         <!-- Form Container -->
 		<div class="m-auto w-full max-w-217.5 rounded-xl border border-zinc-200 p-16 px-22.5 max-md:px-8 max-md:py-8 max-sm:border-none max-sm:p-0">
-			<h1 class="font-dmserif text-4xl max-md:text-3xl max-sm:text-xl">
-                @lang('shop::app.home.contact.title')
+			<h1 class="font-dmserif text-4xl max-md:text-3xl max-sm:text-xl" @style($design->elementStyle('contact', 'title'))>
+                <span class="wrap-anywhere" v-pre>{{ $design->commercialLabel('contact', 'title') }}</span>
             </h1>
 
-			<p class="mt-4 text-xl text-zinc-500 max-sm:mt-1 max-sm:text-sm">
-                @lang('shop::app.home.contact.about')
+			<p class="mt-4 text-xl text-zinc-500 max-sm:mt-1 max-sm:text-sm" @style($design->elementStyle('contact', 'introduction'))>
+                <span class="wrap-anywhere" v-pre>{{ $design->commercialLabel('contact', 'intro') }}</span>
             </p>
+
+            @if ($illustration)
+                <img
+                    class="mt-6 h-auto max-h-72 w-full rounded-xl object-contain"
+                    src="{{ $illustration }}"
+                    alt="{{ $appearance['illustration_alt'] }}"
+                    loading="lazy"
+                    decoding="async"
+                />
+            @endif
 
             <div
                 id="contact-us-form"
@@ -119,8 +135,9 @@
                         <button
                             class="primary-button m-0 mx-auto block w-full max-w-93.5 rounded-2xl px-11 py-4 text-center text-base max-md:max-w-full max-md:rounded-lg max-md:py-3 max-sm:py-1.5 ltr:ml-0 rtl:mr-0"
                             type="submit"
+                            @style($design->elementStyle('contact', 'action'))
                         >
-                            @lang('shop::app.home.contact.submit')
+                            <span class="wrap-anywhere" v-pre>{{ $design->commercialLabel('contact', 'submit') }}</span>
                         </button>
                     </div>
                 </x-shop::form>

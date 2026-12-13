@@ -1,4 +1,4 @@
-@component('shop::emails.layout')
+@component('shop::emails.layout', ['mailTemplate' => 'privacy_request', 'mailChannel' => $gdprRequest->customer?->channel])
     <div style="margin-bottom: 34px;">
         <p style="font-weight: bold;font-size: 20px;color: #121A26;line-height: 24px;margin-bottom: 24px">
             @lang('shop::app.emails.dear', ['customer_name' => $gdprRequest->customer->name]), 👋

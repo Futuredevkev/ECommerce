@@ -30,7 +30,7 @@
                 @include('shop::search.images.results')
             @endif
 
-            <div class="mt-8 flex items-center justify-between max-md:mt-5">
+            <div class="storefront-page-start flex items-center justify-between">
                 <h2
                     class="break-all text-2xl font-medium max-sm:text-base"
                     @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('catalog', 'title'))
@@ -95,7 +95,7 @@
             <div class="container px-15 max-lg:px-8 max-sm:px-4">
                 <div class="flex items-start gap-10 max-lg:gap-5 md:mt-10">
                     <!-- Product Listing Filters -->
-                    @include('shop::categories.filters')
+                    @include('shop::categories.filters', ['filterArea' => 'catalog'])
 
                     <!-- Product Listing Container -->
                     <div class="flex-1">
@@ -125,22 +125,7 @@
 
                                 <!-- Empty Products Container -->
                                 <template v-else>
-                                    <div class="m-auto grid w-full place-content-center items-center justify-items-center py-32 text-center">
-                                        <img
-                                            class="max-sm:h-25 max-sm:w-25"
-                                            src="{{ bagisto_asset('images/thank-you.png') }}"
-                                            alt="Empty result"
-                                            loading="lazy"
-                                            decoding="async"
-                                        />
-
-                                        <p
-                                            class="text-xl max-sm:text-sm"
-                                            role="heading"
-                                        >
-                                            @lang('shop::app.categories.view.empty')
-                                        </p>
-                                    </div>
+                                    <x-shop::products.no-results area="catalog" />
                                 </template>
                             </template>
                         </div>
@@ -168,22 +153,7 @@
 
                                 <!-- Empty Products Container -->
                                 <template v-else>
-                                    <div class="m-auto grid w-full place-content-center items-center justify-items-center py-32 text-center">
-                                        <img
-                                            class="max-sm:h-25 max-sm:w-25"
-                                            src="{{ bagisto_asset('images/thank-you.png') }}"
-                                            alt="Empty result"
-                                            loading="lazy"
-                                            decoding="async"
-                                        />
-
-                                        <p
-                                            class="text-xl max-sm:text-sm"
-                                            role="heading"
-                                        >
-                                            @lang('shop::app.categories.view.empty')
-                                        </p>
-                                    </div>
+                                    <x-shop::products.no-results area="catalog" />
                                 </template>
                             </template>
                         </div>

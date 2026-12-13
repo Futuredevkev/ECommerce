@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'Edytor wizualny',
     'start-blank' => 'Zacznij od pustego szkicu strony głównej',
     'split-full-width-mobile' => 'Podzielony układ ze zdjęciem na pełną szerokość na telefonie',
     'full-width-image' => 'Zdjęcie na pełną szerokość',

@@ -1,8 +1,15 @@
 @php
-    $customer = auth()->guard('customer')->user();
+    $previewingAccount = (bool) request()->attributes->get(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::class);
+    $customer = $previewingAccount
+        ? (object) [
+            'image_url'  => null,
+            'first_name' => trans('shop::app.layouts.my-account'),
+            'email'      => 'preview@example.test',
+        ]
+        : auth()->guard('customer')->user();
 @endphp
 
-<div class="panel-side journal-scroll grid max-h-330 min-w-85.5 max-w-95 grid-cols-[1fr] gap-8 overflow-y-auto overflow-x-hidden max-xl:min-w-67.5 max-md:max-w-full max-md:gap-5">
+<div class="panel-side journal-scroll grid max-h-330 min-w-85.5 max-w-95 grid-cols-[1fr] gap-8 overflow-y-auto overflow-x-hidden max-xl:min-w-67.5 max-md:min-w-0 max-md:max-w-full max-md:gap-5">
     <!-- Account Profile Hero Section -->
     <div class="grid grid-cols-[auto_1fr] items-center gap-4 rounded-xl border border-zinc-200 px-5 py-6.25 max-md:py-2.5">
         <div class="">

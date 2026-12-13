@@ -48,7 +48,7 @@
                 class="font-dmserif text-4xl max-md:text-3xl max-sm:text-xl"
                 @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('account', 'title'))
             >
-                @lang('shop::app.customers.reset-password.title')
+                <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('account', 'reset_title') }}</span>
             </h1>
 
             {!! view_render_event('bagisto.shop.customers.reset_password.before') !!}

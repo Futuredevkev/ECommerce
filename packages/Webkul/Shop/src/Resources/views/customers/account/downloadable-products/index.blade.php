@@ -1,3 +1,8 @@
+@php
+    $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+    $emptyMessage = $design->commercialLabel('account', 'downloads_empty');
+@endphp
+
 <x-shop::layouts.account>
     <!-- Page Title -->
     <x-slot:title>
@@ -15,7 +20,10 @@
         <x-shop::layouts.account.navigation />
     </div>
 
-    <div class="mx-4 flex-auto max-md:mx-6 max-sm:mx-4">
+    <div
+        class="mx-4 flex-auto max-md:mx-6 max-sm:mx-4"
+        @style($design->accountScreenSurfaceStyle('downloads'))
+    >
         <div class="mb-8 flex items-center max-md:mb-5">
             <!-- Back Button -->
             <a
@@ -25,7 +33,10 @@
                 <span class="icon-arrow-left rtl:icon-arrow-right text-2xl"></span>
             </a>
 
-            <h2 class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0">
+            <h2
+                class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0"
+                @style($design->accountScreenHeadingStyle('downloads'))
+            >
                 @lang('shop::app.customers.account.downloadable-products.name')
             </h2>
         </div>
@@ -37,6 +48,7 @@
             <x-shop::datagrid
                 :src="route('shop.customers.account.downloadable_products.index')"
                 :shimmerColumns="5"
+                :empty-message="$emptyMessage"
             />
         </div>
 
@@ -99,7 +111,7 @@
                             </template>
 
                             <template v-else>
-                                @{{ available.records.length }} @lang('shop::app.customers.account.downloadable-products.records-found')
+                                <p class="py-4 text-center text-gray-600 wrap-anywhere" v-pre>{{ $emptyMessage }}</p>
                             </template>
                         </div>
                     </template>

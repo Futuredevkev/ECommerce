@@ -1,9 +1,9 @@
-<div class="mt-7 flex items-center justify-between gap-4 max-md:block">
+<div class="mt-7 flex flex-wrap items-center justify-between gap-4 max-md:block">
     <!-- Left Toolbar -->
-    <div class="flex gap-x-1">
+    <div class="flex min-w-0 flex-1 basis-44 gap-x-1">
         <!-- Search Panel -->
         <div class="flex w-full items-center gap-x-1">
-            <div class="shimmer h-10.5 w-89 rounded-lg max-md:w-62.5"></div>
+            <div class="shimmer h-10.5 w-full max-w-89 rounded-lg max-md:w-62.5"></div>
         </div>
     </div>
 

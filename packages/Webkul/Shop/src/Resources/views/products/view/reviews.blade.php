@@ -163,7 +163,7 @@
                 <template v-else>
                     <template v-if="reviews.length">
                         <h3 class="mb-8 font-dmserif text-3xl max-md:mb-2.5 max-md:text-2xl max-sm:text-xl">
-                            @lang('shop::app.products.view.reviews.customer-review')
+                            <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('product', 'review_title') }}</span>
 
                             ({{ $reviewHelper->getTotalReviews($product) }})
                         </h3>
@@ -212,14 +212,15 @@
                                             core()->getConfigData('catalog.products.review.guest_review')
                                             || auth()->guard('customer')->user()
                                         )
-                                            <div
+                                            <button
+                                                type="button"
                                                 class="flex cursor-pointer items-center justify-center gap-x-4 rounded-xl border border-navyBlue px-4 py-3 max-sm:rounded-lg max-sm:py-1.5"
                                                 @click="canReview = true"
                                             >
                                                 <span class="icon-pen text-2xl"></span>
 
-                                                @lang('shop::app.products.view.reviews.write-a-review')
-                                            </div>
+                                                <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('product', 'review_action') }}</span>
+                                            </button>
                                     @endif
                                 @endif
                             </div>
@@ -254,7 +255,7 @@
                             >
 
                             <p class="text-xl max-md:text-sm max-sm:text-xs">
-                                @lang('shop::app.products.view.reviews.empty-review')
+                                <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('product', 'review_empty') }}</span>
                             </p>
 
                             @if(core()->getConfigData('catalog.products.review.customer_review'))
@@ -262,14 +263,15 @@
                                         core()->getConfigData('catalog.products.review.guest_review')
                                         || auth()->guard('customer')->user()
                                     )
-                                        <div
+                                        <button
+                                            type="button"
                                             class="mt-8 flex cursor-pointer items-center gap-x-4 rounded-xl border border-navyBlue px-4 py-2.5 max-sm:mt-5 max-sm:gap-x-1.5 max-sm:rounded-lg max-sm:py-1.5 max-sm:text-sm"
                                             @click="canReview = true"
                                         >
                                             <span class="icon-pen text-2xl max-sm:text-lg"></span>
 
-                                            @lang('shop::app.products.view.reviews.write-a-review')
-                                        </div>
+                                            <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('product', 'review_action') }}</span>
+                                        </button>
                                 @endif
                             @endif
                         </div>

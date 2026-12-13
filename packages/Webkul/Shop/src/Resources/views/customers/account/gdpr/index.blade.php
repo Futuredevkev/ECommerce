@@ -1,3 +1,8 @@
+@php
+    $design = app(\Webkul\Theme\Sections\NativeLayout::class);
+    $emptyMessage = $design->commercialLabel('account', 'gdpr_empty');
+@endphp
+
 <x-shop::layouts.account>
     <!-- Page Title -->
     <x-slot:title>
@@ -15,7 +20,10 @@
         <x-shop::layouts.account.navigation />
     </div>
 
-    <div class="mx-4 flex-auto">
+    <div
+        class="mx-4 flex-auto"
+        @style($design->accountScreenSurfaceStyle('gdpr'))
+    >
         <div class="flex items-center justify-between gap-4 max-md:flex-wrap">
             <div class="flex items-center">
                 <!-- Back Button -->
@@ -26,7 +34,10 @@
                     <span class="icon-arrow-left rtl:icon-arrow-right text-2xl"></span>
                 </a>
     
-                <h2 class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0">
+                <h2
+                    class="text-2xl font-medium max-md:text-xl max-sm:text-base ltr:ml-2.5 md:ltr:ml-0 rtl:mr-2.5 md:rtl:mr-0"
+                    @style($design->accountScreenHeadingStyle('gdpr'))
+                >
                     @lang('shop::app.customers.account.gdpr.index.title')
                 </h2>
             </div>
@@ -61,7 +72,10 @@
 
         <!-- For Desktop View -->
         <div class="max-md:hidden">
-            <x-shop::datagrid :src="route('shop.customers.account.gdpr.index')" />
+            <x-shop::datagrid
+                :src="route('shop.customers.account.gdpr.index')"
+                :empty-message="$emptyMessage"
+            />
         </div>
 
         <!-- For Mobile View -->
@@ -92,7 +106,8 @@
                     </template>
     
                     <template v-else>
-                        <template v-for="record in available.records">
+                        <template v-if="available.records.length">
+                            <template v-for="record in available.records">
                             <div class="w-full p-4 border rounded-md transition-all hover:bg-gray-50 [&>*]:border-0 mb-4 last:mb-0">
                                 <div class="flex items-center justify-between">
                                     <div class="flex flex-col gap-1">
@@ -147,7 +162,12 @@
 
                                     <p v-html="record.revoke"></p>
                                 </div>
-                            </div>
+                                </div>
+                            </template>
+                        </template>
+
+                        <template v-else>
+                            <p class="py-4 text-center text-gray-600 wrap-anywhere" v-pre>{{ $emptyMessage }}</p>
                         </template>
                     </template>
                 </template>

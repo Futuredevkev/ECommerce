@@ -1,8 +1,12 @@
+@php
+    $loginLabel = app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('checkout', 'login');
+@endphp
+
 <!-- Checkout Login Vue JS Component -->
 <v-checkout-login>
     <div class="flex items-center">
-        <span class="cursor-pointer text-base font-medium text-blue-700">
-            @lang('shop::app.checkout.login.title')
+        <span class="text-base font-medium text-blue-700" v-pre>
+            {{ $loginLabel }}
         </span>
     </div>
 </v-checkout-login>
@@ -16,13 +20,13 @@
     >
         <div>
             <div class="flex items-center">
-                <span
+                <button
+                    type="button"
                     class="cursor-pointer text-base font-medium text-blue-700"
-                    role="button"
                     @click="$refs.loginModel.open()"
                 >
-                    @lang('shop::app.checkout.login.title')
-                </span>
+                    <span class="wrap-anywhere" v-pre>{{ $loginLabel }}</span>
+                </button>
             </div>
 
             <!-- Login Form -->
@@ -40,8 +44,8 @@
                     <x-shop::modal ref="loginModel">
                         <!-- Modal Header -->
                         <x-slot:header>
-                            <h2 class="text-2xl font-medium max-md:text-base">
-                                @lang('shop::app.checkout.login.title')
+                            <h2 class="wrap-anywhere text-2xl font-medium max-md:text-base" v-pre>
+                                {{ $loginLabel }}
                             </h2>
                         </x-slot>
 
@@ -103,7 +107,7 @@
                             <div class="flex flex-wrap items-center gap-4">
                                 <x-shop::button
                                     class="primary-button max-w-none flex-auto rounded-xs px-11 py-3 max-md:rounded-lg max-md:py-1.5"
-                                    :title="trans('shop::app.checkout.login.title')"
+                                    :title="$loginLabel"
                                     ::loading="isStoring"
                                     ::disabled="isStoring"
                                 />

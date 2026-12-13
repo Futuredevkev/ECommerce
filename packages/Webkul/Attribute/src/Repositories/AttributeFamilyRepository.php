@@ -159,7 +159,7 @@ class AttributeFamilyRepository extends Repository
      */
     public function getComparableAttributesBelongsToFamily()
     {
-        return $this->attributeRepository
+        return $this->attributeRepository->getModel()->newQuery()
             ->with(['options', 'options.translations'])
             ->join('attribute_group_mappings', 'attribute_group_mappings.attribute_id', '=', 'attributes.id')
             ->select('attributes.*')

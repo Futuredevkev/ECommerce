@@ -11,6 +11,7 @@ use Webkul\EUWithdrawal\Repositories\WithdrawalRepository;
 use Webkul\EUWithdrawal\Services\WithdrawalService;
 use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Repositories\OrderRepository;
+use Webkul\Shop\Http\Middleware\PreviewStorefrontPage;
 use Webkul\Shop\Http\Requests\EUWithdrawal\LookupGuestOrderRequest;
 use Webkul\Shop\Http\Requests\EUWithdrawal\StoreWithdrawalRequest;
 use Webkul\Shop\Mail\Customer\EUWithdrawal\GuestWithdrawalLink;
@@ -34,7 +35,8 @@ class EUWithdrawalController extends Controller
     public function lookupForm(): View
     {
         abort_unless(
-            (bool) core()->getConfigData('sales.eu_withdrawal.general.enabled', core()->getCurrentChannelCode()),
+            request()->attributes->get(PreviewStorefrontPage::class)
+            || (bool) core()->getConfigData('sales.eu_withdrawal.general.enabled', core()->getCurrentChannelCode()),
             404
         );
 

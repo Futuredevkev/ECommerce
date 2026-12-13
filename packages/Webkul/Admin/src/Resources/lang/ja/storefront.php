@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'visual-editor' => 'ビジュアルエディター',
     'start-blank' => '空のホームページの下書きから開始',
     'split-full-width-mobile' => '分割表示、モバイルでは全幅の写真',
     'full-width-image' => '全幅の写真',
