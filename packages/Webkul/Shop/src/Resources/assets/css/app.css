@@ -70,6 +70,20 @@
         --storefront-page-start-padding: 0px;
     }
 
+    #main[data-storefront-area][data-section-spacing="default"] {
+        padding-block-end: var(--storefront-page-end-padding, clamp(2.25rem, 4vw, 2.5rem));
+    }
+
+    #main[data-storefront-area] + footer,
+    #main[data-storefront-area] + .storefront-region > footer:first-child {
+        margin-top: 0;
+    }
+
+    #main[data-storefront-area] + .storefront-services,
+    #main[data-storefront-area] + .storefront-region > .storefront-services:first-child {
+        margin-top: 2.5rem;
+    }
+
     :where(#main, footer) :is(h1, h2, h3, h4, h5, h6, [role="heading"]) {
         line-height: 1.25;
         overflow-wrap: anywhere;
@@ -105,6 +119,15 @@
         --storefront-section-spacing: clamp(4rem, 12vw, 10rem);
     }
 
+    body[data-brand-font] {
+        background-color: var(--storefront-background, white);
+    }
+
+    body[style*="--storefront-background:"] {
+        --storefront-footer-surface: color-mix(in srgb, var(--storefront-background) 93%, var(--storefront-accent, #060c3b) 7%);
+        --storefront-footer-border: color-mix(in srgb, var(--storefront-background) 84%, var(--storefront-accent, #060c3b) 16%);
+    }
+
     body[data-brand-font] #main {
         background-color: var(--section-background, var(--storefront-background, white));
     }
@@ -123,7 +146,13 @@
     }
 
     .storefront-region[style*="--section-background"] > footer {
+        --storefront-footer-surface: color-mix(in srgb, var(--section-background) 90%, var(--section-foreground, #060c3b) 10%);
+        --storefront-footer-border: color-mix(in srgb, var(--section-background) 78%, var(--section-foreground, #060c3b) 22%);
         background-color: var(--section-background);
+    }
+
+    .storefront-region[style*="--section-foreground"] > footer .storefront-footer-copyright {
+        color: var(--section-foreground);
     }
 
     .storefront-section[style*="--section-foreground"] {

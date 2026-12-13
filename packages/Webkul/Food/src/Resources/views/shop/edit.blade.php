@@ -1,7 +1,7 @@
-<x-shop::layouts>
+<x-shop::layouts :has-feature="false" storefront-area="cart">
     <x-slot:title>{{ $item->name }}</x-slot>
 
-    <form method="POST" action="{{ route('shop.checkout.food_modifiers.update', $item->id) }}" class="mx-auto grid max-w-xl gap-5 px-4 py-8">
+    <form method="POST" action="{{ route('shop.checkout.food_modifiers.update', $item->id) }}" class="storefront-page-start mx-auto grid max-w-xl gap-5 px-4 pb-4">
         @csrf
         @method('PUT')
 

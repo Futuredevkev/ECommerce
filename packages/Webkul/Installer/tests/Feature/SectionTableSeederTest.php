@@ -97,3 +97,21 @@ it('should store every seeded upload it records a path for', function () {
 
     expect($missing)->toBeEmpty();
 });
+
+it('seeds real collection links with or without sample products', function () {
+    Storage::fake();
+
+    $seeder = new SectionTableSeeder;
+    $seeder->run(['default_locale' => 'en', 'allowed_locales' => ['en']]);
+
+    $slideLink = fn () => Section::findOrFail(1)->translate('en')->options['images'][0]['link'];
+    $collectionHtml = fn () => Section::findOrFail(6)->translate('en')->options['html'];
+
+    expect($slideLink())->toBe(route('shop.search.index', ['query' => 'formal wear female'], absolute: false))
+        ->and($collectionHtml())->toContain('href="/search?query=wellness"')->not->toContain('<button');
+
+    $seeder->updateLinksForSampleProducts();
+
+    expect($slideLink())->toBe('formal-wear-female')
+        ->and($collectionHtml())->toContain('href="wellness"');
+});

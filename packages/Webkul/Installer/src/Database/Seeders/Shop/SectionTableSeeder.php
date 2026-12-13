@@ -127,27 +127,27 @@ class SectionTableSeeder extends Seeder
                             'images' => [
                                 [
                                     'title' => trans('installer::app.seeders.shop.theme-customizations.image-carousel.sliders.title', [], $locale),
-                                    'link' => '#formal-wear-female',
+                                    'link' => $this->collectionSearchPath('formal-wear-female'),
                                     'image' => $this->storeFileIfExists('themes/default/sections/1', 'sliders/'.$locale.'/1.webp', 'sliders/en/1.webp'),
                                 ], [
                                     'title' => trans('installer::app.seeders.shop.theme-customizations.image-carousel.sliders.title', [], $locale),
-                                    'link' => '#formal-wear-men',
+                                    'link' => $this->collectionSearchPath('formal-wear-men'),
                                     'image' => $this->storeFileIfExists('themes/default/sections/1', 'sliders/'.$locale.'/2.webp', 'sliders/en/2.webp'),
                                 ], [
                                     'title' => trans('installer::app.seeders.shop.theme-customizations.image-carousel.sliders.title', [], $locale),
-                                    'link' => '#active-wear-female',
+                                    'link' => $this->collectionSearchPath('active-wear-female'),
                                     'image' => $this->storeFileIfExists('themes/default/sections/1', 'sliders/'.$locale.'/3.webp', 'sliders/en/3.webp'),
                                 ], [
                                     'title' => trans('installer::app.seeders.shop.theme-customizations.image-carousel.sliders.title', [], $locale),
-                                    'link' => '#smart-home-automation',
+                                    'link' => $this->collectionSearchPath('smart-home-automation'),
                                     'image' => $this->storeFileIfExists('themes/default/sections/1', 'sliders/'.$locale.'/4.webp', 'sliders/en/4.webp'),
                                 ], [
                                     'title' => trans('installer::app.seeders.shop.theme-customizations.image-carousel.sliders.title', [], $locale),
-                                    'link' => '#mobile-phones-accessories',
+                                    'link' => $this->collectionSearchPath('mobile-phones-accessories'),
                                     'image' => $this->storeFileIfExists('themes/default/sections/1', 'sliders/'.$locale.'/5.webp', 'sliders/en/5.webp'),
                                 ], [
                                     'title' => trans('installer::app.seeders.shop.theme-customizations.image-carousel.sliders.title', [], $locale),
-                                    'link' => '#laptops-tablets',
+                                    'link' => $this->collectionSearchPath('laptops-tablets'),
                                     'image' => $this->storeFileIfExists('themes/default/sections/1', 'sliders/'.$locale.'/6.webp', 'sliders/en/6.webp'),
                                 ],
                             ],
@@ -175,37 +175,37 @@ class SectionTableSeeder extends Seeder
 
                                 <div class="top-collection-grid container">
                                     <div class="top-collection-card">
-                                        <a href="#electronics" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('electronics').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                             <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/1.webp', 'static/en/1.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                         </a>
                                     </div>
 
                                     <div class="top-collection-card">
-                                        <a href="#mens" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('mens').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                             <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/2.webp', 'static/en/2.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                         </a>
                                     </div>
 
                                     <div class="top-collection-card">
-                                        <a href="#womens" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('womens').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                             <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/3.webp', 'static/en/3.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                         </a>
                                     </div>
 
                                     <div class="top-collection-card">
-                                        <a href="#formal-wear-men" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('formal-wear-men').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                             <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/4.webp', 'static/en/4.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                         </a>
                                     </div>
 
                                     <div class="top-collection-card">
-                                        <a href="#formal-wear-female" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('formal-wear-female').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                             <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/5.webp', 'static/en/5.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                         </a>
                                     </div>
 
                                     <div class="top-collection-card">
-                                        <a href="#wellness" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('wellness').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                             <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/6.webp', 'static/en/6.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
                                         </a>
                                     </div>
@@ -231,9 +231,7 @@ class SectionTableSeeder extends Seeder
                                         
                                         <p class="inline-col-description">'.trans('installer::app.seeders.shop.theme-customizations.bold-collections.content.description', [], $locale).'</p>
                                         
-                                        <a href="#wellness">
-                                            <button class="primary-button max-md:rounded-lg max-md:px-4 max-md:py-2.5 max-md:text-sm">'.trans('installer::app.seeders.shop.theme-customizations.bold-collections.content.btn-title', [], $locale).'</button>
-                                        </a>
+                                        <a href="'.$this->collectionSearchPath('wellness').'" class="primary-button max-md:rounded-lg max-md:px-4 max-md:py-2.5 max-md:text-sm">'.trans('installer::app.seeders.shop.theme-customizations.bold-collections.content.btn-title', [], $locale).'</a>
                                     </div>
                                 </div>
                             </div>',
@@ -254,7 +252,7 @@ class SectionTableSeeder extends Seeder
                                 <div class="section-gap container">
                                     <div class="collection-card-wrapper">
                                         <div class="single-collection-card">
-                                            <a href="#active-wear">
+                                            <a href="'.$this->collectionSearchPath('active-wear').'">
                                                 <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/8', 'static/'.$locale.'/8.webp', 'static/en/8.webp').'" class="lazy" width="615" height="600" alt="'.trans('installer::app.seeders.shop.theme-customizations.game-container.content.title', [], $locale).'">
                                                 
                                                 <h3 class="overlay-text">'.trans('installer::app.seeders.shop.theme-customizations.game-container.content.sub-title-1', [], $locale).'</h3> 
@@ -262,7 +260,7 @@ class SectionTableSeeder extends Seeder
                                         </div>
 
                                         <div class="single-collection-card">
-                                            <a href="#active-wear-female">
+                                            <a href="'.$this->collectionSearchPath('active-wear-female').'">
                                                 <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/8', 'static/'.$locale.'/9.webp', 'static/en/9.webp').'" class="lazy" width="615" height="600" alt="'.trans('installer::app.seeders.shop.theme-customizations.game-container.content.title', [], $locale).'">
                                                 
                                                 <h3 class="overlay-text"> '.trans('installer::app.seeders.shop.theme-customizations.game-container.content.sub-title-2', [], $locale).' </h3> 
@@ -291,9 +289,7 @@ class SectionTableSeeder extends Seeder
                                         
                                         <p class="inline-col-description">'.trans('installer::app.seeders.shop.theme-customizations.bold-collections-2.content.description', [], $locale).'</p>
                                         
-                                        <a href="#electronics">
-                                            <button class="primary-button max-md:rounded-lg max-md:px-4 max-md:py-2.5 max-md:text-sm">'.trans('installer::app.seeders.shop.theme-customizations.bold-collections-2.content.btn-title', [], $locale).'</button>
-                                        </a>
+                                        <a href="'.$this->collectionSearchPath('electronics').'" class="primary-button max-md:rounded-lg max-md:px-4 max-md:py-2.5 max-md:text-sm">'.trans('installer::app.seeders.shop.theme-customizations.bold-collections-2.content.btn-title', [], $locale).'</a>
                                     </div>
                                 </div>
                             </div>',
@@ -548,19 +544,34 @@ class SectionTableSeeder extends Seeder
             'active-wear',
         ];
 
+        $links = [];
+
+        foreach ($categorySlugs as $slug) {
+            $links[$this->collectionSearchPath($slug)] = $slug;
+            $links['#'.$slug] = $slug;
+        }
+
         DB::table('theme_section_translations')
             ->whereIn('section_id', [1, 5, 6, 8, 10])
             ->get()
-            ->each(function ($translation) use ($categorySlugs) {
-                $options = $translation->options;
+            ->each(function ($translation) use ($links) {
+                $options = json_decode($translation->options, true, flags: JSON_THROW_ON_ERROR);
 
-                foreach ($categorySlugs as $slug) {
-                    $options = str_replace('#'.$slug, $slug, $options);
+                if (isset($options['html'])) {
+                    $options['html'] = strtr($options['html'], $links);
+                }
+
+                if (isset($options['images'])) {
+                    foreach ($options['images'] as &$image) {
+                        if (isset($links[$image['link'] ?? ''])) {
+                            $image['link'] = $links[$image['link']];
+                        }
+                    }
                 }
 
                 DB::table('theme_section_translations')
                     ->where('id', $translation->id)
-                    ->update(['options' => $options]);
+                    ->update(['options' => json_encode($options, JSON_THROW_ON_ERROR)]);
             });
     }
 
@@ -594,5 +605,13 @@ class SectionTableSeeder extends Seeder
         if (file_exists(base_path(self::BASE_PATH.$default))) {
             return Storage::putFile($targetPath, new File(base_path(self::BASE_PATH.$default)));
         }
+    }
+
+    /**
+     * Give collection links a storefront destination before sample categories exist.
+     */
+    protected function collectionSearchPath(string $slug): string
+    {
+        return route('shop.search.index', ['query' => str_replace('-', ' ', $slug)], absolute: false);
     }
 }

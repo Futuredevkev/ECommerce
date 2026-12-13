@@ -163,7 +163,7 @@
             </x-slot>
 
             <!-- Filter Item Content -->
-            <x-slot:content class="p-0!">
+            <x-slot:content class="p-3! md:p-4!">
                 <!-- Price Range Filter -->
                 <ul v-if="filter.type === 'price'">
                     <li>
@@ -209,7 +209,7 @@
                     </div>
 
                     <!-- Filter Options -->
-                    <ul class="pb-3 text-base text-gray-700">
+                    <ul class="text-base text-gray-700">
                         <template v-if="options.length">
                             <li
                                 :key="`${filter.id}_${option.id}`"
@@ -287,7 +287,7 @@
                     </ul>
 
                     <!-- Load More Button -->
-                    <div class="flex justify-center pb-3" v-if="meta && meta.current_page < meta.last_page">
+                    <div class="flex justify-center pt-3" v-if="meta && meta.current_page < meta.last_page">
                         <button
                             type="button"
                             class="rounded-sm border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
