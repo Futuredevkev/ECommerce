@@ -86,7 +86,7 @@
 
     :where(#main, footer) :is(h1, h2, h3, h4, h5, h6, [role="heading"]) {
         line-height: 1.25;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
     }
 
     body[data-brand-font="system"] {

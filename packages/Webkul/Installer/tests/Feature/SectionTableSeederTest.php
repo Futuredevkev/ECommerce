@@ -106,9 +106,11 @@ it('seeds real collection links with or without sample products', function () {
 
     $slideLink = fn () => Section::findOrFail(1)->translate('en')->options['images'][0]['link'];
     $collectionHtml = fn () => Section::findOrFail(6)->translate('en')->options['html'];
+    $gameCss = Section::findOrFail(8)->translate('en')->options['css'];
 
     expect($slideLink())->toBe(route('shop.search.index', ['query' => 'formal wear female'], absolute: false))
-        ->and($collectionHtml())->toContain('href="/search?query=wellness"')->not->toContain('<button');
+        ->and($collectionHtml())->toContain('href="/search?query=wellness"')->not->toContain('<button')
+        ->and($gameCss)->toContain('max-width:min(300px,calc(100% - 60px))')->not->toContain('max-width:234px');
 
     $seeder->updateLinksForSampleProducts();
 
