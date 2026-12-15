@@ -41,24 +41,12 @@ it('should mark the theme a channel runs as active', function () {
     expect(collect($theme['active_on'])->pluck('id'))->toContain($channel->id);
 });
 
-it('should list catalog themes that are not installed as available', function () {
-    $theme = app(ThemeCatalog::class)->find('fashion');
+it('should exclude unconfigured marketplace themes from the catalog', function () {
+    $all = app(ThemeCatalog::class)->all();
 
-    expect($theme)->not->toBeNull();
-
-    expect($theme['status'])->toBe(ThemeCatalog::STATUS_AVAILABLE);
-
-    expect($theme['is_installed'])->toBeFalse();
-
-    expect($theme['url'])->not->toBeNull();
-});
-
-it('should sort active themes ahead of purchasable ones', function () {
-    $statuses = app(ThemeCatalog::class)->all()->pluck('status')->unique()->values()->toArray();
-
-    expect($statuses[0])->toBeIn([ThemeCatalog::STATUS_ACTIVE, ThemeCatalog::STATUS_INSTALLED]);
-
-    expect(end($statuses))->toBe(ThemeCatalog::STATUS_AVAILABLE);
+    expect($all)->not->toBeEmpty()
+        ->and($all->every(fn ($theme) => $theme['is_installed']))->toBeTrue()
+        ->and($all->pluck('code'))->not->toContain('fashion', 'breeze', 'commercia', 'adornments', 'perfume', 'electronic', 'elvix', 'autrivo', 'waggin');
 });
 
 // ============================================================================
@@ -195,59 +183,24 @@ it('should leave a channel already on the theme out of the impact report', funct
 // Catalog Details
 // ============================================================================
 
-it('should not offer a buy button for a theme with no store page', function () {
-    $theme = app(ThemeCatalog::class)->find('elvix');
-
-    expect($theme['url'])->toBeNull();
-
-    expect($theme['demo_url'])->not->toBeNull();
-});
-
-it('should not carry a price, which the store page is the source of', function () {
-    foreach (app(ThemeCatalog::class)->all() as $theme) {
-        expect($theme)->not->toHaveKeys(['price', 'currency', 'is_paid']);
-    }
-});
-
-it('should carry the catalog details onto every marketplace theme', function () {
+it('should keep only installed themes without paid marketplace listings', function () {
     $marketplace = app(ThemeCatalog::class)
         ->all()
         ->reject(fn ($theme) => $theme['is_installed']);
 
-    expect($marketplace)->not->toBeEmpty();
-
-    foreach ($marketplace as $theme) {
-        expect($theme['name'])->not->toBeEmpty();
-
-        expect($theme['description'])->not->toBeEmpty();
-
-        expect($theme['screenshot'])->toStartWith('https://');
-
-        expect($theme['demo_url'])->toStartWith('https://');
-    }
+    expect($marketplace)->toBeEmpty();
 });
 
 it('should serve the bundled screenshot of an installed theme from the admin build', function () {
     $theme = app(ThemeCatalog::class)->find('default');
 
-    expect($theme['screenshot'])->toContain('themes/admin/default/build/');
-
-    expect($theme['screenshot'])->toEndWith('.jpg');
+    expect($theme['screenshot'])->toContain('themes/admin/default/build/')
+        ->and($theme['screenshot'])->toEndWith('.jpg');
 });
 
 // ============================================================================
 // Theme Codes
 // ============================================================================
-
-it('should offer each marketplace theme under the code its package registers', function () {
-    $codes = app(ThemeCatalog::class)->all()->pluck('code');
-
-    expect($codes)->toContain('fashion', 'breeze', 'commercia', 'adornments', 'perfume', 'electronic', 'waggin');
-
-    foreach (['ethereal-fashion', 'vape-commerce', 'quick-commerce', 'jewellery-commerce', 'velora-perfume'] as $retired) {
-        expect($codes)->not->toContain($retired);
-    }
-});
 
 it('should give every catalog theme a single, well formed code', function () {
     $codes = collect(require base_path('packages/Webkul/Theme/src/Resources/catalog.php'))->pluck('code');
