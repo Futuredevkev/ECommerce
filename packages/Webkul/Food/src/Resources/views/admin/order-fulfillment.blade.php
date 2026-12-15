@@ -1,9 +1,9 @@
 @if ($reservation)
-    <div class="box-shadow mb-4 rounded bg-white p-4 dark:bg-gray-900">
-        <p class="font-semibold">{{ trans('food::app.title') }}</p>
+    <div class="box-shadow mb-4 rounded bg-white p-4 text-gray-800 dark:bg-gray-900 dark:text-white">
+        <p class="font-semibold text-gray-800 dark:text-white">{{ trans('food::app.title') }}</p>
 
-        <p class="mt-1">{{ $order->shipping_title }}</p>
-        <p>
+        <p class="mt-1 text-gray-700 dark:text-gray-200">{{ $order->shipping_title }}</p>
+        <p class="text-gray-600 dark:text-gray-300">
             {{ $reservation->status === 'awaiting'
                 ? trans('admin::app.notifications.order-status-messages.pending-payment')
                 : trans('food::app.'.$reservation->status) }}

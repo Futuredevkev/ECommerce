@@ -2,8 +2,8 @@
     <x-slot:title>{{ trans('food::app.modifiers') }}</x-slot>
 
     <div class="grid gap-5 lg:grid-cols-[18rem_1fr]">
-        <aside class="box-shadow rounded bg-white p-4 dark:bg-gray-900">
-            <h1 class="text-lg font-semibold">{{ trans('food::app.modifiers') }}</h1>
+        <aside class="box-shadow rounded bg-white p-4 text-gray-800 dark:bg-gray-900 dark:text-white">
+            <h1 class="text-lg font-semibold text-gray-800 dark:text-white">{{ trans('food::app.modifiers') }}</h1>
 
             <a class="secondary-button my-3" href="{{ route('admin.catalog.food_modifiers.index') }}">
                 {{ trans('admin::app.acl.create') }}
@@ -12,7 +12,7 @@
             <ul class="grid gap-2">
                 @foreach ($library as $entry)
                     <li>
-                        <a class="underline" href="{{ route('admin.catalog.food_modifiers.index', ['group' => $entry->id]) }}">
+                        <a class="text-blue-600 underline dark:text-blue-400" href="{{ route('admin.catalog.food_modifiers.index', ['group' => $entry->id]) }}">
                             {{ $entry->name }}
                         </a>
                     </li>
@@ -22,7 +22,7 @@
             {{ $library->links() }}
         </aside>
 
-        <form class="box-shadow grid gap-4 rounded bg-white p-5 dark:bg-gray-900" method="POST" action="{{ route('admin.catalog.food_modifiers.store') }}">
+        <form class="box-shadow grid gap-4 rounded bg-white p-5 text-gray-800 dark:bg-gray-900 dark:text-white" method="POST" action="{{ route('admin.catalog.food_modifiers.store') }}">
             @csrf
 
             @if ($group)
@@ -37,26 +37,26 @@
                 </ul>
             @endif
 
-            <label class="grid gap-1">
-                {{ trans('admin::app.catalog.products.edit.name') }}
-                <input required maxlength="120" class="rounded border p-2 dark:bg-gray-950" name="name" value="{{ old('name', $group?->name) }}" />
+            <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+                {{ trans('admin::app.appearance.sections.create.name') }}
+                <input required maxlength="120" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="name" value="{{ old('name', $group?->name) }}" />
             </label>
 
             <div class="grid gap-4 sm:grid-cols-2">
-                <label class="grid gap-1">
+                <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
                     {{ trans('food::app.minimum-extras') }}
-                    <input type="number" required min="0" max="20" class="rounded border p-2 dark:bg-gray-950" name="minimum" value="{{ old('minimum', $group?->minimum ?? 0) }}" />
+                    <input type="number" required min="0" max="20" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="minimum" value="{{ old('minimum', $group?->minimum ?? 0) }}" />
                 </label>
 
-                <label class="grid gap-1">
+                <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
                     {{ trans('food::app.maximum-extras') }}
-                    <input type="number" required min="1" max="20" class="rounded border p-2 dark:bg-gray-950" name="maximum" value="{{ old('maximum', $group?->maximum ?? 1) }}" />
+                    <input type="number" required min="1" max="20" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="maximum" value="{{ old('maximum', $group?->maximum ?? 1) }}" />
                 </label>
             </div>
 
-            <label class="grid gap-1">
+            <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
                 {{ trans('food::app.dish-skus') }}
-                <textarea maxlength="4000" class="rounded border p-2 dark:bg-gray-950" name="skus" rows="3">{{ old('skus', $group?->products->pluck('sku')->implode("\n")) }}</textarea>
+                <textarea maxlength="4000" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="skus" rows="3">{{ old('skus', $group?->products->pluck('sku')->implode("\n")) }}</textarea>
             </label>
 
             <div id="food-choice-list" class="grid gap-2">
@@ -76,8 +76,8 @@
         </form>
     </div>
 
-    <details class="box-shadow mt-4 rounded bg-white p-4 dark:bg-gray-900">
-        <summary class="cursor-pointer font-semibold">{{ trans('food::app.ingredient') }}</summary>
+    <details class="box-shadow mt-4 rounded bg-white p-4 text-gray-800 dark:bg-gray-900 dark:text-white">
+        <summary class="cursor-pointer font-semibold text-gray-800 dark:text-white">{{ trans('food::app.ingredient') }}</summary>
 
         <div class="mt-3 grid gap-2">
             @foreach ($ingredients->concat([null]) as $ingredient)
@@ -88,14 +88,14 @@
                         <input type="hidden" name="id" value="{{ $ingredient->id }}" />
                     @endif
 
-                    <label class="grid gap-1">
+                    <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
                         {{ trans('food::app.ingredient') }}
-                        <input name="name" maxlength="120" required class="rounded border p-2 dark:bg-gray-950" value="{{ $ingredient?->name }}" />
+                        <input name="name" maxlength="120" required class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" value="{{ $ingredient?->name }}" />
                     </label>
 
-                    <label class="grid gap-1">
+                    <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
                         {{ trans('food::app.ingredient-stock') }}
-                        <input name="stock" type="number" min="0" max="1000000000" required class="rounded border p-2 dark:bg-gray-950" value="{{ $ingredient?->stock ?? 0 }}" />
+                        <input name="stock" type="number" min="0" max="1000000000" required class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" value="{{ $ingredient?->stock ?? 0 }}" />
                     </label>
 
                     <button type="submit" class="secondary-button">{{ trans($ingredient ? 'admin::app.acl.edit' : 'admin::app.acl.create') }}</button>

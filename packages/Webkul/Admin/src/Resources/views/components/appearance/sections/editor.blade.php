@@ -332,22 +332,22 @@
                             </div>
                         </div>
 
-                        <form class="flex flex-wrap items-end gap-2 border-b px-4 py-2 dark:border-gray-800" @submit.prevent="previewPage">
-                            <label class="grid min-w-44 flex-1 gap-1 text-xs font-medium">
+                        <form class="flex flex-wrap items-end gap-2 border-b border-gray-200 px-4 py-2 dark:border-gray-800" @submit.prevent="previewPage">
+                            <label class="grid min-w-44 flex-1 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
                                 @lang('admin::storefront.page-path')
 
                                 <input
                                     type="text"
                                     v-model="pagePath"
                                     placeholder="/"
-                                    class="w-full rounded border px-2 py-1 dark:border-gray-800 dark:bg-gray-900"
+                                    class="w-full rounded border border-gray-200 px-2 py-1 text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
                                 />
                             </label>
 
                             <select
                                 :value="pagePath"
                                 :aria-label="@js(trans('admin::storefront.preview'))"
-                                class="rounded border px-2 py-1.5 text-xs font-medium dark:border-gray-800 dark:bg-gray-900"
+                                class="rounded border border-gray-200 px-2 py-1.5 text-xs font-medium text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
                                 @change="pagePath = $event.target.value; previewPage()"
                             >
                                 <option value="">@lang('admin::storefront.area-home')</option>

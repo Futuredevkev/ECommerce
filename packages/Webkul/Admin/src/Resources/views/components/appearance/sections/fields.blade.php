@@ -11,7 +11,7 @@
             <template v-for="field in schema" :key="field.key">
                 <details
                     v-if="field.type === 'group'"
-                    class="rounded border p-3 dark:border-gray-800"
+                    class="rounded border border-gray-200 p-3 text-gray-800 dark:border-gray-800 dark:text-white"
                     @toggle="$event.target.open && ! model[field.key] && (model[field.key] = {})"
                 >
                     <summary class="cursor-pointer text-sm font-semibold" v-text="field.label"></summary>
@@ -265,11 +265,11 @@
                     </draggable>
                 </fieldset>
 
-                <label v-else-if="field.type === 'select'" class="grid gap-1.5 text-xs font-medium">
+                <label v-else-if="field.type === 'select'" class="grid gap-1.5 text-xs font-medium text-gray-800 dark:text-white">
                     @{{ field.label }}
 
                     <select
-                        class="w-full rounded-md border px-3 py-2.5 text-sm dark:border-gray-800 dark:bg-gray-900"
+                        class="w-full rounded-md border border-gray-200 px-3 py-2.5 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
                         :value="model[field.key] ?? Object.keys(field.options ?? {})[0] ?? ''"
                         @change="model[field.key] = $event.target.value; bubble()"
                     >
@@ -282,19 +282,19 @@
                     </select>
                 </label>
 
-                <fieldset v-else-if="field.type === 'color'" class="grid gap-2">
+                <fieldset v-else-if="field.type === 'color'" class="grid gap-2 text-gray-800 dark:text-white">
                     <legend class="mb-1 text-xs font-medium" v-text="field.label"></legend>
                     <div class="flex flex-wrap items-center gap-2">
                         <input
                             type="color"
-                            class="h-9 w-16 rounded border p-1 dark:border-gray-800"
+                            class="h-9 w-16 rounded border border-gray-200 p-1 dark:border-gray-800"
                             :aria-label="field.label"
                             :value="model[field.key] || field.fallback"
                             @input="model[field.key] = $event.target.value; bubble()"
                         />
                         <input
                             type="text"
-                            class="w-28 rounded border px-2 py-1 font-mono dark:border-gray-800 dark:bg-gray-900"
+                            class="w-28 rounded border border-gray-200 px-2 py-1 font-mono text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
                             maxlength="7"
                             :aria-label="field.label + ' (HEX)'"
                             :placeholder="field.fallback"
