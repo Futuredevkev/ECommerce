@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'simple' => 'Simple',
+    'undo' => 'Desfés',
+    'redo' => 'Refés',
+    'elements' => 'Elements',
+    'layers' => 'Capes',
+    'lock' => 'Bloqueja',
+    'remove' => 'Suprimeix',
+    'global' => 'Global',
+    'after' => 'Després del contingut',
+    'copy' => 'Copia estil',
+    'paste' => 'Enganxa estil',
+    'reset' => 'Restableix',
+    'save' => 'Desa versió',
+    'box' => 'Contenidor',
+    'columns' => 'Columnes',
+    'text' => 'Text',
+    'image' => 'Imatge',
+    'button' => 'Botó',
+    'video' => 'Vídeo',
+    'products' => 'Productes',
+    'carousel' => 'Carrusel',
+    'space' => 'Espai',
+    'icon' => 'Icona',
+];

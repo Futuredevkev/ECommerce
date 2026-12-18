@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\CMS\Repositories\PageRepository;
 use Webkul\Core\Models\Channel;
 use Webkul\Shop\Http\Middleware\PreviewChannel;
 use Webkul\Theme\Contracts\Section;
@@ -51,6 +52,13 @@ class SectionController extends Controller
         $locale = $this->requestedLocale($channel);
 
         return view('admin::appearance.sections.index', [
+            'cmsPaths' => app(PageRepository::class)
+                ->whereHas('channels', fn ($query) => $query->whereKey($channel->id))
+                ->with('translations')
+                ->get()
+                ->map(fn ($page) => $page->translate($locale->code)?->url_key)
+                ->filter()
+                ->values(),
             'scopedTheme' => $code,
             'scopedThemeName' => $theme['name'],
             'scopedChannel' => $channel,
@@ -253,15 +261,17 @@ class SectionController extends Controller
     {
         $section = $this->sectionOrFail($id);
 
+        $video = $section->type === 'native_layout' && request()->input('kind') === 'video';
         $font = request()->input('kind') === 'font';
         abort_if($font && $section->type !== 'brand', 422);
 
         $this->validate(request(), [
-            'file' => $font
-                ? 'required|file|max:2048|mimetypes:font/woff,font/woff2,application/font-woff,application/font-woff2,application/x-font-woff'
-                : (in_array($section->type, ['brand', 'hero', 'native_layout'], true)
-                    ? 'required|mimes:bmp,jpeg,jpg,png,webp|max:10240|dimensions:max_width=6000,max_height=6000'
-                    : 'required|mimes:bmp,jpeg,jpg,png,webp,mp4,webm,ogg|max:51200'),
+            'file' => match (true) {
+                $video => 'required|file|mimes:mp4,webm|max:51200',
+                $font => 'required|file|max:2048|mimetypes:font/woff,font/woff2,application/font-woff,application/font-woff2,application/x-font-woff',
+                in_array($section->type, ['brand', 'hero', 'native_layout'], true) => 'required|mimes:bmp,jpeg,jpg,png,webp|max:10240|dimensions:max_width=6000,max_height=6000',
+                default => 'required|mimes:bmp,jpeg,jpg,png,webp,mp4,webm,ogg|max:51200',
+            },
         ]);
 
         Event::dispatch('section.media.upload.before', $id);

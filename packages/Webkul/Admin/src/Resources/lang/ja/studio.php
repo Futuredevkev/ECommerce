@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'simple' => 'シンプル',
+    'undo' => '元に戻す',
+    'redo' => 'やり直す',
+    'elements' => '要素',
+    'layers' => 'レイヤー',
+    'lock' => 'ロック',
+    'remove' => '削除',
+    'global' => '全体',
+    'after' => 'コンテンツの後',
+    'copy' => 'スタイルをコピー',
+    'paste' => 'スタイルを貼り付け',
+    'reset' => 'リセット',
+    'save' => 'バージョンを保存',
+    'box' => 'コンテナ',
+    'columns' => '列',
+    'text' => 'テキスト',
+    'image' => '画像',
+    'button' => 'ボタン',
+    'video' => '動画',
+    'products' => '商品',
+    'carousel' => 'カルーセル',
+    'space' => '余白',
+    'icon' => 'アイコン',
+];

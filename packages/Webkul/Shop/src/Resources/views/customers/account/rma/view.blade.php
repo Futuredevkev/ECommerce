@@ -533,7 +533,7 @@
                                             </template>
                                             
                                             <template v-else>
-                                                {{ auth()->guard('customer')->user()->name }}
+                                                {{ request()->routeIs('shop.appearance.preview_screen') ? 'Alex Demo' : auth()->guard('customer')->user()->name }}
                                             </template>
                                         </span>
 
@@ -651,7 +651,9 @@
                 },
 
                 mounted() {
-                    this.getMessage();
+                    @unless (request()->routeIs('shop.appearance.preview_screen'))
+                        this.getMessage();
+                    @endunless
                 },
 
                 computed: {

@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'simple' => 'Simplu',
+    'undo' => 'Anulează',
+    'redo' => 'Refă',
+    'elements' => 'Elemente',
+    'layers' => 'Straturi',
+    'lock' => 'Blochează',
+    'remove' => 'Șterge',
+    'global' => 'Global',
+    'after' => 'După conținut',
+    'copy' => 'Copiază stilul',
+    'paste' => 'Lipește stilul',
+    'reset' => 'Resetează',
+    'save' => 'Salvează versiunea',
+    'box' => 'Container',
+    'columns' => 'Coloane',
+    'text' => 'Text',
+    'image' => 'Imagine',
+    'button' => 'Buton',
+    'video' => 'Video',
+    'products' => 'Produse',
+    'carousel' => 'Carusel',
+    'space' => 'Spațiu',
+    'icon' => 'Pictogramă',
+];

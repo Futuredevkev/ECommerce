@@ -6,7 +6,7 @@
     @if ($block === 'title')
         {!! view_render_event('bagisto.shop.components.products.card.name.before') !!}
 
-        <p
+        <p data-card-title
             @class([
                 'wrap-anywhere text-base',
                 'font-medium max-md:mb-1.5 max-md:whitespace-break-spaces max-md:leading-6 max-sm:text-sm max-sm:leading-4' => $grid,

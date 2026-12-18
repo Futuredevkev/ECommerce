@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'simple' => 'Rahisi',
+    'undo' => 'Tendua',
+    'redo' => 'Rudia',
+    'elements' => 'Vipengele',
+    'layers' => 'Tabaka',
+    'lock' => 'Funga',
+    'remove' => 'Futa',
+    'global' => 'Jumla',
+    'after' => 'Baada ya maudhui',
+    'copy' => 'Nakili mtindo',
+    'paste' => 'Bandika mtindo',
+    'reset' => 'Weka upya',
+    'save' => 'Hifadhi toleo',
+    'box' => 'Kisanduku',
+    'columns' => 'Safu wima',
+    'text' => 'Maandishi',
+    'image' => 'Picha',
+    'button' => 'Kitufe',
+    'video' => 'Video',
+    'products' => 'Bidhaa',
+    'carousel' => 'Jukwaa',
+    'space' => 'Nafasi',
+    'icon' => 'Aikoni',
+];

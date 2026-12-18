@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'simple' => '简单',
+    'undo' => '撤销',
+    'redo' => '重做',
+    'elements' => '元素',
+    'layers' => '图层',
+    'lock' => '锁定',
+    'remove' => '删除',
+    'global' => '全局',
+    'after' => '内容之后',
+    'copy' => '复制样式',
+    'paste' => '粘贴样式',
+    'reset' => '重置',
+    'save' => '保存版本',
+    'box' => '容器',
+    'columns' => '列',
+    'text' => '文本',
+    'image' => '图片',
+    'button' => '按钮',
+    'video' => '视频',
+    'products' => '商品',
+    'carousel' => '轮播',
+    'space' => '间距',
+    'icon' => '图标',
+];

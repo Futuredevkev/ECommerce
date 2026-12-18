@@ -9,6 +9,7 @@
         :sections="$sections"
         :has-previous-design="$hasPreviousDesign"
         :section-types="$sectionTypes"
+        :cms-paths="$cmsPaths"
         :theme-name="$scopedThemeName"
         :channels="$channels->map(fn ($channel) => [
             'id' => $channel->id,

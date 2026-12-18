@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'simple' => 'Sederhana',
+    'undo' => 'Urungkan',
+    'redo' => 'Ulangi',
+    'elements' => 'Elemen',
+    'layers' => 'Lapisan',
+    'lock' => 'Kunci',
+    'remove' => 'Hapus',
+    'global' => 'Global',
+    'after' => 'Setelah konten',
+    'copy' => 'Salin gaya',
+    'paste' => 'Tempel gaya',
+    'reset' => 'Atur ulang',
+    'save' => 'Simpan versi',
+    'box' => 'Wadah',
+    'columns' => 'Kolom',
+    'text' => 'Teks',
+    'image' => 'Gambar',
+    'button' => 'Tombol',
+    'video' => 'Video',
+    'products' => 'Produk',
+    'carousel' => 'Karosel',
+    'space' => 'Spasi',
+    'icon' => 'Ikon',
+];

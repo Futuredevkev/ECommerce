@@ -18,6 +18,7 @@ use Webkul\Theme\SectionPlacement;
 use Webkul\Theme\Sections\NativeLayout;
 use Webkul\Theme\SectionSchema;
 use Webkul\Theme\StorefrontTemplates;
+use Webkul\Theme\Studio;
 use Webkul\Theme\TemplatePhoto;
 
 class SectionRepository extends Repository
@@ -1010,6 +1011,12 @@ class SectionRepository extends Repository
      */
     protected function scopeStructuredImages(Section $section, array $options): array
     {
+        if ($section->type === 'native_layout') {
+            $directory = $this->mediaDirectory($section).'/';
+            $options['studio'] = Studio::clean($options['studio'] ?? [], $directory);
+            $options['studio_versions'] = Studio::versions($options['studio_versions'] ?? [], $directory);
+        }
+
         $fields = match ($section->type) {
             'brand' => ['logo', 'favicon'],
             'hero' => ['image'],

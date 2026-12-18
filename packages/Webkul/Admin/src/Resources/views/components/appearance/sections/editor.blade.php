@@ -1,6 +1,7 @@
 @props([
     'sections'     => [],
     'sectionTypes' => [],
+    'cmsPaths' => [],
     'hasPreviousDesign' => false,
     'themeName'    => null,
     'channels'     => [],
@@ -42,6 +43,18 @@
 
     <x-admin::form.control-group.advance.multiselect name="section-filter-multi-picker" />
 </div>
+
+@pushOnce('styles')
+    <style>
+        .studio summary { cursor:pointer; font-weight:600; padding:10px 0 }
+        .studio details { border-bottom:1px solid #94a3b844; padding-bottom:10px; margin-bottom:8px }
+        .studio button { min-height:32px; border-radius:6px; border:1px solid #94a3b855; padding:4px 8px }
+        .studio :disabled { opacity:.55 }
+        .studio button:hover, .studio [aria-pressed=true], button.secondary-button[aria-pressed=true] { background:#1d4ed8; color:white }
+        .studio :is(select,textarea,input:not([type=checkbox])) { min-width:0; width:100%; border:1px solid #94a3b888; min-height:34px; border-radius:5px; padding:4px }
+        .studio option { color:#14213d; background:white }
+    </style>
+@endPushOnce
 
 @pushOnce('scripts')
     <script
@@ -140,7 +153,7 @@
                                     type="button"
                                     class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition-all hover:bg-blue-700"
                                     :title="@js(trans('admin::app.appearance.sections.index.create-btn'))"
-                                    @click="openCreate"
+                                    v-if="!studioOpen" @click="openCreate"
                                 >
                                     {{-- Drawn rather than set as a glyph, so it sits dead centre in the circle. --}}
                                     <svg
@@ -165,7 +178,14 @@
                             </span>
                         </div>
 
-                        <div class="min-h-0 flex-1 overflow-y-auto">
+                        <div v-if="canEdit && sectionTypes.some(type => type.code === 'native_layout')" class="flex gap-2 p-2">
+                            <button type="button" class="secondary-button" :aria-pressed="! studioOpen" :disabled="isBusy" @click="closeStudio" v-text="labels.simple"></button>
+                            <button type="button" class="secondary-button" :aria-pressed="studioOpen" :disabled="isBusy" @click="openStudio">@lang('admin::storefront.advanced-options')</button>
+                        </div>
+
+                        @include('admin::components.appearance.sections.studio')
+
+                        <div v-show="!studioOpen" class="min-h-0 flex-1 overflow-y-auto">
                             <draggable
                                 class="flex flex-col"
                                 ghost-class="draggable-ghost"
@@ -319,7 +339,7 @@
                                         : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-950'"
                                     v-for="option in devices"
                                     :key="option.key"
-                                    @click="device = option.key"
+                                    @click="device = option.key; studioWidth = null"
                                     v-text="option.label"
                                 ></button>
 
@@ -351,6 +371,12 @@
                                 @change="pagePath = $event.target.value; previewPage()"
                             >
                                 <option value="">@lang('admin::storefront.area-home')</option>
+                                @foreach (['search', 'compare', 'contact-us', 'checkout/cart', 'customer/login', 'customer/register', 'customer/forgot-password', ...array_keys(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::SCREENS)] as $path)
+                                    <option value="/{{ $path }}">/{{ $path }}</option>
+                                @endforeach
+                                @foreach ($cmsPaths as $slug)
+                                    <option v-pre value="/page/{{ $slug }}">/page/{{ $slug }}</option>
+                                @endforeach
                                 <option value="/customer/account">@lang('shop::app.layouts.my-account')</option>
                                 <option value="/customer/account/addresses">@lang('shop::app.customers.account.addresses.index.title')</option>
                                 <option value="/customer/account/addresses/empty">@lang('shop::app.customers.account.addresses.index.title') (@lang('shop::app.customers.account.addresses.index.empty-address'))</option>
@@ -391,6 +417,7 @@
                                 <iframe
                                     class="border-0 bg-white"
                                     ref="preview"
+                                    title="@lang('admin::storefront.preview')"
                                     :key="frameUrl"
                                     :src="frameUrl"
                                     :style="frameStyle"
@@ -548,8 +575,12 @@
 
 
     <script type="module">
+        @include('admin::components.appearance.sections.studio-script')
+
         app.component('v-section-editor', {
             template: '#v-section-editor-template',
+
+            mixins: [studio],
 
             props: [
                 'sections',
@@ -687,7 +718,7 @@
                  * way it would on the device rather than the way it fits the panel.
                  */
                 frameWidth() {
-                    return { desktop: 1440, tablet: 768, mobile: 390 }[this.device];
+                    return (this.studioOpen && this.studioWidth) || { desktop: 1440, tablet: 768, mobile: 390 }[this.device];
                 },
 
                 /**
@@ -769,6 +800,7 @@
                 async select(section) {
                     await this.saveDraft();
 
+                    this.closeStudio();
                     this.activeId = section.id;
 
                     this.active = section;
@@ -985,6 +1017,7 @@
                     }
 
                     this.previewRetries = 0;
+                    this.bindStudio();
 
                     this.focusInPreview(this.isPanelOpen ? this.activeId : null);
                 },
@@ -1247,6 +1280,10 @@
 
                     this.runOnAll(this.discardUrl)
                         .then(() => {
+                            if (this.studioOpen) {
+                                this.closeStudio();
+                            }
+
                             if (
                                 this.isPanelOpen
                                 && active
@@ -1377,7 +1414,8 @@
 
                     const url = new URL(this.previewUrl, window.location.origin);
                     const base = url.pathname.slice(0, url.pathname.lastIndexOf('/') + 1);
-                    url.pathname = base + path;
+                    const screens = @js(array_keys(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::SCREENS));
+                    url.pathname = base + (screens.includes(path) ? 'appearance-preview/screen/' : '') + path;
                     url.searchParams.set('design_preview', '1');
                     const changed = this.pagePreviewUrl !== url.href;
                     this.pagePreviewUrl = url.href;

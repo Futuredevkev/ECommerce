@@ -1100,7 +1100,9 @@
                 },
 
                 mounted() {
-                    this.getOrderItems();
+                    @unless (request()->routeIs('shop.appearance.preview_screen'))
+                        this.getOrderItems();
+                    @endunless
                 },
 
                 methods: {

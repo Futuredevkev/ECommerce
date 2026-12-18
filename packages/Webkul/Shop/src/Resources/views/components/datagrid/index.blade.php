@@ -143,7 +143,9 @@
             },
 
             mounted() {
-                this.boot();
+                @unless (request()->routeIs('shop.appearance.preview_screen'))
+                    this.boot();
+                @endunless
             },
 
             methods: {

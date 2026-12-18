@@ -206,7 +206,11 @@
                 },
 
                 mounted() {
-                    this.getCart();
+                    @if (request()->routeIs('shop.appearance.preview_screen'))
+                        this.cart = { is_guest: true, items: [], have_stockable_items: true, formatted_sub_total: '—', formatted_grand_total: '—' };
+                    @else
+                        this.getCart();
+                    @endif
                 },
 
                 methods: {

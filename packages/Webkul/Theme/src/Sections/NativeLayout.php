@@ -8,6 +8,7 @@ use Webkul\Theme\Repositories\SectionRepository;
 use Webkul\Theme\SectionAppearance;
 use Webkul\Theme\SectionPlacement;
 use Webkul\Theme\SectionSchema;
+use Webkul\Theme\Studio;
 
 class NativeLayout extends SectionType
 {
@@ -362,6 +363,14 @@ class NativeLayout extends SectionType
         })->all();
 
         $layout['cards_appearance'] = $this->sanitizeAppearance('cards', $options['cards_appearance'] ?? []);
+
+        if ($layers = Studio::clean($options['studio'] ?? [])) {
+            $layout['studio'] = $layers;
+        }
+
+        if ($versions = Studio::versions($options['studio_versions'] ?? [])) {
+            $layout['studio_versions'] = $versions;
+        }
 
         return $layout;
     }

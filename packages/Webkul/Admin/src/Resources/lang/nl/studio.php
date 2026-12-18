@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'simple' => 'Eenvoudig',
+    'undo' => 'Ongedaan maken',
+    'redo' => 'Opnieuw',
+    'elements' => 'Elementen',
+    'layers' => 'Lagen',
+    'lock' => 'Vergrendelen',
+    'remove' => 'Verwijderen',
+    'global' => 'Globaal',
+    'after' => 'Na inhoud',
+    'copy' => 'Stijl kopiëren',
+    'paste' => 'Stijl plakken',
+    'reset' => 'Herstellen',
+    'save' => 'Versie opslaan',
+    'box' => 'Container',
+    'columns' => 'Kolommen',
+    'text' => 'Tekst',
+    'image' => 'Afbeelding',
+    'button' => 'Knop',
+    'video' => 'Video',
+    'products' => 'Producten',
+    'carousel' => 'Carrousel',
+    'space' => 'Ruimte',
+    'icon' => 'Pictogram',
+];

@@ -23,8 +23,16 @@
     $sectionRepository = app(\Webkul\Theme\Repositories\SectionRepository::class);
     $channel = core()->getCurrentChannel();
     $pageDesignPreview = request()->attributes->get(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::class, false);
-    $pageBlocks = $sectionRepository->pageBlocks($channel->id, $channel->theme ?: config('themes.shop-default'), app()->getLocale(), request()->decodedPath());
+    $designPath = \Webkul\Shop\Http\Middleware\PreviewStorefrontPage::path();
+    $pageBlocks = $sectionRepository->pageBlocks($channel->id, $channel->theme ?: config('themes.shop-default'), app()->getLocale(), request()->routeIs('shop.appearance.preview_screen') ? $designPath : request()->decodedPath());
     $nativeLayout = app(\Webkul\Theme\Sections\NativeLayout::class)->current();
+    $studioPath = match ($storefrontArea) {
+        'not_found' => '/appearance-preview/not-found',
+        'maintenance' => '/appearance-preview/maintenance',
+        default => request()->routeIs('shop.appearance.preview') ? '/' : '/'.trim($designPath, '/'),
+    };
+    $studio = collect($nativeLayout['studio'] ?? [])->whereIn('path', ['*', $studioPath])->sortBy(fn ($layer) => $layer['path'] !== '*');
+    $studioGroups = $studio->reject(fn ($layer) => isset(\Webkul\Theme\Studio::TARGETS[$layer['type']]))->groupBy('parent');
     $areaAppearance = $nativeLayout[$storefrontArea.'_appearance'] ?? [];
     $areaBlocks = collect($pageBlocks->get($storefrontArea, []));
     $beforeAreaBlocks = $areaBlocks->filter(fn ($section) => ($section->options['placement_position'] ?? 'default') === 'before')->values();
@@ -129,6 +137,20 @@
 
         @stack('styles')
 
+        @if ($studio->isNotEmpty())
+            <style>
+                @keyframes studio-fade { from { opacity: 0 } }
+                @keyframes studio-rise { from { translate: 0 12px } }
+                .studio-stage, .studio-group { display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; overflow: clip }
+                .studio-stage [data-layer] { min-width: 0; max-width: 100%; overflow-wrap: anywhere; box-sizing: border-box; overflow: clip }
+                .studio-stage :is(video,img) { max-width: 100% }
+                .studio-stage [data-kind=columns] { grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)) }
+                .studio-stage [data-kind=space] { height: 48px }
+                [data-product-grid] > * { min-width: 0 }
+                {!! \Webkul\Theme\Studio::css($studio->values()->all()) !!}
+            </style>
+        @endif
+
         <style>
             {!! core()->getConfigData('general.content.custom_scripts.custom_css') !!}
         </style>
@@ -208,6 +230,8 @@
                 data-section-weight="{{ $areaAppearance['section_weight'] ?? 'default' }}"
                 @style(\Webkul\Theme\SectionAppearance::style($areaAppearance))
             >
+                @include('shop::home.studio', ['after' => false])
+
                 @if ($beforeAreaBlocks->isNotEmpty())
                     @include('shop::home.sections.placement', ['blocks' => $beforeAreaBlocks])
                 @endif
@@ -227,6 +251,8 @@
                 @if ($afterAreaBlocks->isNotEmpty())
                     @include('shop::home.sections.placement', ['blocks' => $afterAreaBlocks])
                 @endif
+
+                @include('shop::home.studio', ['after' => true])
 
                 {{ $storefrontAfter ?? '' }}
             </main>

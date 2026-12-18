@@ -240,7 +240,11 @@
                 },
 
                 mounted() {
-                    this.get();
+                    @if (request()->routeIs('shop.appearance.preview_screen'))
+                        this.isLoading = false;
+                    @else
+                        this.get();
+                    @endif
                 },
 
                 methods: {

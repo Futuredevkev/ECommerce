@@ -9,6 +9,7 @@ use Webkul\Shop\Http\Controllers\HomeController;
 use Webkul\Shop\Http\Controllers\PageController;
 use Webkul\Shop\Http\Controllers\ProductController;
 use Webkul\Shop\Http\Controllers\ProductsCategoriesProxyController;
+use Webkul\Shop\Http\Controllers\ScreenPreviewController;
 use Webkul\Shop\Http\Controllers\SearchController;
 use Webkul\Shop\Http\Controllers\SitemapController;
 use Webkul\Shop\Http\Controllers\SubscriptionController;
@@ -78,6 +79,11 @@ Route::get('/', [HomeController::class, 'index'])
 Route::get('appearance-preview', [HomeController::class, 'preview'])
     ->middleware('preview')
     ->name('shop.appearance.preview');
+
+Route::get('appearance-preview/screen/{screen}', ScreenPreviewController::class)
+    ->where('screen', '.*')
+    ->middleware(PreviewStorefrontPage::class)
+    ->name('shop.appearance.preview_screen');
 
 Route::get('appearance-preview/not-found', [HomeController::class, 'previewNotFound'])
     ->middleware(PreviewStorefrontPage::class)

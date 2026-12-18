@@ -16,6 +16,49 @@ use Webkul\Theme\StorefrontTemplates;
 class PreviewStorefrontPage
 {
     /**
+     * Screens whose live routes require private records or a populated cart.
+     */
+    public const SCREENS = [
+        'customer/reset-password' => 'customers.reset-password',
+        'customer/account/orders/view' => 'customers.account.orders.view',
+        'customer/account/rma/create' => 'customers.account.rma.create',
+        'customer/account/rma/view' => 'customers.account.rma.view',
+        'customer/account/orders/withdraw' => 'customers.account.eu-withdrawals.form',
+        'customer/account/withdrawals' => 'customers.account.eu-withdrawals.confirmation',
+        'withdraw/create' => 'eu-withdrawals.form',
+        'withdraw/confirmation' => 'eu-withdrawals.confirmation',
+        'checkout/onepage' => 'checkout.onepage.index',
+        'customer/account/profile' => 'customers.account.profile.index',
+        'customer/account/profile/edit' => 'customers.account.profile.edit',
+        'customer/account/orders' => 'customers.account.orders.index',
+        'customer/account/wishlist' => 'customers.account.wishlist.index',
+        'customer/account/downloadable-products' => 'customers.account.downloadable-products.index',
+        'customer/account/reviews' => 'customers.account.reviews.index',
+        'customer/account/rma' => 'customers.account.rma.index',
+        'customer/account/gdpr' => 'customers.account.gdpr.index',
+        'customer/account/your-cookie-consent-preferences' => 'components.layouts.cookie.consent',
+    ];
+
+    /**
+     * Match customer-specific URLs to a reusable screen without storing identifiers or tokens.
+     */
+    public static function path(): string
+    {
+        return match (request()->route()?->getName()) {
+            'shop.appearance.preview_screen' => request()->route('screen'),
+            'shop.customers.reset_password.create' => 'customer/reset-password',
+            'shop.customers.account.orders.view' => 'customer/account/orders/view',
+            'shop.customers.account.addresses.edit' => 'customer/account/addresses/edit',
+            'shop.customers.account.rma.view' => 'customer/account/rma/view',
+            'shop.customers.account.eu_withdrawal.create' => 'customer/account/orders/withdraw',
+            'shop.customers.account.eu_withdrawal.show' => 'customer/account/withdrawals',
+            'shop.eu_withdrawal.guest.create' => 'withdraw/create',
+            'shop.eu_withdrawal.guest.confirmation' => 'withdraw/confirmation',
+            default => request()->decodedPath(),
+        };
+    }
+
+    /**
      * Carry the authorized page's channel, locale and theme into its catalog requests.
      */
     public static function catalogQuery(): array

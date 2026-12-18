@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'simple' => 'Basit',
+    'undo' => 'Geri al',
+    'redo' => 'Yinele',
+    'elements' => 'Öğeler',
+    'layers' => 'Katmanlar',
+    'lock' => 'Kilitle',
+    'remove' => 'Sil',
+    'global' => 'Genel',
+    'after' => 'İçerikten sonra',
+    'copy' => 'Stili kopyala',
+    'paste' => 'Stili yapıştır',
+    'reset' => 'Sıfırla',
+    'save' => 'Sürümü kaydet',
+    'box' => 'Kapsayıcı',
+    'columns' => 'Sütunlar',
+    'text' => 'Metin',
+    'image' => 'Resim',
+    'button' => 'Düğme',
+    'video' => 'Video',
+    'products' => 'Ürünler',
+    'carousel' => 'Döngü',
+    'space' => 'Boşluk',
+    'icon' => 'Simge',
+];
