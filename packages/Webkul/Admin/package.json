@@ -11,8 +11,8 @@
     "test:e2e:debug": "playwright test --config=tests/e2e-pw/playwright.config.ts --debug",
     "test:e2e:report": "playwright show-report tests/e2e-pw/playwright-report",
     "typecheck": "tsc --noEmit --project tests/e2e-pw/tsconfig.json",
-    "format": "prettier --write tests/e2e-pw",
-    "format:check": "prettier --check tests/e2e-pw"
+    "format": "prettier --ignore-path tests/e2e-pw/.gitignore --write tests/e2e-pw",
+    "format:check": "prettier --ignore-path tests/e2e-pw/.gitignore --check tests/e2e-pw"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.1",

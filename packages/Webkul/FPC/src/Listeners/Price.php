@@ -2,7 +2,7 @@
 
 namespace Webkul\FPC\Listeners;
 
-use Spatie\ResponseCache\Facades\ResponseCache;
+use Webkul\FPC\PageCache;
 
 class Price extends Product
 {
@@ -28,7 +28,7 @@ class Price extends Product
             is_null($productIds)
             || count($productIds) > self::PER_PRODUCT_FORGET_LIMIT
         ) {
-            ResponseCache::clear();
+            PageCache::clear();
 
             return;
         }

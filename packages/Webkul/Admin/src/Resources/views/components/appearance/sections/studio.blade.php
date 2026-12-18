@@ -59,7 +59,7 @@
                     </label>
                     <label v-if="!layer.parent"><input type="checkbox" :checked="layer.after" @change="patch({after:$event.target.checked})"> @{{ labels.after }}</label>
                     <label>@{{ label('text') }}
-                        <textarea maxlength="2000" :value="layer.text" @change="patch({text:$event.target.value})"></textarea>
+                        <textarea v-memo="[layer]" maxlength="2000" :value="layer.text" @change="patch({text:$event.target.value})"></textarea>
                     </label>
                     <label v-if="['image','video'].includes(layer.type)">@{{ label(layer.type) }}
                         <input type="file" :accept="layer.type === 'image' ? 'image/jpeg,image/png,image/webp' : 'video/mp4,video/webm'" @change="uploadLayer($event.target)">
@@ -87,7 +87,7 @@
                         </label>
                     </template>
                     <label v-if="layer.type === 'button'">URL
-                        <input type="text" placeholder="/…" :value="layer.url" @change="setUrl($event.target)">
+                        <input v-memo="[layer]" type="text" placeholder="/…" :value="layer.url" @change="setUrl($event.target)">
                     </label>
                 </template>
                 <div class="flex flex-wrap gap-1">
@@ -99,7 +99,7 @@
                     <button type="button" :disabled="!clipboard" @click="pasteStyle">@{{ labels.paste }}</button>
                     <button type="button" @click="patch({[breakpoint]:{}})">↺ @{{ labels.reset }}</button>
                 </div>
-                <label v-for="(rule,key) in properties[layer.type]" :key="key" class="grid grid-cols-2 items-center gap-2">
+                <label v-for="(rule,key) in properties[layer.type]" :key="key" v-memo="[layer, breakpoint]" class="grid grid-cols-2 items-center gap-2">
                     <span>@{{ label(key) }} @{{ ['x','width','opacity'].includes(key) ? '%' : '' }}</span>
                     <select v-if="Array.isArray(rule) && typeof rule[0] === 'string'" :value="layer[breakpoint][key] ?? ''" @change="property(key,$event.target.value)">
                         <option value="">—</option>
@@ -118,7 +118,7 @@
         </template>
         <label class="mt-2 flex items-center gap-2">
             @lang('admin::storefront.preview') (px)
-            <input type="number" min="320" max="2560" :value="frameWidth" style="width:6rem"
+            <input v-memo="[frameWidth]" type="number" min="320" max="2560" :value="frameWidth" style="width:6rem"
                 @change="studioWidth = Math.min(2560, Math.max(320, Number($event.target.value)))">
         </label>
         <details :open="!layer">

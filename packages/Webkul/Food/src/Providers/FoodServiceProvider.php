@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Spatie\ResponseCache\Facades\ResponseCache;
 use Webkul\Core\Contracts\Channel;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
 use Webkul\Core\Repositories\CoreConfigRepository;
@@ -146,6 +145,5 @@ class FoodServiceProvider extends ServiceProvider
         Event::listen('checkout.order.save.after', OrderFulfillment::class.'@afterOrder');
         Event::listen('sales.order.cancel.after', OrderFulfillment::class.'@afterCancellation');
         Event::listen('checkout.cart.validate.items.after', OrderFulfillment::class.'@refreshQuote');
-        Event::listen('food.menu.update.after', fn () => ResponseCache::clear());
     }
 }

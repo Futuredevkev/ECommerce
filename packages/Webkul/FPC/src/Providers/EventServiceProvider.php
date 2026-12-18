@@ -14,6 +14,7 @@ use Webkul\FPC\Listeners\Refund;
 use Webkul\FPC\Listeners\Review;
 use Webkul\FPC\Listeners\Section;
 use Webkul\FPC\Listeners\URLRewrite;
+use Webkul\FPC\PageCache;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -116,6 +117,10 @@ class EventServiceProvider extends ServiceProvider
         /**
          * Core events.
          */
+        'food.menu.update.after' => [
+            [PageCache::class, 'clear'],
+        ],
+
         'core.channel.update.after' => [
             [Channel::class, 'afterUpdate'],
         ],

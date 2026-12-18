@@ -2,7 +2,7 @@
 
 namespace Webkul\FPC\Listeners;
 
-use Spatie\ResponseCache\Facades\ResponseCache;
+use Webkul\FPC\PageCache;
 
 class CoreConfig
 {
@@ -13,6 +13,6 @@ class CoreConfig
      */
     public function afterUpdate()
     {
-        ResponseCache::clear();
+        PageCache::clear();
     }
 }

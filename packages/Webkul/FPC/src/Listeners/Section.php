@@ -2,8 +2,8 @@
 
 namespace Webkul\FPC\Listeners;
 
-use Spatie\ResponseCache\Facades\ResponseCache;
 use Webkul\FPC\Concerns\ForgetsPages;
+use Webkul\FPC\PageCache;
 use Webkul\Theme\Repositories\SectionRepository;
 use Webkul\Theme\SectionPlacement;
 
@@ -59,7 +59,7 @@ class Section
     protected function forget($section): void
     {
         if ($this->affectsSharedPages($section)) {
-            ResponseCache::clear();
+            PageCache::clear();
 
             return;
         }

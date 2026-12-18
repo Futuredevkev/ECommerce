@@ -2,7 +2,7 @@
 
 namespace Webkul\FPC\Listeners;
 
-use Spatie\ResponseCache\Facades\ResponseCache;
+use Webkul\FPC\PageCache;
 
 class Channel
 {
@@ -14,6 +14,6 @@ class Channel
      */
     public function afterUpdate($channel)
     {
-        ResponseCache::clear();
+        PageCache::clear();
     }
 }

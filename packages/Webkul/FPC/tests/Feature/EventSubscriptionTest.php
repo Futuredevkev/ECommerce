@@ -12,6 +12,7 @@ use Webkul\FPC\Listeners\Refund;
 use Webkul\FPC\Listeners\Review;
 use Webkul\FPC\Listeners\Section;
 use Webkul\FPC\Listeners\URLRewrite;
+use Webkul\FPC\PageCache;
 
 // ============================================================================
 // Listener Registration
@@ -22,6 +23,7 @@ it('should subscribe the page cache to the event', function (string $event, stri
 
     expect($registered)->toContain([$listener, $method]);
 })->with([
+    'food menu changed' => ['food.menu.update.after', PageCache::class, 'clear'],
     'product created' => ['catalog.product.create.after', Product::class, 'afterCreate'],
     'product updated' => ['catalog.product.update.after', Product::class, 'afterUpdate'],
     'product deleted' => ['catalog.product.delete.before', Product::class, 'beforeDelete'],
