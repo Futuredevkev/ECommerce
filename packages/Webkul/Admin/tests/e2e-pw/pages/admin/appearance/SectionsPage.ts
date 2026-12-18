@@ -302,27 +302,35 @@ export class SectionsPage extends BasePage {
         await expect(row).toHaveCount(0);
     }
 
-    async openTemplates(): Promise<void> {
-        await this.page
-            .getByText("Store templates and publication history", {
-                exact: true,
-            })
-            .click();
-    }
-
-    async applyTemplate(template: string): Promise<void> {
-        await this.openTemplates();
-        const applied = this.page.waitForResponse(
-            (response) =>
-                new URL(response.url()).pathname.endsWith(
-                    "/sections/templates",
-                ) && response.request().method() === "POST",
+    async stageDesign(template: string): Promise<void> {
+        const gallery = await this.page.context().newPage();
+        try {
+            await gallery.goto("/admin/appearance/themes");
+            const card = gallery.locator(`[data-design="${template}"]`);
+            await expect(card.getByRole("img")).toBeVisible();
+            const preview = gallery.waitForEvent("popup");
+            await card.getByRole("link", { name: /Preview/ }).click();
+            const demo = await preview;
+            await expect(demo.locator("[data-cover] img")).toBeVisible();
+            await demo.close();
+        } finally {
+            await gallery.close();
+        }
+        const cookies = await this.page.context().cookies(this.page.url());
+        const token = cookies.find((cookie) => cookie.name === "XSRF-TOKEN");
+        if (!token) {
+            throw new Error("Missing XSRF cookie for the admin session");
+        }
+        const response = await this.page.request.post(
+            "/admin/appearance/themes/default/sections/templates",
+            {
+                headers: { "X-XSRF-TOKEN": decodeURIComponent(token.value) },
+                form: { template },
+                maxRedirects: 0,
+            },
         );
-        await this.page
-            .locator(`[data-template="${template}"]`)
-            .getByRole("button", { name: "Apply as draft" })
-            .click();
-        expect((await applied).status()).toBe(302);
+        expect(response.status()).toBe(302);
+        await this.page.reload();
         await expect(this.publishAllButton).toBeEnabled();
     }
 
@@ -435,7 +443,7 @@ export class SectionsPage extends BasePage {
     }
 
     async restorePreviousDesign(): Promise<void> {
-        await this.openTemplates();
+        await this.page.getByText("Previous version", { exact: true }).click();
         await this.page
             .getByRole("checkbox", {
                 name: "Publish the previous design immediately.",

@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'Stock faible',
+    'no-stock' => 'Épuisé',
+    'add-zone' => 'Ajouter une zone',
+    'select-size' => 'Choisir la taille',
+    'sizes' => 'Tailles',
+    'extras' => 'Suppléments',
+    'removable' => 'Ingrédients à retirer',
+    'without' => 'Sans',
+    'shared' => 'Groupes partagés',
+    'dishes' => 'Choisir des plats',
+    'stock' => 'Stock',
+    'search' => 'Rechercher',
+    'mixed' => 'Catalogue mixte',
     'payment-in-progress' => 'Terminez ou annulez le paiement en cours avant de modifier le panier.',
     'delivery-zones' => 'Tarifs par zone (une par ligne : US;10*,11001;4.00;10.00)',
     'size-rule' => 'Disponible uniquement avec cette taille',

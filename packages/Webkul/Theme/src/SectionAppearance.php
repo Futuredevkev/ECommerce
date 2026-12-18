@@ -204,18 +204,22 @@ class SectionAppearance
     }
 
     /**
-     * Pick the foreground with higher WCAG contrast against a solid colour.
+     * Keep readable custom text or choose the higher contrast against a solid colour.
      */
-    public static function foreground(string $color): string
+    public static function foreground(string $color, string $preferred = ''): string
     {
-        $linear = array_map(function (string $hex) {
-            $channel = hexdec($hex) / 255;
+        $background = self::luminance($color);
 
-            return $channel <= 0.04045 ? $channel / 12.92 : (($channel + 0.055) / 1.055) ** 2.4;
-        }, str_split(substr($color, 1), 2));
-        $luminance = $linear[0] * 0.2126 + $linear[1] * 0.7152 + $linear[2] * 0.0722;
+        if ($preferred !== '') {
+            $text = self::luminance($preferred);
+            $contrast = (max($background, $text) + 0.05) / (min($background, $text) + 0.05);
 
-        return $luminance > 0.179 ? '#000000' : '#ffffff';
+            if ($contrast >= 4.5) {
+                return $preferred;
+            }
+        }
+
+        return $background > 0.179 ? '#000000' : '#ffffff';
     }
 
     /**
@@ -225,7 +229,7 @@ class SectionAppearance
     {
         $appearance = self::sanitize($options);
         $background = $appearance['section_background'];
-        $foreground = $appearance['section_foreground'] ?: ($background ? self::foreground($background) : '');
+        $foreground = $background ? self::foreground($background, $appearance['section_foreground']) : $appearance['section_foreground'];
         $font = self::FONTS[$appearance['section_font']] ?? '';
 
         return [
@@ -241,7 +245,7 @@ class SectionAppearance
     public static function elementStyle(array $appearance): array
     {
         $background = $appearance['background'];
-        $foreground = $appearance['foreground'] ?: ($background ? self::foreground($background) : '');
+        $foreground = $background ? self::foreground($background, $appearance['foreground']) : $appearance['foreground'];
         $font = self::FONTS[$appearance['font']] ?? '';
         $weight = ['regular' => 400, 'bold' => 700][$appearance['weight']] ?? '';
         $align = ['left' => 'start', 'center' => 'center', 'right' => 'end'][$appearance['align'] ?? ''] ?? '';
@@ -267,6 +271,20 @@ class SectionAppearance
     public static function elementStyleString(mixed $options, int $maximumSize = 96): string
     {
         return Arr::toCssStyles(self::elementStyle(self::sanitizeElement($options, $maximumSize)));
+    }
+
+    /**
+     * Convert a validated RGB value to relative luminance.
+     */
+    protected static function luminance(string $color): float
+    {
+        $linear = array_map(function (string $hex) {
+            $channel = hexdec($hex) / 255;
+
+            return $channel <= 0.04045 ? $channel / 12.92 : (($channel + 0.055) / 1.055) ** 2.4;
+        }, str_split(substr($color, 1), 2));
+
+        return $linear[0] * 0.2126 + $linear[1] * 0.7152 + $linear[2] * 0.0722;
     }
 
     /**

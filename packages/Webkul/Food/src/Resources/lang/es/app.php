@@ -1,8 +1,21 @@
 <?php
 
 return [
+    'low-stock' => 'Stock bajo',
+    'no-stock' => 'Sin stock',
+    'add-zone' => 'Agregar zona',
+    'select-size' => 'Elegí el tamaño primero',
+    'sizes' => 'Tamaños',
+    'extras' => 'Extras opcionales',
+    'removable' => 'Ingredientes que se pueden quitar',
+    'without' => 'Sin',
+    'shared' => 'Grupos compartidos',
+    'dishes' => 'Elegir platos',
+    'stock' => 'Existencias',
+    'search' => 'Buscar',
+    'mixed' => 'Catálogo mixto',
     'payment-in-progress' => 'Completá o cancelá el pago en curso antes de editar el carrito.',
-    'delivery-zones' => 'Tarifas por zona (una por línea: UY;11*,11200;120.00;500.00)',
+    'delivery-zones' => 'Zonas de reparto',
     'size-rule' => 'Disponible solo con este tamaño',
     'invalid-size-rule' => 'Elegí un extra disponible para el tamaño seleccionado.',
     'menu-hours' => 'Horario del menú',

@@ -16,6 +16,7 @@ use Webkul\Core\Contracts\Channel;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Core\Repositories\LocaleRepository;
+use Webkul\Food\Repositories\IngredientRepository;
 use Webkul\Food\Repositories\ModifierGroupRepository;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Theme\Repositories\SectionRepository;
@@ -35,6 +36,7 @@ class CommercialStorefrontDemoSeeder extends Seeder
         CoreConfigRepository $configuration,
         SectionRepository $sections,
         ModifierGroupRepository $modifiers,
+        IngredientRepository $ingredients,
     ): void {
         if (! app()->environment('testing')) {
             throw new LogicException('The storefront demos require APP_ENV=testing.');
@@ -76,7 +78,7 @@ class CommercialStorefrontDemoSeeder extends Seeder
             }
 
             $published = $channel
-                ? $sections->findOneOfType('brand', $channel->id, 'default', $channel->default_locale->code)
+                ? $sections->findOneOfType('brand', $channel->id, $channel->theme, $channel->default_locale->code)
                 : null;
 
             if ($published && $isRestaurant) {
@@ -105,8 +107,12 @@ class CommercialStorefrontDemoSeeder extends Seeder
                 'name' => $catalog['name'],
                 'description' => $catalog['description'],
                 'logo_alt' => $catalog['name'],
+                'home_seo' => [
+                    'meta_title' => $catalog['name'].' · '.$catalog['title'],
+                    'meta_description' => $catalog['description'],
+                ],
                 'hostname' => $hostname,
-                'theme' => 'default',
+                'theme' => $catalog['template'] ?? $code,
                 'root_category_id' => $root->id,
                 'default_locale_id' => $locale->id,
                 'base_currency_id' => $default->base_currency_id,
@@ -175,7 +181,7 @@ class CommercialStorefrontDemoSeeder extends Seeder
             }
 
             if ($isRestaurant) {
-                $this->configureRestaurant($modifiers, $pizzas);
+                $this->configureRestaurant($modifiers, $ingredients, $channel->id, $pizzas);
             }
 
             $configuration->create([
@@ -243,8 +249,8 @@ class CommercialStorefrontDemoSeeder extends Seeder
      */
     protected function publish(SectionRepository $sections, Channel $channel, Category $root, string $code, array $catalog, string $locale): void
     {
-        $theme = 'default';
-        $drafts = $sections->stageTemplate($channel->id, $theme, $catalog['template'] ?? $code, [$locale], $catalog['name']);
+        $theme = $channel->theme;
+        $drafts = $sections->stageTemplate($channel->id, $theme, $catalog['template'] ?? $code, [$locale], $catalog['name'], 'catalog');
 
         if ($code === 'forno-sur') {
             $this->stageGallery($sections, $channel, $locale, ((int) $drafts->max('sort_order')) + 1);
@@ -258,11 +264,13 @@ class CommercialStorefrontDemoSeeder extends Seeder
                     'favicon' => $sections->storeImage($section->id, $this->image($code, 'favicon.png')),
                 ],
                 'hero' => [
+                    'design' => $theme,
                     'title' => $catalog['title'],
                     'description' => $catalog['description'],
                     'link_label' => $catalog['cta'],
                     'image' => $sections->storeImage($section->id, $this->image($code, 'hero.jpg')),
                     'alt' => $catalog['hero_alt'],
+                    'focus' => $catalog['hero_focus'] ?? 50,
                     'layout' => $catalog['hero_layout'] ?? $options['layout'],
                 ],
                 'category_carousel' => ['title' => $catalog['categories_title'], 'filters' => ['parent_id' => [$root->id], 'sort' => 'asc', 'limit' => 8]],
@@ -286,17 +294,29 @@ class CommercialStorefrontDemoSeeder extends Seeder
     /**
      * Make Forno Sur reproducible after a fresh test installation.
      */
-    protected function configureRestaurant(ModifierGroupRepository $modifiers, array $pizzas): void
+    protected function configureRestaurant(ModifierGroupRepository $modifiers, IngredientRepository $ingredients, int $channelId, array $pizzas): void
     {
+        $balances = [];
+
+        foreach (['Mozzarella' => 32, 'Hongos asados' => 4, 'Miel picante' => 12, 'Aceitunas' => 0] as $label => $stock) {
+            $attributes = ['channel_id' => $channelId, 'name' => $label];
+            $balances[$label] = ($ingredients->findWhere($attributes)->first() ?? $ingredients->create($attributes + ['stock' => $stock]))->id;
+        }
+
         foreach ([
             ['Tamaños Forno Sur', 1, 1, [
                 ['Personal · 25 cm', 0],
                 ['Familiar · 32 cm', 4],
             ]],
             ['Extras Forno Sur', 0, 3, [
-                ['Fior di latte extra', 2],
-                ['Hongos asados', 2],
-                ['Miel picante', 1],
+                ['Fior di latte extra', 2, 'Mozzarella'],
+                ['Hongos asados', 2, 'Hongos asados'],
+                ['Miel picante', 1, 'Miel picante'],
+                ['Aceitunas', 1, 'Aceitunas'],
+            ]],
+            ['Ingredientes opcionales Forno Sur', 0, 2, [
+                ['Sin albahaca', 0, null, true],
+                ['Sin orégano', 0, null, true],
             ]],
         ] as [$name, $minimum, $maximum, $choices]) {
             if ($modifiers->findOneByField('name', $name)) {
@@ -311,6 +331,9 @@ class CommercialStorefrontDemoSeeder extends Seeder
                     'id' => (string) Str::uuid(),
                     'label' => $choice[0],
                     'price' => $choice[1],
+                    'ingredient_id' => $balances[$choice[2] ?? ''] ?? null,
+                    'ingredient_units' => isset($choice[2]) ? 1 : 0,
+                    'removable' => $choice[3] ?? false,
                     'active' => true,
                 ], $choices),
             ], $pizzas);
@@ -324,7 +347,7 @@ class CommercialStorefrontDemoSeeder extends Seeder
     {
         $gallery = $sections->create([
             'channel_id' => $channel->id,
-            'theme_code' => 'default',
+            'theme_code' => $channel->theme,
             'type' => 'image_carousel',
             'name' => 'Fotos del horno',
             'status' => false,

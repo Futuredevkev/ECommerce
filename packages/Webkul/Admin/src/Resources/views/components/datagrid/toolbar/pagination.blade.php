@@ -56,6 +56,8 @@
 
                     <input
                         type="text"
+                        inputmode="numeric"
+                        aria-label="@lang('admin::app.components.datagrid.toolbar.page-number')"
                         class="inline-flex min-h-9.5 max-w-10 appearance-none items-center justify-center gap-x-1 rounded-md border bg-white px-3 py-1.5 text-center leading-6 text-gray-600 transition-all marker:shadow-sm hover:border-gray-400 focus:border-gray-400 focus:outline-hidden dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400"
                         :value="available.meta.current_page"
                         @change="changePage(parseInt($event.target.value))"
@@ -72,19 +74,25 @@
                     </div>
 
                     <div class="flex items-center gap-1">
-                        <div
+                        <button
+                            type="button"
+                            aria-label="@lang('admin::app.components.datagrid.toolbar.previous-page')"
+                            :disabled="available.meta.current_page <= 1"
                             class="inline-flex w-full max-w-max cursor-pointer appearance-none items-center justify-between gap-x-1 rounded-md border border-transparent p-1.5 text-center text-gray-600 transition-all marker:shadow-sm hover:bg-gray-200 active:border-gray-300 dark:text-gray-300 dark:hover:bg-gray-800"
                             @click="changePage('previous')"
                         >
                             <span class="icon-sort-left rtl:icon-sort-right text-2xl"></span>
-                        </div>
+                        </button>
 
-                        <div
+                        <button
+                            type="button"
+                            aria-label="@lang('admin::app.components.datagrid.toolbar.next-page')"
+                            :disabled="available.meta.current_page >= available.meta.last_page"
                             class="inline-flex w-full max-w-max cursor-pointer appearance-none items-center justify-between gap-x-1 rounded-md border border-transparent p-1.5 text-center text-gray-600 transition-all marker:shadow-sm hover:bg-gray-200 active:border-gray-300 dark:text-gray-300 dark:hover:bg-gray-800"
                             @click="changePage('next')"
                         >
                             <span class="icon-sort-right rtl:icon-sort-left text-2xl"></span>
-                        </div>
+                        </button>
                     </div>
                 </div>
             </template>

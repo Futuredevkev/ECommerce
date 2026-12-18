@@ -58,7 +58,6 @@ class SectionController extends Controller
             'channels' => core()->getAllChannels(),
             'locales' => $channel->locales,
             'sections' => $this->editableSections($code, $channel->id),
-            'templates' => app(StorefrontTemplates::class)->catalog($code),
             'hasPreviousDesign' => $this->sectionRepository->hasPreviousDesign($channel->id, $code),
             'sectionTypes' => $this->sectionSchema->types($code)
                 ->map(fn (SectionType $type) => $type->toArray())
@@ -308,8 +307,7 @@ class SectionController extends Controller
      */
     public function applyTemplate(string $code, StorefrontTemplates $templates): RedirectResponse
     {
-        abort_unless(bouncer()->hasPermission('appearance.sections.create'), 403);
-
+        $this->themeOrFail($code);
         $channel = $this->customizableChannel($code);
         $validated = request()->validate([
             'template' => ['required', Rule::in(['blank', ...array_keys($templates->catalog($code))])],

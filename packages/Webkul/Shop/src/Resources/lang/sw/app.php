@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Nenda kwenye maudhui makuu',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'Barua ya kubadilisha nenosiri imetumwa tayari.',

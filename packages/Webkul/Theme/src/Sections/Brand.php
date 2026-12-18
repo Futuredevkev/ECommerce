@@ -6,6 +6,7 @@ use Webkul\Core\Contracts\Channel;
 use Webkul\Theme\Repositories\SectionRepository;
 use Webkul\Theme\SectionAppearance;
 use Webkul\Theme\SectionSchema;
+use Webkul\Theme\StorefrontTemplates;
 
 class Brand extends SectionType
 {
@@ -129,6 +130,7 @@ class Brand extends SectionType
     public function sanitize(array $options): array
     {
         return [
+            'design' => is_string($options['design'] ?? null) && isset(StorefrontTemplates::DESIGNS[$options['design']]) ? $options['design'] : '',
             'logo' => $this->uploadedImage($options['logo'] ?? null),
             'favicon' => $this->uploadedImage($options['favicon'] ?? null),
             'palette' => in_array($options['palette'] ?? null, array_keys(self::PALETTES), true) ? $options['palette'] : '',

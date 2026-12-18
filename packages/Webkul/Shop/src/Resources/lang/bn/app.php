@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'মূল বিষয়বস্তুতে যান',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'ইতিমধ্যেই পাসওয়ার্ড রিসেট মেল পাঠানো হয়েছে।',

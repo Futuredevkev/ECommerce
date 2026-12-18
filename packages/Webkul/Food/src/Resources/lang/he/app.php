@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'מלאי נמוך',
+    'no-stock' => 'אזל המלאי',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'השלימו או בטלו את התשלום שבביצוע לפני עריכת העגלה.',
     'delivery-zones' => 'תעריפי אזורים (אחד בשורה: US;10*,11001;4.00;10.00)',
     'size-rule' => 'זמין רק בגודל הזה',

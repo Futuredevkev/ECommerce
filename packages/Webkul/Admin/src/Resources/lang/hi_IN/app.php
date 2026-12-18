@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'क्रमबद्ध करें',
                 'of' => 'का',
                 'per-page' => 'प्रति पृष्ठ',
+                'page-number' => 'पृष्ठ',
+                'previous-page' => 'पिछला',
+                'next-page' => 'अगला',
                 'results' => ':total परिणाम',
                 'selected' => ':total चयनित',
 

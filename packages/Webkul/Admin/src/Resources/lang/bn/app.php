@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'সাজান',
                 'of' => 'এর',
                 'per-page' => 'প্রতি পৃষ্ঠা',
+                'page-number' => 'পৃষ্ঠা',
+                'previous-page' => 'আগের',
+                'next-page' => 'পরবর্তী',
                 'results' => ':total ফলাফল',
                 'selected' => ':total নির্বাচিত',
 

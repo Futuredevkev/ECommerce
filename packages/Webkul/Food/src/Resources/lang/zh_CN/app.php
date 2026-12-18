@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => '库存不足',
+    'no-stock' => '缺货',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => '请完成或取消正在进行的付款，再编辑购物车。',
     'delivery-zones' => '分区运费（每行一条：US;10*,11001;4.00;10.00）',
     'size-rule' => '仅此规格可用',

@@ -3,12 +3,14 @@
 namespace Webkul\Admin\Http\Controllers\Appearance;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 use Prettus\Repository\Events\RepositoryEntityUpdated;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Core\Contracts\Channel;
 use Webkul\Core\Repositories\ChannelRepository;
+use Webkul\Theme\Repositories\SectionRepository;
 use Webkul\Theme\ThemeCatalog;
 
 class ThemeController extends Controller
@@ -61,7 +63,11 @@ class ThemeController extends Controller
             ->filter(fn ($row) => $row['customizations'] > 0)
             ->values();
 
-        return new JsonResponse(['impact' => $impact]);
+        $configured = collect(request()->input('channel_ids'))
+            ->filter(fn ($id) => $this->themeCatalog->sectionCount((int) $id, $code) > 0)
+            ->values();
+
+        return new JsonResponse(['impact' => $impact, 'configured' => $configured]);
     }
 
     /**
@@ -83,9 +89,18 @@ class ThemeController extends Controller
 
         $channels = $this->channelRepository->findWhereIn('id', request()->input('channel_ids'));
 
-        foreach ($channels as $channel) {
-            $this->activateOn($channel, $code);
-        }
+        DB::transaction(function () use ($channels, $code) {
+            foreach ($channels->sortBy('id') as $channel) {
+                app(SectionRepository::class)->initializeDesign(
+                    $channel->id,
+                    $code,
+                    $channel->locales->pluck('code'),
+                    $channel->name,
+                    request()->input('mode', 'photos'),
+                );
+                $this->activateOn($channel, $code);
+            }
+        });
 
         session()->flash('success', trans('admin::app.appearance.themes.index.activate-success', [
             'theme' => $theme['name'],
@@ -125,6 +140,7 @@ class ThemeController extends Controller
     protected function channelRules(): array
     {
         return [
+            'mode' => 'sometimes|in:photos,catalog,empty',
             'channel_ids' => 'required|array|min:1',
             'channel_ids.*' => 'required|in:'.implode(',', $this->channelRepository->pluck('id')->toArray()),
         ];

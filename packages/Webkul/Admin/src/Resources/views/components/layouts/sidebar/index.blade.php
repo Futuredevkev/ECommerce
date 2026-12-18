@@ -9,11 +9,11 @@
                 >
                     <a
                         href="{{ $menuItem->getUrl() }}"
-                        class="flex gap-2.5 p-1.5 items-center cursor-pointer hover:rounded-lg {{ $menuItem->isActive() == 'active' ? 'bg-blue-600 rounded-lg' : ' hover:bg-gray-100 hover:dark:bg-gray-950' }} peer"
+                        class="flex gap-2.5 p-1.5 items-center cursor-pointer hover:rounded-lg {{ $menuItem->isActive() == 'active' ? 'bg-blue-700 rounded-lg' : ' hover:bg-gray-100 hover:dark:bg-gray-950' }} peer"
                     >
                         <span class="{{ $menuItem->getIcon() }} text-2xl {{ $menuItem->isActive() ? 'text-white' : ''}}"></span>
 
-                        <p class="text-gray-600 dark:text-gray-300 font-semibold whitespace-nowrap group-[.sidebar-collapsed]/container:hidden {{ $menuItem->isActive() ? 'text-white' : ''}}">
+                        <p class="font-semibold whitespace-nowrap group-[.sidebar-collapsed]/container:hidden {{ $menuItem->isActive() ? 'text-white' : 'text-gray-600 dark:text-gray-300'}}">
                             {{ $menuItem->getName() }}
                         </p>
                     </a>
@@ -57,7 +57,7 @@
             <div class="px-4 group/item">
                 <a
                     href="{{ route('admin.help.index') }}"
-                    class="flex gap-2.5 p-1.5 items-center cursor-pointer hover:rounded-lg {{ $isHelpActive ? 'bg-blue-600 rounded-lg' : 'hover:bg-gray-100 hover:dark:bg-gray-950' }}"
+                    class="flex gap-2.5 p-1.5 items-center cursor-pointer hover:rounded-lg {{ $isHelpActive ? 'bg-blue-700 rounded-lg' : 'hover:bg-gray-100 hover:dark:bg-gray-950' }}"
                 >
                     <svg
                         class="h-6 w-6 shrink-0 {{ $isHelpActive ? 'text-white' : 'text-gray-600 dark:text-gray-300' }}"
@@ -73,7 +73,7 @@
                         <path d="M12 17.2h.01"></path>
                     </svg>
 
-                    <p class="text-gray-600 dark:text-gray-300 font-semibold whitespace-nowrap group-[.sidebar-collapsed]/container:hidden {{ $isHelpActive ? 'text-white' : '' }}">
+                    <p class="font-semibold whitespace-nowrap group-[.sidebar-collapsed]/container:hidden {{ $isHelpActive ? 'text-white' : 'text-gray-600 dark:text-gray-300' }}">
                         @lang('admin::app.components.layouts.sidebar.help')
                     </p>
                 </a>

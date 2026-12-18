@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'מיין לפי',
                 'of' => 'של',
                 'per-page' => 'לעמוד',
+                'page-number' => 'עמוד',
+                'previous-page' => 'הקודם',
+                'next-page' => 'הבא',
                 'results' => ':total תוצאות',
                 'selected' => ':total נבחרו',
 

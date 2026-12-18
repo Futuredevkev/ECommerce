@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'Мало запасів',
+    'no-stock' => 'Немає в наявності',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'Завершіть або скасуйте поточний платіж, перш ніж змінювати кошик.',
     'delivery-zones' => 'Тарифи за зонами (одна на рядок: US;10*,11001;4.00;10.00)',
     'size-rule' => 'Доступно лише з цим розміром',

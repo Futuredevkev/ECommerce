@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Zum Hauptinhalt springen',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'E-Mail zum Zurücksetzen des Passworts wurde bereits gesendet.',

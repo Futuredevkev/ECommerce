@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'Sorteren op',
                 'of' => 'van',
                 'per-page' => 'Per Pagina',
+                'page-number' => 'Pagina',
+                'previous-page' => 'Vorige',
+                'next-page' => 'Volgende',
                 'results' => ':total Resultaten',
                 'selected' => ':total Geselecteerd',
 

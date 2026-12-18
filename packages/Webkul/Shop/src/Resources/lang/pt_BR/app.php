@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Ir para o conteúdo principal',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'E-mail de redefinição de senha já enviado.',

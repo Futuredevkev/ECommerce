@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Salt la conținutul principal',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'E-mailul de resetare a parolei a fost deja trimis.',

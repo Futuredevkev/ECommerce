@@ -5,7 +5,7 @@
 <div {{ $attributes->merge(['class' => 'border-b border-zinc-200']) }}>
     <v-accordion
         {{ $attributes->except('class') }}
-        is-active="{{ $isActive }}"
+        :is-active="@js((bool) $isActive)"
     >
         @isset($header)
             <template v-slot:header="{ toggle, isOpen }">
@@ -13,6 +13,7 @@
                     {{ $header->attributes->merge(['class' => 'flex cursor-pointer select-none items-center justify-between p-4']) }}
                     role="button"
                     tabindex="0"
+                    :aria-expanded="isOpen"
                     @click="toggle"
                     @keydown.enter="toggle"
                     @keydown.space.prevent="toggle"
@@ -21,9 +22,7 @@
 
                     <span
                         v-bind:class="isOpen ? 'icon-arrow-up text-2xl' : 'icon-arrow-down text-2xl'"
-                        role="button"
-                        aria-label="Toggle accordion"
-                        tabindex="0"
+                        aria-hidden="true"
                     ></span>
                 </div>
             </template>

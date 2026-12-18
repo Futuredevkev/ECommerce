@@ -2,12 +2,14 @@
 
 namespace Webkul\Food\Type;
 
+use Illuminate\Support\Facades\DB;
 use Webkul\Checkout\Contracts\CartItem;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Food\Exceptions\FulfillmentUnavailable;
 use Webkul\Food\Fulfillment;
 use Webkul\Food\Modifiers;
 use Webkul\Food\Repositories\DishScheduleRepository;
+use Webkul\Food\Repositories\ModifierGroupRepository;
 use Webkul\Product\DataTypes\CartItemValidationResult;
 use Webkul\Product\Type\Simple;
 
@@ -23,14 +25,21 @@ class Dish extends Simple
      */
     public function update(array $data, $id, $attributes = [])
     {
-        $product = parent::update($data, $id, $attributes);
+        return DB::transaction(function () use ($data, $id, $attributes) {
+            if (isset($data['dish_options'])) {
+                abort_unless(bouncer()->hasPermission('catalog.food_modifiers'), 403);
+                app(ModifierGroupRepository::class)->saveDishOptions((int) $id, $data['dish_options']);
+            }
 
-        if (array_key_exists('dish_schedule', $data)) {
-            $windows = array_filter($data['dish_schedule'], fn ($range) => ! empty($range['opens']) && ! empty($range['closes']));
-            app(DishScheduleRepository::class)->persist($product->id, $windows);
-        }
+            $product = parent::update($data, $id, $attributes);
 
-        return $product;
+            if (array_key_exists('dish_schedule', $data)) {
+                $windows = array_filter($data['dish_schedule'], fn ($range) => ! empty($range['opens']) && ! empty($range['closes']));
+                app(DishScheduleRepository::class)->persist($product->id, $windows);
+            }
+
+            return $product;
+        });
     }
 
     /**
@@ -39,6 +48,19 @@ class Dish extends Simple
     public function getTypeValidationRules()
     {
         return parent::getTypeValidationRules() + [
+            'dish_options' => 'sometimes|array:editing,groups,new',
+            'dish_options.editing' => 'required_with:dish_options|accepted',
+            'dish_options.groups' => 'sometimes|array',
+            'dish_options.groups.*' => 'integer|distinct|exists:food_modifier_groups,id',
+            'dish_options.new' => 'sometimes|array|max:20',
+            'dish_options.new.*' => 'array:name,kind,choices',
+            'dish_options.new.*.name' => 'required|string|max:120',
+            'dish_options.new.*.kind' => 'required|in:single,multiple,removable',
+            'dish_options.new.*.choices' => 'required|array|min:1|max:30',
+            'dish_options.new.*.choices.*' => 'array:label,price,ingredient_id',
+            'dish_options.new.*.choices.*.label' => 'required|string|max:120',
+            'dish_options.new.*.choices.*.price' => 'nullable|numeric|min:0|max:99999999|decimal:0,4',
+            'dish_options.new.*.choices.*.ingredient_id' => 'nullable|integer|exists:food_ingredients,id',
             'dish_schedule' => [
                 'array:1,2,3,4,5,6,7',
                 function ($attribute, $ranges, $fail) {

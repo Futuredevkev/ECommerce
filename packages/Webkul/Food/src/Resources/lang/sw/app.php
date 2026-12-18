@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'Akiba ndogo',
+    'no-stock' => 'Imeisha',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'Kamilisha au ghairi malipo yanayoendelea kabla ya kuhariri kikapu.',
     'delivery-zones' => 'Ada za maeneo (moja kwa mstari: US;10*,11001;4.00;10.00)',
     'size-rule' => 'Inapatikana kwa ukubwa huu pekee',

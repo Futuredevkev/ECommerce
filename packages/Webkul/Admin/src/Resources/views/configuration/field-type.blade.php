@@ -17,10 +17,10 @@
 <div class="mb-4 last:mb-0!">
     <v-configurable
         name="{{ $field->getNameField() }}"
-        value="{{ $value }}"
+        value="{{ old($field->getNameKey(), $value) }}"
         label="{{ trans($field->getTitle()) }}"
         info="{{ trans($field->getInfo()) }}"
-        validations="{{ $field->getValidations() }}"
+        validations="{{ $field->item_key === 'sales.carriers.meal' ? '' : $field->getValidations() }}"
         is-require="{{ $field->isRequired() }}"
         depend-name="{{ $field->getDependFieldName() }}"
         depend-value="{{ $field->getDependFieldValue() }}"
@@ -85,7 +85,18 @@
             </div>
 
             <!-- Text Input -->
-            <template v-if="field.type == 'text' && field.is_visible">
+            <template v-if="name === 'sales[carriers][meal][days]' && field.is_visible">
+                <input type="hidden" :name="name" :value="weekdays.slice().sort().join(',')" />
+                <div class="flex flex-wrap gap-2">
+                    <label v-for="(day, i) in week" class="flex min-h-10 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-800 has-checked:border-blue-600 dark:border-gray-700 dark:text-white">
+                        <input type="checkbox" :value="String(i + 1)" v-model="weekdays" /> @{{ day }}
+                    </label>
+                </div>
+            </template>
+            <template v-else-if="['sales[carriers][meal][opening_time]', 'sales[carriers][meal][closing_time]'].includes(name) && field.is_visible">
+                <input type="time" :id="name" :name="name" :value="value" class="rounded-lg border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
+            </template>
+            <template v-else-if="field.type == 'text' && field.is_visible">
                 <x-admin::form.control-group.control
                     type="text"
                     ::id="name"
@@ -144,7 +155,20 @@
             </template>
 
             <!-- Textarea Input -->
-            <template v-if="field.type == 'textarea' && field.is_visible">
+            <template v-if="field.type == 'textarea' && field.is_visible && name === 'sales[carriers][meal][delivery_zones]'">
+                <div class="grid gap-3">
+                    <input type="hidden" :name="name" :value="zones.map(zone => zone.join(';')).join('\n')" />
+                    <div v-for="(zone, index) in zones" :key="index" class="grid min-w-0 grid-cols-2 items-end gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-700 lg:grid-cols-[1fr_2fr_1fr_1fr_auto]">
+                        <label v-for="(heading, col) in headings" class="grid min-w-0 gap-1 text-xs text-gray-700 dark:text-gray-200">
+                            @{{ heading }}
+                            <input required v-model.trim="zone[col]" :type="col < 2 ? 'text' : 'number'" :pattern="col === 0 ? '[a-zA-Z]{2}' : col === 1 ? '[a-zA-Z0-9*, \\-]+' : undefined" :maxlength="col === 0 ? 2 : 500" step="0.0001" min="0" max="99999999" :placeholder="['UY', '11*, 11200', '0', '0'][col]" class="min-w-0 rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-950" />
+                        </label>
+                        <button type="button" class="secondary-button" :aria-label="removeZone + ' ' + (index + 1)" @click="zones.splice(index, 1)">×</button>
+                    </div>
+                    <button type="button" class="secondary-button justify-self-start" @click="zones.push(['', '', '0', '0'])">+ @lang('food::app.add-zone')</button>
+                </div>
+            </template>
+            <template v-else-if="field.type == 'textarea' && field.is_visible">
                 <x-admin::form.control-group.control
                     type="textarea"
                     class="text-gray-600 dark:text-gray-300"
@@ -376,6 +400,13 @@
             data() {
                 return {
                     field: JSON.parse(this.fieldData),
+                    week: @js(collect(range(0, 6))->map(fn ($offset) => now()->startOfWeek(1)->addDays($offset)->locale(app()->getLocale())->isoFormat('ddd'))),
+                    weekdays: this.name === 'sales[carriers][meal][days]' ? (this.value || '').split(/,\s*/).filter(Boolean) : [],
+                    zones: this.name === 'sales[carriers][meal][delivery_zones]' && this.value
+                        ? this.value.split(/\r?\n/).filter(Boolean).map(line => line.split(';'))
+                        : [],
+                    headings: @js([trans('food::app.country'), trans('food::app.postcodes'), trans('food::app.delivery-fee'), trans('food::app.delivery-minimum')]),
+                    removeZone: @js(trans('admin::app.acl.delete')),
 
                     selectOptionsPlaceholder: @json(trans('admin::app.configuration.index.select-options')),
                 };

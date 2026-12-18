@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Перейти к основному содержимому',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'Письмо для сброса пароля уже отправлено.',

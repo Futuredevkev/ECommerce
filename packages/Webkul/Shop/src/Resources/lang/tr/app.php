@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Ana içeriğe geç',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'Şifre sıfırlama e-postası zaten gönderildi.',

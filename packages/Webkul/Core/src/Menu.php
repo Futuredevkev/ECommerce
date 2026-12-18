@@ -56,6 +56,7 @@ class Menu
             case self::ADMIN:
                 $this->configMenu = $configMenu
                     ->filter(fn ($item) => bouncer()->hasPermission($item['key']))
+                    ->filter(fn ($item) => ! isset($item['visible']) || call_user_func($item['visible']))
                     ->toArray();
                 break;
 

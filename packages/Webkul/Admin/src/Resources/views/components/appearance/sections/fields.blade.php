@@ -8,7 +8,11 @@
         id="v-section-fields-template"
     >
         <div class="grid min-w-0 gap-4">
-            <template v-for="field in schema" :key="field.key">
+            <label v-if="schema.length > 9" class="grid gap-1 text-sm text-gray-700 dark:text-gray-200">
+                <input type="search" v-model="query" class="min-w-0 rounded-lg border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-950" aria-label="@lang('admin::storefront.search-options')" placeholder="@lang('admin::storefront.search-options')" />
+            </label>
+            <button v-if="hasAdvanced && !query" type="button" class="secondary-button justify-self-start" :aria-expanded="advanced" @click="advanced = !advanced">@lang('admin::storefront.advanced-options') @{{ advanced ? '−' : '+' }}</button>
+            <template v-for="field in visibleFields" :key="field.key">
                 <details
                     v-if="field.type === 'group'"
                     class="rounded border border-gray-200 p-3 text-gray-800 dark:border-gray-800 dark:text-white"
@@ -416,6 +420,8 @@
                 return {
                     hasVisualEditor: Boolean(window.tinymce),
 
+                    query: '',
+                    advanced: false,
                     visualFields: {},
 
                     filterPairs: [],
@@ -438,7 +444,23 @@
                 document.getElementById('admin-tinymce-script')?.removeEventListener('load', this.enableVisualEditor);
             },
 
+            computed: {
+                hasAdvanced() {
+                    return this.schema.some(field => this.isAdvanced(field));
+                },
+                visibleFields() {
+                    const query = this.query.trim().toLocaleLowerCase();
+                    return this.schema.filter(field => query
+                        ? String(field.label).toLocaleLowerCase().includes(query)
+                        : this.advanced || !this.isAdvanced(field));
+                },
+            },
+
             methods: {
+                isAdvanced(field) {
+                    return field.key?.startsWith('mobile_') || ['inset', 'anchor', 'page_path', 'body_font_file', 'heading_font_file', 'section_weight', 'section_spacing', 'focus_x', 'focus_y'].includes(field.key);
+                },
+
                 enableVisualEditor() {
                     this.hasVisualEditor = Boolean(window.tinymce);
                 },

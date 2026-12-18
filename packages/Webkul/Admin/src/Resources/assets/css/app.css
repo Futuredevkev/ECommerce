@@ -308,16 +308,16 @@
 
     .label-pending,
     .label-pending_payment {
-        @apply bg-yellow-500;
+        @apply bg-yellow-800;
     }
 
     .label-processing {
-        @apply bg-cyan-600;
+        @apply bg-cyan-800;
     }
 
     .label-completed,
     .label-active {
-        @apply bg-green-600;
+        @apply bg-green-800;
     }
 
     .label-closed {
@@ -565,4 +565,9 @@ p {
          */
         content: none;
     }
+}
+
+:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
 }

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Aller au contenu principal',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'Mail de réinitialisation de mot de passe déjà envoyé.',

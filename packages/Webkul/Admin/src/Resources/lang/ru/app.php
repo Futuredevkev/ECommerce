@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'Сортировать по',
                 'of' => 'из',
                 'per-page' => 'На страницу',
+                'page-number' => 'Страница',
+                'previous-page' => 'Назад',
+                'next-page' => 'Далее',
                 'results' => ':total Результаты',
                 'selected' => ':total Выбрано',
 

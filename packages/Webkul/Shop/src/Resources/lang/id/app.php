@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Lewati ke konten utama',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'Email untuk mengatur ulang kata sandi sudah dikirim.',

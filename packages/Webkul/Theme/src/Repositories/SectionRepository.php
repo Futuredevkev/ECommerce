@@ -18,6 +18,7 @@ use Webkul\Theme\SectionPlacement;
 use Webkul\Theme\Sections\NativeLayout;
 use Webkul\Theme\SectionSchema;
 use Webkul\Theme\StorefrontTemplates;
+use Webkul\Theme\TemplatePhoto;
 
 class SectionRepository extends Repository
 {
@@ -47,11 +48,30 @@ class SectionRepository extends Repository
     }
 
     /**
+     * Initialize a built-in theme once, keeping previous customizations on subsequent activations.
+     */
+    public function initializeDesign(int $channelId, string $code, iterable $locales, string $name, string $mode): void
+    {
+        if (! isset(StorefrontTemplates::DESIGNS[$code])) {
+            return;
+        }
+
+        DB::transaction(function () use ($channelId, $code, $locales, $name, $mode) {
+            if ($this->lockedSections($channelId, $code)->isNotEmpty()) {
+                return;
+            }
+
+            $initial = $this->stageTemplate($channelId, $code, $code, $locales, $name, $mode);
+            $this->publishDrafts($initial);
+        }, 3);
+    }
+
+    /**
      * Stage a storefront template or an empty home page while retaining the public layout.
      */
-    public function stageTemplate(int $channelId, string $theme, ?string $template, iterable $locales, string $storeName): Collection
+    public function stageTemplate(int $channelId, string $theme, ?string $template, iterable $locales, string $storeName, string $mode = 'photos'): Collection
     {
-        return DB::transaction(function () use ($channelId, $theme, $template, $locales, $storeName) {
+        return DB::transaction(function () use ($channelId, $theme, $template, $locales, $storeName, $mode) {
             $sections = $this->lockedSections($channelId, $theme);
 
             $this->requireCleanDraft($sections);
@@ -78,8 +98,22 @@ class SectionRepository extends Repository
                 ->whereIn('type', ['brand', 'native_layout'])
                 ->keyBy('type');
 
+            $photos = [];
+
             foreach ($locales as $locale) {
                 foreach (app(StorefrontTemplates::class)->sections($template, $locale, $storeName) as $index => $block) {
+                    if ($mode === 'empty' && ! in_array($block['type'], ['brand', 'native_layout'], true)) {
+                        continue;
+                    }
+
+                    if ($block['type'] === 'hero' && $mode === 'catalog') {
+                        $block['options']['design'] = '';
+                    }
+
+                    if ($mode !== 'photos' && $block['type'] === SectionTypeEnum::IMAGE_CAROUSEL->value) {
+                        continue;
+                    }
+
                     $section = $created->get($index) ?? $shared->get($block['type']);
 
                     if (! $section) {
@@ -94,6 +128,17 @@ class SectionRepository extends Repository
                         ]);
 
                         $section->template_managed = true;
+                    }
+
+                    if ($block['type'] === 'hero' && $mode === 'photos') {
+                        $block['options']['image'] = $photos[$index] ??= TemplatePhoto::install($this->mediaDirectory($section), $template);
+                    }
+
+                    if ($block['type'] === SectionTypeEnum::IMAGE_CAROUSEL->value) {
+                        foreach ($block['options']['images'] as $positionKey => $slide) {
+                            $block['options']['images'][$positionKey]['image'] = $photos[$index][$positionKey] ??= TemplatePhoto::install($this->mediaDirectory($section), $slide['sample']);
+                            unset($block['options']['images'][$positionKey]['sample']);
+                        }
                     }
 
                     $created->put($index, $section);

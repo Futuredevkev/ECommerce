@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'Sortează după',
                 'of' => 'of',
                 'per-page' => 'Per Page',
+                'page-number' => 'Pagina',
+                'previous-page' => 'Înapoi',
+                'next-page' => 'Înainte',
                 'results' => ':total Results',
                 'selected' => ':total Selected',
 

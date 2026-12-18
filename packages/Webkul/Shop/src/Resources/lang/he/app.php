@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'דילוג לתוכן הראשי',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'כבר איפוס סיסמה נשלח דואר.',

@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'Poques existències',
+    'no-stock' => 'Esgotat',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'Completa o cancel·la el pagament en curs abans d’editar la cistella.',
     'delivery-zones' => 'Tarifes per zona (una per línia: US;10*,11001;4.00;10.00)',
     'size-rule' => 'Disponible només amb aquesta mida',

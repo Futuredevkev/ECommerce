@@ -145,6 +145,7 @@
 
     <body
         @if ($brand)
+            data-design="{{ $brand['design'] ?? '' }}"
             data-brand-font="{{ $brand['font'] }}"
             data-brand-corners="{{ $brand['corners'] }}"
             data-brand-spacing="{{ $brand['spacing'] }}"
@@ -165,7 +166,7 @@
             href="#main"
             class="skip-to-main-content-link"
         >
-            Skip to main content
+            @lang('shop::app.skip-to-content')
         </a>
 
         <!-- Built With Bagisto -->

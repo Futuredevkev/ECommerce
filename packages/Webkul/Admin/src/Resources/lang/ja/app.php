@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => '並び替え',
                 'of' => 'の',
                 'per-page' => 'ページあたり',
+                'page-number' => 'ページ',
+                'previous-page' => '前へ',
+                'next-page' => '次へ',
                 'results' => ':total 結果',
                 'selected' => ':total 選択されました',
 

@@ -262,13 +262,14 @@ it('should report a theme active only on the channels that run it', function () 
 // Gallery Actions
 // ============================================================================
 
-it('should offer customize only to an active theme and leave previewing to the editor', function () {
+it('should offer previews in the gallery and customization only for active themes', function () {
     $this->loginAsAdmin();
 
     get(route('admin.appearance.themes.index'))
         ->assertOk()
         ->assertSee('v-if="theme.status === \'active\'"', false)
-        ->assertDontSee('appearance-preview', false);
+        ->assertSee('appearance-preview', false)
+        ->assertSee('previewUrl(theme)', false);
 });
 
 // ============================================================================

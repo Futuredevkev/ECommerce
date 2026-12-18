@@ -1356,6 +1356,9 @@ return [
             'admin.appearance.sections.fields',
             'admin.appearance.sections.apply_template',
         ],
+        'requires' => [
+            'admin.appearance.sections.apply_template' => ['appearance.sections.create'],
+        ],
         'sort' => 2,
     ], [
         'key' => 'appearance.sections.delete',

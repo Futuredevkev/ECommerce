@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'موجودی کم',
+    'no-stock' => 'ناموجود',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'پیش از ویرایش سبد خرید، پرداخت جاری را تکمیل یا لغو کنید.',
     'delivery-zones' => 'تعرفهٔ مناطق (هر خط یک منطقه: US;10*,11001;4.00;10.00)',
     'size-rule' => 'فقط با این اندازه موجود است',

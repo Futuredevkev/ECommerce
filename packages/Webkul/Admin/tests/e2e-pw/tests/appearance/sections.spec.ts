@@ -62,7 +62,7 @@ test.describe("section management", () => {
         const accent = previousAccent === "#704467" ? "#2d6946" : "#704467";
 
         await sectionsPage.open();
-        await sectionsPage.applyTemplate("mesa");
+        await sectionsPage.stageDesign("mesa");
         await sectionsPage.expectTemplateInPreview();
         await sectionsPage.changeTemplateAccent(accent);
         await sectionsPage.expectPublishedAccent(previousAccent);

@@ -123,8 +123,11 @@ class ThemeCatalog
             'author' => $entry['author'] ?? null,
             'version' => $entry['version'] ?? null,
             'url' => $entry['url'] ?? null,
+            'industry' => $config['industry'] ?? null,
             'demo_url' => $entry['demo_url'] ?? null,
-            'screenshot' => $this->screenshotUrl($entry['screenshot'] ?? null),
+            'screenshot' => isset(StorefrontTemplates::DESIGNS[$code])
+                ? asset('themes/shop/designs/previews/'.$code.'.webp')
+                : $this->screenshotUrl($entry['screenshot'] ?? null),
             'rating' => $entry['rating'] ?? null,
             'tags' => $entry['tags'] ?? [],
             'description' => $entry['description'] ?? null,

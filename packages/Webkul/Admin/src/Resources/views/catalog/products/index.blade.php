@@ -494,6 +494,7 @@
                                             :label="trans('admin::app.catalog.products.index.create.type')"
                                         >
                                             @foreach(config('product_types') as $key => $type)
+                                                @continue(isset($type['visible']) && ! call_user_func($type['visible']))
                                                 <option value="{{ $key }}">
                                                     @lang($type['name'])
                                                 </option>

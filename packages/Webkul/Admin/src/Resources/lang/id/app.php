@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'Urutkan',
                 'of' => 'dari',
                 'per-page' => 'Per Halaman',
+                'page-number' => 'Halaman',
+                'previous-page' => 'Sebelumnya',
+                'next-page' => 'Berikutnya',
                 'results' => ':total Hasil',
                 'selected' => ':total Terpilih',
 

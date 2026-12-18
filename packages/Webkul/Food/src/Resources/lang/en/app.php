@@ -1,8 +1,21 @@
 <?php
 
 return [
+    'low-stock' => 'Low stock',
+    'no-stock' => 'Out of stock',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'Complete or cancel the payment in progress before editing the cart.',
-    'delivery-zones' => 'Zone tariffs (one per line: US;10*,11001;4.00;10.00)',
+    'delivery-zones' => 'Delivery zones',
     'size-rule' => 'Available only with this size',
     'invalid-size-rule' => 'Choose an extra available for the selected size.',
     'menu-hours' => 'Menu hours',

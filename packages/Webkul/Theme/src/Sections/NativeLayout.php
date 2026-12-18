@@ -265,7 +265,7 @@ class NativeLayout extends SectionType
                 'key' => $area.'_appearance',
                 'type' => SectionSchema::GROUP,
                 'label' => trans('admin::storefront.layout').' · '.$label,
-                'fields' => array_merge(SectionAppearance::fields(), $this->elementGroups($area), $this->labelFields($area)),
+                'fields' => array_merge(SectionAppearance::fields(), RegionFields::forArea($area)),
             ];
 
             if ($area === 'header') {
@@ -319,7 +319,7 @@ class NativeLayout extends SectionType
             'key' => 'cards_appearance',
             'type' => SectionSchema::GROUP,
             'label' => trans('admin::storefront.product-cards'),
-            'fields' => array_merge($this->elementGroups('cards'), $this->labelFields('cards')),
+            'fields' => RegionFields::forArea('cards'),
         ];
 
         return $fields;
@@ -477,42 +477,6 @@ class NativeLayout extends SectionType
             'link_label' => $announcement['link_label'] ?: $setting('redirection_title'),
             'link_url' => $announcement['link_url'] ?: ($this->sanitizeUrl($setting('redirection_link')) ?: route('shop.home.index')),
         ];
-    }
-
-    /**
-     * Show the standard translation as a placeholder for an optional label.
-     */
-    protected function labelFields(string $area): array
-    {
-        $fields = [];
-
-        foreach (self::LABELS[$area] ?? [] as $key => $definition) {
-            [$translation, $limit] = $definition;
-            $text = trans($translation);
-            $fields[] = [
-                'key' => 'label_'.$key,
-                'type' => SectionSchema::TEXT,
-                'label' => trans($definition[2] ?? $translation),
-                'placeholder' => $text,
-                'max' => $limit,
-            ];
-        }
-
-        return $fields;
-    }
-
-    /**
-     * Build nested editor groups for the elements exposed in an area.
-     */
-    protected function elementGroups(string $area): array
-    {
-        $groups = [];
-
-        foreach (self::ELEMENTS[$area] ?? [] as $key => [$label, $maximumSize]) {
-            $groups[] = SectionAppearance::elementFields($key, trans($label), $maximumSize);
-        }
-
-        return $groups;
     }
 
     /**

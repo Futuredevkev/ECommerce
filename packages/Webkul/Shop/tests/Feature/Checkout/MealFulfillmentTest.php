@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\ValidationException;
 use Webkul\CartRule\Models\CartRule;
 use Webkul\CartRule\Models\CartRuleCoupon;
 use Webkul\Checkout\Facades\Cart;
@@ -333,4 +334,92 @@ it('only offers slots in the dish menu hours and requires the selected size for 
     $rates = collect(Shipping::collectRates()['shippingMethods']['meal']['rates']);
     expect($rates)->toHaveCount(1)
         ->and($rates->first()->method_title)->toContain('12:00');
+});
+
+// ============================================================================
+// Dish Editor
+// ============================================================================
+
+it('creates dish options and detaches a shared group only from the edited dish', function () {
+    $dish = stockedDish(12);
+    $other = stockedDish(13);
+    $groups = app(ModifierGroupRepository::class);
+    $groups->saveDishOptions($dish->id, ['new' => [[
+        'kind' => 'single',
+        'name' => 'Size',
+        'choices' => [['label' => 'Large', 'price' => 2]],
+    ]]]);
+    $group = $groups->forDish($dish->id)->sole();
+    $groups->saveDishOptions($other->id, ['groups' => [$group->id]]);
+    $groups->saveDishOptions($dish->id, ['groups' => []]);
+
+    expect($groups->forDish($dish->id))->toBeEmpty()
+        ->and($groups->forDish($other->id)->sole()->minimum)->toBe(1);
+});
+
+it('rejects an extra requiring a size missing from its dish', function () {
+    $dish = stockedDish(12);
+    $groups = app(ModifierGroupRepository::class);
+    expect(fn () => $groups->saveGroup(null, [
+        'name' => 'Sauces',
+        'minimum' => 0,
+        'maximum' => 2,
+        'choices' => [['id' => 'sauce', 'requires_choice' => 'unassigned']],
+    ], [$dish->id]))->toThrow(ValidationException::class);
+
+    expect($groups->forDish($dish->id))->toBeEmpty();
+});
+
+// ============================================================================
+// Ingredient Balances
+// ============================================================================
+
+it('isolates ingredient sales and cancellation returns by channel', function () {
+    $stock = app(IngredientRepository::class);
+    $ingredient = $stock->create(['name' => 'Olives', 'stock' => 5]);
+    $channel = $ingredient->channel_id;
+    $other = $channel + 1;
+
+    expect($stock->stock([$ingredient->id], $other))->toBeEmpty()
+        ->and(fn () => $stock->consume([$ingredient->id => 1], $other))->toThrow(FulfillmentUnavailable::class);
+
+    $stock->consume([$ingredient->id => 2], $channel);
+    $stock->restore([$ingredient->id => 2], $other);
+
+    expect($ingredient->fresh()->stock)->toBe(3)
+        ->and(fn () => $stock->correct($ingredient->id, $channel, 5, ['stock' => 8]))->toThrow(ValidationException::class);
+
+    $stock->restore([$ingredient->id => 2], $channel);
+
+    expect($ingredient->fresh()->stock)->toBe(5);
+});
+
+// ============================================================================
+// Shared Dish Assignments
+// ============================================================================
+
+it('retains unseen dishes and rolls back invalid changes to a shared recipe', function () {
+    $groups = app(ModifierGroupRepository::class);
+    $first = stockedDish(10);
+    $second = stockedDish(12);
+    $third = stockedDish(14);
+    $data = [
+        'name' => 'Shared sizes',
+        'minimum' => 1,
+        'maximum' => 1,
+        'choices' => [['id' => 'small', 'label' => 'Small', 'active' => true, 'price' => 0]],
+    ];
+
+    $group = $groups->editAssignments(null, $data, [$first->id => true, $second->id => true]);
+    $groups->editAssignments($group->id, $data, [$second->id => false, $third->id => true]);
+
+    expect($groups->forDish($first->id)->sole()->id)->toBe($group->id)
+        ->and($groups->forDish($second->id))->toBeEmpty()
+        ->and($groups->forDish($third->id)->sole()->id)->toBe($group->id)
+        ->and($groups->references('dishes', $third->sku, 1, [], null, $group->id)->first()->assigned)->toEqual($group->id);
+
+    expect(fn () => $groups->editAssignments($group->id, ['name' => 'Invalid'] + $data, [0 => true]))
+        ->toThrow(ValidationException::class);
+
+    expect($group->fresh()->name)->toBe('Shared sizes');
 });

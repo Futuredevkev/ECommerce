@@ -1,25 +1,34 @@
 <x-admin::layouts>
     <x-slot:title>{{ trans('food::app.modifiers') }}</x-slot>
 
-    <div class="grid gap-5 lg:grid-cols-[18rem_1fr]">
-        <aside class="box-shadow rounded bg-white p-4 text-gray-800 dark:bg-gray-900 dark:text-white">
-            <h1 class="text-lg font-semibold text-gray-800 dark:text-white">{{ trans('food::app.modifiers') }}</h1>
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-xl font-bold text-gray-800 dark:text-white">{{ trans('food::app.modifiers') }}</h1>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('admin.catalog.food_modifiers.index', ['channel' => $channel->code]) }}" @class(['secondary-button' => request()->boolean('stock'), 'primary-button' => ! request()->boolean('stock')])>@lang('food::app.shared')</a>
+            <a href="{{ route('admin.catalog.food_modifiers.index', ['stock' => 1, 'channel' => $channel->code]) }}" @class(['primary-button' => request()->boolean('stock'), 'secondary-button' => ! request()->boolean('stock')])>@lang('food::app.stock') · {{ $summary->total }}</a>
+        </div>
+    </div>
 
-            <a class="secondary-button my-3" href="{{ route('admin.catalog.food_modifiers.index') }}">
+    @unless (request()->boolean('stock'))
+    <div class="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside class="box-shadow rounded bg-white p-4 text-gray-800 dark:bg-gray-900 dark:text-white">
+            <h2 class="font-semibold">@lang('food::app.shared')</h2>
+
+            <a class="secondary-button my-3" href="{{ route('admin.catalog.food_modifiers.index', ['channel' => $channel->code]) }}">
                 {{ trans('admin::app.acl.create') }}
             </a>
 
             <ul class="grid gap-2">
                 @foreach ($library as $entry)
                     <li>
-                        <a class="text-blue-600 underline dark:text-blue-400" href="{{ route('admin.catalog.food_modifiers.index', ['group' => $entry->id]) }}">
+                        <a class="block rounded-lg bg-gray-50 px-3 py-3 text-sm font-medium hover:bg-blue-50 dark:bg-gray-800 dark:hover:bg-gray-700" href="{{ route('admin.catalog.food_modifiers.index', ['group' => $entry->id, 'channel' => $channel->code]) }}">
                             {{ $entry->name }}
                         </a>
                     </li>
                 @endforeach
             </ul>
 
-            {{ $library->links() }}
+            {{ $library->appends(['channel' => $channel->code])->links() }}
         </aside>
 
         <form class="box-shadow grid gap-4 rounded bg-white p-5 text-gray-800 dark:bg-gray-900 dark:text-white" method="POST" action="{{ route('admin.catalog.food_modifiers.store') }}">
@@ -37,91 +46,55 @@
                 </ul>
             @endif
 
-            <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+            <label class="grid min-w-0 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
                 {{ trans('admin::app.appearance.sections.create.name') }}
-                <input required maxlength="120" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="name" value="{{ old('name', $group?->name) }}" />
+                <input required maxlength="120" class="min-w-0 rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="name" value="{{ old('name', $group?->name) }}" />
             </label>
 
             <div class="grid gap-4 sm:grid-cols-2">
-                <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+                <label class="grid min-w-0 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
                     {{ trans('food::app.minimum-extras') }}
-                    <input type="number" required min="0" max="20" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="minimum" value="{{ old('minimum', $group?->minimum ?? 0) }}" />
+                    <input type="number" required min="0" max="20" class="min-w-0 rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="minimum" value="{{ old('minimum', $group?->minimum ?? 0) }}" />
                 </label>
 
-                <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+                <label class="grid min-w-0 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
                     {{ trans('food::app.maximum-extras') }}
-                    <input type="number" required min="1" max="20" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="maximum" value="{{ old('maximum', $group?->maximum ?? 1) }}" />
+                    <input type="number" required min="1" max="20" class="min-w-0 rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="maximum" value="{{ old('maximum', $group?->maximum ?? 1) }}" />
                 </label>
             </div>
 
-            <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
-                {{ trans('food::app.dish-skus') }}
-                <textarea maxlength="4000" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="skus" rows="3">{{ old('skus', $group?->products->pluck('sku')->implode("\n")) }}</textarea>
-            </label>
+            <fieldset class="grid gap-2">
+                <input type="hidden" name="selection" value="changes" />
+                @include('food::admin.picker')
+                <v-menu-picker kind="dishes" name="changes" assignment="{{ $group?->id }}" :changes="@js(old('changes', '{}'))" label="@lang('food::app.dishes')" :initial="[]" multiple></v-menu-picker>
+            </fieldset>
 
-            <div id="food-choice-list" class="grid gap-2">
-                @foreach (old('choices', $group?->choices ?? [[]]) as $index => $choice)
-                    @include('food::admin.modifier-choice')
-                @endforeach
-            </div>
-
-            <template id="food-choice-template">
-                @include('food::admin.modifier-choice', ['index' => 'new', 'choice' => []])
-            </template>
-
-            <div class="flex flex-wrap justify-between gap-2">
-                <button type="button" class="secondary-button" id="food-choice-add">{{ trans('food::app.add-extra') }}</button>
-                <button type="submit" class="primary-button">{{ trans('admin::app.catalog.products.edit.save-btn') }}</button>
-            </div>
+            <v-menu-choices></v-menu-choices>
         </form>
     </div>
 
-    <details class="box-shadow mt-4 rounded bg-white p-4 text-gray-800 dark:bg-gray-900 dark:text-white">
-        <summary class="cursor-pointer font-semibold text-gray-800 dark:text-white">{{ trans('food::app.ingredient') }}</summary>
-
-        <div class="mt-3 grid gap-2">
-            @foreach ($ingredients->concat([null]) as $ingredient)
-                <form method="POST" action="{{ route('admin.catalog.food_modifiers.ingredients') }}" class="flex flex-wrap items-end gap-3">
-                    @csrf
-
-                    @if ($ingredient)
-                        <input type="hidden" name="id" value="{{ $ingredient->id }}" />
-                    @endif
-
-                    <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
-                        {{ trans('food::app.ingredient') }}
-                        <input name="name" maxlength="120" required class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" value="{{ $ingredient?->name }}" />
-                    </label>
-
-                    <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
-                        {{ trans('food::app.ingredient-stock') }}
-                        <input name="stock" type="number" min="0" max="1000000000" required class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" value="{{ $ingredient?->stock ?? 0 }}" />
-                    </label>
-
-                    <button type="submit" class="secondary-button">{{ trans($ingredient ? 'admin::app.acl.edit' : 'admin::app.acl.create') }}</button>
-                </form>
-            @endforeach
-        </div>
-    </details>
-
     @pushOnce('scripts')
+        <script type="text/x-template" id="menu-choices">
+            <div class="grid gap-3">
+                <template v-for="row in rows" :key="row.index">
+                    @include('food::admin.modifier-choice')
+                </template>
+                <div class="flex flex-wrap justify-between gap-2">
+                    <button type="button" class="secondary-button" :disabled="rows.length >= 30" @click="rows.push({ index: rows.length, choice: {} })">@lang('food::app.add-extra')</button>
+                    <button type="submit" class="primary-button">@lang('admin::app.appearance.sections.edit.save-btn')</button>
+                </div>
+            </div>
+        </script>
         <script type="module">
-            const list = document.getElementById('food-choice-list');
-            const template = document.getElementById('food-choice-template');
-            const add = document.getElementById('food-choice-add');
-            let next = list.children.length;
-
-            add.addEventListener('click', () => {
-                const row = template.content.cloneNode(true);
-                const fields = row.querySelectorAll('[name]');
-
-                fields.forEach(field => field.name = field.name.replace('[new]', '[added' + next + ']'));
-                next++;
-
-                list.append(row);
-                add.disabled = list.children.length >= 30;
-                list.lastElementChild.querySelector('input[type="text"]').focus();
+            app.component('v-menu-choices', {
+                template: '#menu-choices',
+                data() {
+                    return { rows: @js(array_values(old('choices', $group?->choices ?? [[]]))).map((choice, index) => ({ choice, index })) };
+                },
             });
         </script>
     @endPushOnce
+    @else
+        @include('food::admin.inventory')
+    @endunless
 </x-admin::layouts>

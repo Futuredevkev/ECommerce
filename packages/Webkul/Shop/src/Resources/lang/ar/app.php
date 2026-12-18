@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'انتقل إلى المحتوى الرئيسي',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'تم بالفعل إعادة تعيين كلمة المرور للبريد المرسل.',

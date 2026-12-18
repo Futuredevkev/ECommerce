@@ -23,9 +23,14 @@ class Modifiers
     public function forDisplay(int $productId): Collection
     {
         $groups = $this->groups->forDish($productId);
-        $availableIds = $groups->pluck('choices')->flatten(1)->pluck('id')->all();
         $ids = $groups->pluck('choices')->flatten(1)->pluck('ingredient_id')->filter()->unique()->all();
         $stock = $this->ingredients->stock($ids);
+
+        $availableIds = $groups->pluck('choices')->flatten(1)
+            ->filter(fn ($choice) => $choice['active']
+                && empty($choice['requires_choice'])
+                && (empty($choice['ingredient_id']) || $stock->get($choice['ingredient_id'], 0) >= $choice['ingredient_units']))
+            ->pluck('id')->all();
 
         return $groups->each(function ($group) use ($stock, $availableIds) {
             $group->choices = array_map(function ($choice) use ($stock, $availableIds) {
@@ -155,7 +160,11 @@ class Modifiers
             $raw = $quantities[$id] ?? 0;
             $quantity = filter_var($raw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 20]]);
 
-            if ($quantity === false || ($quantity && ! $choice['active'])) {
+            if (
+                $quantity === false
+                || ($quantity && ! $choice['active'])
+                || ($quantity > 1 && ! empty($choice['removable']))
+            ) {
                 throw new FulfillmentUnavailable(trans('product::app.checkout.cart.missing-options'));
             }
 

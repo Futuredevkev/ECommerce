@@ -10,7 +10,7 @@ return [
     [
         'key' => 'catalog.food_modifiers',
         'name' => 'food::app.modifiers',
-        'route' => ['admin.catalog.food_modifiers.index', 'admin.catalog.food_modifiers.store', 'admin.catalog.food_modifiers.ingredients'],
+        'route' => ['admin.catalog.food_modifiers.index', 'admin.catalog.food_modifiers.store', 'admin.catalog.food_modifiers.ingredients', 'admin.catalog.food_modifiers.search'],
         'sort' => 6,
     ],
 ];

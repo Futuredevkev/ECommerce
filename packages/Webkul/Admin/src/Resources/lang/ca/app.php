@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'Ordena per',
                 'of' => 'de',
                 'per-page' => 'Per pàgina',
+                'page-number' => 'Pàgina',
+                'previous-page' => 'Anterior',
+                'next-page' => 'Següent',
                 'results' => ':total Resultats',
                 'selected' => ':total Seleccionats',
 

@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => '残りわずか',
+    'no-stock' => '在庫切れ',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'カートを編集する前に、進行中のお支払いを完了またはキャンセルしてください。',
     'delivery-zones' => '配送地域別料金（1 行に 1 件: US;10*,11001;4.00;10.00）',
     'size-rule' => 'このサイズでのみ選択可能',

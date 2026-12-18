@@ -18,6 +18,44 @@ export class ThemeGalleryPage extends BasePage {
         ).toBeVisible();
     }
 
+    async expectCoverToFillPreview(template: string): Promise<void> {
+        await this.visit("admin/appearance/themes");
+
+        const preview = this.page.waitForEvent("popup");
+        const card = this.page.locator(`[data-design="${template}"]`);
+        await card.locator('a[href*="template="]').click();
+        const demo = await preview;
+
+        try {
+            const cover = demo.locator('[data-mode="overlay"]');
+            const image = cover.locator("img");
+
+            await expect(image).toBeVisible();
+            await image.evaluate((element: HTMLImageElement) =>
+                element.decode(),
+            );
+
+            for (const width of [1440, 390]) {
+                await demo.setViewportSize({ width, height: 900 });
+                const [frame, photo] = await cover.evaluate((section) => {
+                    const img = section.querySelector("img");
+
+                    if (!img) {
+                        throw new Error("Missing cover image");
+                    }
+
+                    return [section, img].map((node) =>
+                        node.getBoundingClientRect().toJSON(),
+                    );
+                });
+
+                expect(photo).toEqual(frame);
+            }
+        } finally {
+            await demo.close();
+        }
+    }
+
     async expectThemesGroupedByInstallState(): Promise<void> {
         await this.open();
 
@@ -34,8 +72,8 @@ export class ThemeGalleryPage extends BasePage {
         ).toBeVisible();
 
         await expect(
-            installed.getByRole("link", { name: "Preview" }),
-        ).toHaveCount(0);
+            installed.getByRole("link", { name: /Preview · / }),
+        ).toHaveCount(24);
 
         await expect(
             installed.getByRole("link", { name: "View & Buy" }),

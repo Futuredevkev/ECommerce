@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'कम स्टॉक',
+    'no-stock' => 'स्टॉक समाप्त',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'कार्ट में बदलाव करने से पहले चल रहे भुगतान को पूरा करें या रद्द करें।',
     'delivery-zones' => 'क्षेत्र शुल्क (प्रति पंक्ति एक: US;10*,11001;4.00;10.00)',
     'size-rule' => 'केवल इस आकार के साथ उपलब्ध',

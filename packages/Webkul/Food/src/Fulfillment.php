@@ -4,6 +4,7 @@ namespace Webkul\Food;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Webkul\Core\Contracts\Channel;
 use Webkul\Food\Repositories\MealReservationRepository;
 
 class Fulfillment
@@ -34,6 +35,40 @@ class Fulfillment
     public function enabled(string $channel): bool
     {
         return (bool) $this->setting($channel, 'active');
+    }
+
+    /**
+     * Open inventory on a food channel while respecting explicit store selections.
+     */
+    public function inventoryChannel(): Channel
+    {
+        $current = core()->getRequestedChannel();
+
+        if (
+            request()->filled('channel')
+            || $this->enabled($current->code)
+        ) {
+            return $current;
+        }
+
+        return core()->getAllChannels()->first(fn ($channel) => $this->enabled($channel->code)) ?? $current;
+    }
+
+    /**
+     * Show restaurant tools for administrators managing at least one enabled channel.
+     */
+    public static function availableToAdmin(): bool
+    {
+        return core()->getAllChannels()->contains(fn ($channel) => app(self::class)->enabled($channel->code));
+    }
+
+    /**
+     * Mixed stores retain ordinary delivery and payments unless this basket includes food.
+     */
+    public function serves(string $channel, iterable $items): bool
+    {
+        return $this->enabled($channel)
+            && (! $this->setting($channel, 'mixed') || collect($items)->contains('type', 'dish'));
     }
 
     /**

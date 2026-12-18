@@ -72,7 +72,7 @@ class OrderFulfillment
             return;
         }
 
-        $active = $this->fulfillment->enabled($channel->code);
+        $active = $this->fulfillment->serves($channel->code, $data['items'] ?? []);
         $dishes = collect($data['items'] ?? [])->where('type', 'dish');
         $payment = $data['payment']['method'] ?? '';
         $offline = in_array($payment, Fulfillment::PAYMENT_METHODS, true);
@@ -120,7 +120,7 @@ class OrderFulfillment
             }
         }
 
-        $this->ingredients->consume($this->ingredients->quantities($dishes));
+        $this->ingredients->consume($this->ingredients->quantities($dishes), $channel->id);
     }
 
     /**
@@ -157,7 +157,7 @@ class OrderFulfillment
         ) {
             $this->reservations->release(
                 $order->id,
-                fn () => $this->ingredients->restore($this->ingredients->quantities($order->items)),
+                fn () => $this->ingredients->restore($this->ingredients->quantities($order->items), $order->channel_id),
             );
         }
     }

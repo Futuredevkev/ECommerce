@@ -30,6 +30,7 @@ return [
         'name' => 'Orilla',
         'title' => 'Ropa para andar Montevideo.',
         'description' => 'Lino, denim y capas livianas. Prendas para combinar y usar todos los días.',
+        'hero_focus' => 0,
         'hero_alt' => 'Dos personas con prendas de lino junto a un edificio de Montevideo',
         'cta' => 'Ver la colección',
         'categories_title' => 'Encontrá tu próxima prenda',

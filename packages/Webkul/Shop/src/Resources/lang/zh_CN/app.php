@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => '跳至主要内容',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => '密码重置邮件已发送。',

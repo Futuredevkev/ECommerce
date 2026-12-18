@@ -123,6 +123,12 @@ class Bouncer
         }
 
         bouncer()->allow($roles[$routeName]);
+
+        foreach (config('acl') as $entry) {
+            foreach ($entry['requires'][$routeName] ?? [] as $permission) {
+                bouncer()->allow($permission);
+            }
+        }
     }
 
     /**

@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'Düşük stok',
+    'no-stock' => 'Stok tükendi',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'Sepeti düzenlemeden önce devam eden ödemeyi tamamlayın veya iptal edin.',
     'delivery-zones' => 'Bölge tarifeleri (satır başına bir tane: US;10*,11001;4.00;10.00)',
     'size-rule' => 'Yalnızca bu boyutla kullanılabilir',

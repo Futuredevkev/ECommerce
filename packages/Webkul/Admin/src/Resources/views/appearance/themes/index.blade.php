@@ -11,7 +11,7 @@
             @lang('admin::app.appearance.themes.index.title')
         </p>
 
-        <p class="text-xs font-medium text-gray-500 dark:text-gray-300">
+        <p class="text-xs font-medium text-gray-700 dark:text-gray-300">
             @lang('admin::app.appearance.themes.index.info')
         </p>
     </div>
@@ -19,6 +19,7 @@
     {!! view_render_event('bagisto.admin.appearance.themes.list.before') !!}
 
     <v-appearance-themes
+        :industries='@json(collect(\Webkul\Theme\StorefrontTemplates::DESIGNS)->pluck(0)->unique()->mapWithKeys(fn ($key) => [$key => trans("admin::storefront.".$key)]))'
         :themes='@json($themes)'
         :channels='@json($channels->map(fn ($channel) => ['id' => $channel->id, 'name' => $channel->name])->values())'
     >
@@ -39,6 +40,15 @@
                     v-for="group in groups"
                     :key="group.key"
                 >
+                    <div v-if="group.key === 'installed'" class="mb-6 flex flex-wrap gap-2">
+                        <button type="button" v-for="(label, key) in {'': @js(trans('admin::storefront.all-designs')), ...industries}" :aria-pressed="filter === key" @click="filter = key" class="rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-blue-600" :class="filter === key ? 'border-blue-700 bg-blue-700 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-blue-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200'">@{{ label }}</button>
+                    </div>
+
+                    <div class="mb-4 flex items-center justify-end gap-1">
+                        <button type="button" class="secondary-button" :aria-pressed="!mobile" @click="mobile = false" :class="{'bg-blue-50! dark:bg-gray-800!': !mobile}">@lang('admin::storefront.desktop')</button>
+                        <button type="button" class="secondary-button" :aria-pressed="mobile" @click="mobile = true" :class="{'bg-blue-50! dark:bg-gray-800!': mobile}">@lang('admin::storefront.mobile')</button>
+                    </div>
+
                     <!-- Group Heading -->
                     <div class="flex items-center gap-2">
                         <p class="text-base font-semibold text-gray-800 dark:text-white">
@@ -50,24 +60,28 @@
                         </span>
                     </div>
 
-                    <div class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6">
+                    <div class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                         <div
-                            class="box-shadow flex flex-col overflow-hidden rounded-sm bg-white dark:bg-gray-900"
+                            class="box-shadow flex min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-shadow hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
+                            :data-design="theme.code"
                             v-for="theme in group.themes"
                             :key="theme.code"
                         >
                             <!-- Screenshot -->
-                            <div class="relative flex h-47.5 items-center justify-center bg-gray-100 dark:bg-gray-950">
+                            <div class="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-gray-100 dark:bg-gray-950">
                                 <img
                                     class="h-full w-full object-cover"
-                                    :src="theme.screenshot"
+                                    :src="mobile && theme.industry ? theme.screenshot.replace('.webp', '-mobile.webp') : theme.screenshot"
+                                    :class="mobile && theme.industry ? 'object-contain! py-2' : ''"
+                                    loading="lazy"
+                                    decoding="async"
                                     :alt="theme.name"
                                     v-if="theme.screenshot && ! failed[theme.code]"
                                     v-on:error="failed[theme.code] = true"
                                 />
 
                                 <span
-                                    class="icon-image text-5xl text-gray-400"
+                                    class="icon-image text-5xl text-gray-700 dark:text-gray-300"
                                     v-else
                                 ></span>
 
@@ -88,7 +102,7 @@
                                     </p>
 
                                     <p
-                                        class="flex shrink-0 items-center gap-1 text-xs text-gray-500 dark:text-gray-300"
+                                        class="flex shrink-0 items-center gap-1 text-xs text-gray-700 dark:text-gray-300"
                                         v-if="theme.rating"
                                     >
                                         <span class="icon-star-fill text-sm text-yellow-500"></span>
@@ -97,8 +111,9 @@
                                     </p>
                                 </div>
 
-                                <p class="text-xs text-gray-500 dark:text-gray-300">
-                                    <template v-if="theme.author">
+                                <p class="text-xs text-gray-700 dark:text-gray-300">
+                                    <span v-if="theme.industry" class="font-medium">@{{ industries[theme.industry] }}</span>
+                                    <template v-else-if="theme.author">
                                         @lang('admin::app.appearance.themes.index.by') @{{ theme.author }}
                                     </template>
 
@@ -116,14 +131,14 @@
 
                                 <!-- Active Channels -->
                                 <p
-                                    class="mt-1 text-xs font-medium text-green-600"
+                                    class="mt-1 text-xs font-medium text-green-800 dark:text-green-300"
                                     v-if="isEverywhere(theme)"
                                 >
                                     @lang('admin::app.appearance.themes.index.active-on-all')
                                 </p>
 
                                 <p
-                                    class="mt-1 text-xs font-medium text-green-600"
+                                    class="mt-1 text-xs font-medium text-green-800 dark:text-green-300"
                                     v-else-if="theme.active_on.length"
                                 >
                                     @lang('admin::app.appearance.themes.index.active-on')
@@ -131,7 +146,7 @@
                                 </p>
 
                                 <p
-                                    class="mt-1 text-xs text-gray-400"
+                                    class="mt-1 text-xs text-gray-700 dark:text-gray-300"
                                     v-else-if="theme.is_installed"
                                 >
                                     @lang('admin::app.appearance.themes.index.not-in-use')
@@ -159,6 +174,10 @@
                                     >
                                         @lang('admin::app.appearance.themes.index.buy-btn')
                                     </a>
+
+                                    @if (bouncer()->hasPermission('appearance.sections'))
+                                        <a v-if="theme.industry" class="secondary-button" target="_blank" rel="noopener" :aria-label="previewLabel + ' · ' + theme.name" :href="previewUrl(theme)">@lang('admin::storefront.view-design') ↗</a>
+                                    @endif
 
                                     <a
                                         class="secondary-button"
@@ -229,10 +248,16 @@
 
                                         <x-admin::form.control-group.error control-name="channel_ids" />
 
-                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-300">
+                                        <p class="mt-1 text-xs text-gray-700 dark:text-gray-300">
                                             @lang('admin::app.appearance.themes.index.activate.channels-hint')
                                         </p>
                                     </x-admin::form.control-group>
+
+                                    <fieldset v-if="selected.industry && channelIds.length && configured.length < channelIds.length" class="my-4 grid gap-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-800 dark:bg-gray-950 dark:text-gray-100">
+                                        <label class="flex items-center gap-2"><input type="radio" v-model="mode" value="photos" /> @lang('admin::storefront.example-photos') · @lang('admin::storefront.own-catalog')</label>
+                                        <label class="flex items-center gap-2"><input type="radio" v-model="mode" value="catalog" /> @lang('admin::storefront.own-catalog')</label>
+                                        <label class="flex items-center gap-2"><input type="radio" v-model="mode" value="empty" /> @lang('admin::storefront.empty-design')</label>
+                                    </fieldset>
 
                                     <!-- Impact Warning -->
                                     <div
@@ -272,15 +297,20 @@
             app.component('v-appearance-themes', {
                 template: '#v-appearance-themes-template',
 
-                props: ['themes', 'channels'],
+                props: ['themes', 'channels', 'industries'],
 
                 data() {
                     return {
                         selected: {},
+                        filter: '',
+                        mobile: false,
+                        previewLabel: @js(trans('admin::storefront.view-design')),
+                        mode: 'photos',
 
                         channelIds: [],
 
                         impact: [],
+                        configured: [],
 
                         failed: {},
 
@@ -297,7 +327,7 @@
                             {
                                 key: 'installed',
                                 label: "@lang('admin::app.appearance.themes.index.my-themes')",
-                                themes: this.themes.filter(theme => theme.is_installed),
+                                themes: this.themes.filter(theme => theme.is_installed && (!this.filter || theme.industry === this.filter)),
                             }, {
                                 key: 'available',
                                 label: "@lang('admin::app.appearance.themes.index.buy-themes')",
@@ -312,6 +342,13 @@
                      * Channels that are not already running this theme. A theme that is
                      * live everywhere has nothing left to activate.
                      */
+                    previewUrl(theme) {
+                        const url = new URL(@js(route('shop.appearance.preview')));
+                        url.searchParams.set('theme', theme.code);
+                        url.searchParams.set('template', theme.code);
+                        return url.href;
+                    },
+
                     availableChannels(theme) {
                         if (! theme?.active_on) {
                             return this.channels;
@@ -335,6 +372,8 @@
                      */
                     openActivate(theme) {
                         this.selected = theme;
+                        this.configured = [];
+                        this.mode = 'photos';
 
                         this.impact = [];
 
@@ -362,6 +401,7 @@
                             })
                             .then(response => {
                                 this.impact = response.data.impact;
+                                this.configured = response.data.configured;
                             })
                             .catch(() => {
                                 this.impact = [];
@@ -376,6 +416,7 @@
 
                         this.$axios.post("{{ route('admin.appearance.themes.activate', 'THEME_CODE') }}".replace('THEME_CODE', this.selected.code), {
                                 channel_ids: this.channelIds,
+                                mode: this.mode,
                             })
                             .then(response => {
                                 window.location.href = response.data.redirect_url;

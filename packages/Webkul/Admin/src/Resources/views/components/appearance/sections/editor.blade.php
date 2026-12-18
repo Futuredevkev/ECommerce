@@ -48,7 +48,7 @@
         type="text/x-template"
         id="v-section-editor-template"
     >
-        <div class="flex h-[calc(100vh-140px)] min-h-120 flex-col">
+        <div class="flex h-[calc(100vh-140px)] min-h-120 flex-col max-lg:h-auto">
             <!-- Page Header -->
             <div class="flex shrink-0 items-center justify-between gap-4 max-sm:flex-wrap">
                 <div class="grid gap-1.5">
@@ -129,7 +129,7 @@
             <div class="mt-4 flex min-h-0 min-w-0 flex-1">
                 <div class="flex min-h-0 min-w-0 flex-1 gap-4 max-lg:flex-col">
                     <!-- Section List -->
-                    <div class="box-shadow flex w-85 shrink-0 flex-col overflow-hidden rounded-sm bg-white dark:bg-gray-900 max-lg:w-full">
+                    <div class="box-shadow flex w-85 shrink-0 flex-col overflow-hidden rounded-sm bg-white dark:bg-gray-900 max-lg:max-h-[48vh] max-lg:w-full">
                         <div class="flex shrink-0 items-center gap-2 border-b p-4 dark:border-gray-800">
                             <p class="text-base font-semibold text-gray-800 dark:text-white">
                                 @lang('admin::app.components.layouts.sidebar.sections')
@@ -301,7 +301,7 @@
 
                     <!-- Preview -->
                     <div
-                        class="box-shadow flex min-w-0 flex-1 flex-col overflow-hidden rounded-sm bg-white dark:bg-gray-900"
+                        class="box-shadow flex min-w-0 flex-1 flex-col overflow-hidden rounded-sm bg-white dark:bg-gray-900 max-lg:min-h-[80vh]"
                         ref="previewPane"
                     >
                         <div class="flex shrink-0 items-center justify-between gap-2 border-b p-4 dark:border-gray-800">
@@ -600,7 +600,7 @@
 
                     activeId: null,
 
-                    device: 'desktop',
+                    device: window.matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop',
 
                     stage: { width: 0, height: 0 },
 

@@ -5,6 +5,7 @@ namespace Webkul\Food\Providers;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\ResponseCache\Facades\ResponseCache;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -15,7 +16,9 @@ use Webkul\Food\Http\Controllers\ModifierGroupController;
 use Webkul\Food\Http\Middleware\ProtectReservedCart;
 use Webkul\Food\Listeners\OrderFulfillment;
 use Webkul\Food\Modifiers;
+use Webkul\Food\Repositories\DishScheduleRepository;
 use Webkul\Food\Repositories\MealReservationRepository;
+use Webkul\Food\Repositories\ModifierGroupRepository;
 use Webkul\Theme\ViewRenderEventManager;
 
 class FoodServiceProvider extends ServiceProvider
@@ -53,6 +56,7 @@ class FoodServiceProvider extends ServiceProvider
             ->group(function () {
                 Route::get('', 'index')->name('admin.catalog.food_modifiers.index');
                 Route::post('', 'store')->name('admin.catalog.food_modifiers.store');
+                Route::get('search', 'search')->name('admin.catalog.food_modifiers.search');
                 Route::post('ingredients', 'saveIngredient')->name('admin.catalog.food_modifiers.ingredients');
             });
 
@@ -64,6 +68,25 @@ class FoodServiceProvider extends ServiceProvider
                 Route::get('', 'edit')->name('shop.checkout.food_modifiers.edit');
                 Route::put('', 'update')->block()->name('shop.checkout.food_modifiers.update');
             });
+
+        View::composer('food::admin.dish-schedule', function ($view) {
+            $id = $view->getData()['product']->id;
+            $view->with('windows', app(DishScheduleRepository::class)->forDishes([$id])->get($id)?->windows ?? []);
+        });
+
+        Event::listen('bagisto.admin.catalog.product.edit.form.price.after', function (ViewRenderEventManager $view) {
+            $product = $view->getParam('product');
+
+            if (
+                $product->type === 'dish'
+                && bouncer()->hasPermission('catalog.food_modifiers')
+            ) {
+                $view->addTemplate('food::admin.dish-options', [
+                    'product' => $product,
+                    'selected' => old('dish_options.editing') ? old('dish_options.groups', []) : app(ModifierGroupRepository::class)->forDish($product->id)->pluck('id')->all(),
+                ]);
+            }
+        });
 
         Event::listen('bagisto.shop.products.short_description.after', function (ViewRenderEventManager $view) {
             $product = $view->getParam('product');
@@ -84,7 +107,7 @@ class FoodServiceProvider extends ServiceProvider
         });
 
         Event::listen('checkout.shipping.carriers', function ($cart, array $carriers) {
-            if ($cart->channel && app(Fulfillment::class)->enabled($cart->channel->code)) {
+            if ($cart->channel && app(Fulfillment::class)->serves($cart->channel->code, $cart->items)) {
                 return array_intersect_key($carriers, ['meal' => true]);
             }
         });
@@ -93,7 +116,7 @@ class FoodServiceProvider extends ServiceProvider
             if (
                 $cart?->channel
                 && $cart->haveStockableItems()
-                && app(Fulfillment::class)->enabled($cart->channel->code)
+                && app(Fulfillment::class)->serves($cart->channel->code, $cart->items)
                 && ! app(Fulfillment::class)->allowsPayment($method, $cart->channel->code, $cart->shipping_method)
             ) {
                 return false;

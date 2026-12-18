@@ -2,6 +2,7 @@
 
 $fields = [
     'active' => 'boolean',
+    'mixed' => 'boolean',
     'pickup' => 'boolean',
     'delivery' => 'boolean',
     'country' => 'text',

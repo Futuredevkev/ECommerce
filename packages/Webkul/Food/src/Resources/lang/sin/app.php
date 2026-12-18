@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'අඩු තොග',
+    'no-stock' => 'තොග අවසන්',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'කරත්තය සංස්කරණය කිරීමට පෙර සිදු වෙමින් පවතින ගෙවීම සම්පූර්ණ කරන්න හෝ අවලංගු කරන්න.',
     'delivery-zones' => 'කලාප ගාස්තු (පේළියකට එකක්: US;10*,11001;4.00;10.00)',
     'size-rule' => 'මෙම ප්‍රමාණයට පමණක් තිබේ',

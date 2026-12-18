@@ -1,48 +1,28 @@
-<div class="grid items-end gap-2 rounded border border-gray-200 p-3 text-gray-800 dark:border-gray-800 dark:text-white sm:grid-cols-[2fr_1fr_auto]">
-    <input type="hidden" name="choices[{{ $index }}][id]" value="{{ $choice['id'] ?? '' }}" />
+<div class="grid min-w-0 items-end gap-3 rounded-xl border border-gray-200 p-3 text-gray-800 dark:border-gray-800 dark:text-white sm:grid-cols-[2fr_1fr_auto]">
+    <input type="hidden" :name="'choices[' + row.index + '][id]'" :value="row.choice.id ?? ''" />
 
-    <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+    <label class="grid min-w-0 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
         {{ trans('food::app.extra') }}
-        <input type="text" maxlength="120" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="choices[{{ $index }}][label]" value="{{ $choice['label'] ?? '' }}" />
+        <input type="text" maxlength="120" class="min-w-0 rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" :name="'choices[' + row.index + '][label]'" :value="row.choice.label ?? ''" />
     </label>
 
-    <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+    <label class="grid min-w-0 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
         {{ trans('food::app.extra-price') }}
-        <input type="number" min="0" step="0.0001" max="99999999" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="choices[{{ $index }}][price]" value="{{ $choice['price'] ?? 0 }}" />
+        <input type="number" min="0" step="0.0001" max="99999999" class="min-w-0 rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" :name="'choices[' + row.index + '][price]'" :value="row.choice.price ?? 0" />
     </label>
 
     <label class="flex items-center gap-2 py-2 text-xs font-medium text-gray-800 dark:text-gray-200">
-        <input type="hidden" name="choices[{{ $index }}][active]" value="0" />
-        <input type="checkbox" name="choices[{{ $index }}][active]" value="1" @checked($choice['active'] ?? true) />
+        <input type="hidden" :name="'choices[' + row.index + '][active]'" value="0" />
+        <input type="checkbox" :name="'choices[' + row.index + '][active]'" value="1" :checked="Number(row.choice.active ?? 1) === 1" />
         {{ trans('food::app.extra-available') }}
     </label>
 
-    <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
-        {{ trans('food::app.ingredient') }}
-        <select name="choices[{{ $index }}][ingredient_id]" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white">
-            <option value="">—</option>
-            @foreach ($ingredients as $ingredient)
-                <option value="{{ $ingredient->id }}" @selected(($choice['ingredient_id'] ?? null) == $ingredient->id)>
-                    {{ $ingredient->name }}
-                </option>
-            @endforeach
-        </select>
-    </label>
+    <v-menu-picker kind="ingredients" label="@lang('food::app.ingredient')" :name="'choices[' + row.index + '][ingredient_id]'" :initial="[row.choice.ingredient_id]" except="{{ $group?->id }}"></v-menu-picker>
 
-    <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+    <label class="grid min-w-0 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
         {{ trans('food::app.ingredient-units') }}
-        <input type="number" min="1" max="100" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="choices[{{ $index }}][ingredient_units]" value="{{ ($choice['ingredient_units'] ?? 0) ?: 1 }}" />
+        <input type="number" min="1" max="100" class="min-w-0 rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" :name="'choices[' + row.index + '][ingredient_units]'" :value="row.choice.ingredient_units || 1" />
     </label>
 
-    <label class="grid gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
-        {{ trans('food::app.size-rule') }}
-        <select name="choices[{{ $index }}][requires_choice]" class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white">
-            <option value="">—</option>
-            @foreach ($baseChoices as $choiceId => $choiceLabel)
-                <option value="{{ $choiceId }}" @selected(($choice['requires_choice'] ?? null) === $choiceId)>
-                    {{ $choiceLabel }}
-                </option>
-            @endforeach
-        </select>
-    </label>
+    <v-menu-picker kind="sizes" label="@lang('food::app.size-rule')" :name="'choices[' + row.index + '][requires_choice]'" :initial="[row.choice.requires_choice]" except="{{ $group?->id }}"></v-menu-picker>
 </div>

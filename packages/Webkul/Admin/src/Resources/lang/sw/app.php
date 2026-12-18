@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'Panga Kwa',
                 'of' => 'kati ya',
                 'per-page' => 'Kila Ukurasa',
+                'page-number' => 'Ukurasa',
+                'previous-page' => 'Uliopita',
+                'next-page' => 'Unaofuata',
                 'results' => ':total Matokeo',
                 'selected' => ':total Zilizochaguliwa',
 

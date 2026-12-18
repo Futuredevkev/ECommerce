@@ -4,8 +4,9 @@ use Webkul\Theme\Enums\SectionTypeEnum;
 use Webkul\Theme\Sections\Brand;
 use Webkul\Theme\Sections\Hero;
 use Webkul\Theme\Sections\NativeLayout;
+use Webkul\Theme\StorefrontTemplates;
 
-return [
+$themes = [
 
     /*
     |--------------------------------------------------------------------------
@@ -228,3 +229,12 @@ return [
         ],
     ],
 ];
+
+foreach (StorefrontTemplates::DESIGNS as $code => $design) {
+    $themes['shop'][$code] = array_replace($themes['shop']['default'], [
+        'name' => $code === 'almacen' ? 'Almacén' : ucfirst($code),
+        'industry' => $design[0],
+    ]);
+}
+
+return $themes;

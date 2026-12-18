@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'فرز حسب',
                 'of' => 'من',
                 'per-page' => 'لكل صفحة',
+                'page-number' => 'الصفحة',
+                'previous-page' => 'السابق',
+                'next-page' => 'التالي',
                 'results' => ':total النتائج',
                 'selected' => ':total محدد',
 

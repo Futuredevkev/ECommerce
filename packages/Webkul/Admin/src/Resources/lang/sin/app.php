@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'වර්ග කරන්න',
                 'of' => 'යාවත්කාලීන',
                 'per-page' => 'පිටුවක පිටුවක',
+                'page-number' => 'පිටුව',
+                'previous-page' => 'පෙර',
+                'next-page' => 'ඊළඟ',
                 'results' => ':total ප්‍රතිඵල',
                 'selected' => ':total තෝරාගත්',
 

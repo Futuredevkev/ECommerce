@@ -33,7 +33,7 @@ class Meal extends AbstractShipping
         $fulfillment = app(Fulfillment::class);
         $channel = $cart->channel->code;
 
-        if (! $fulfillment->enabled($channel)) {
+        if (! $fulfillment->serves($channel, $cart->items)) {
             return false;
         }
 

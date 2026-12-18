@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'رفتن به محتوای اصلی',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'از قبل بازنشانی رمز عبور ایمیل ارسال شده است.',

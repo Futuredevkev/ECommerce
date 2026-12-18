@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'Сортувати за',
                 'of' => 'з',
                 'per-page' => 'На сторінку',
+                'page-number' => 'Сторінка',
+                'previous-page' => 'Назад',
+                'next-page' => 'Далі',
                 'results' => ':total Результати',
                 'selected' => ':total Обрані',
 

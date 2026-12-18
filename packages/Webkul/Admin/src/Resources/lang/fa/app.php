@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'مرتب‌سازی بر اساس',
                 'of' => 'از',
                 'per-page' => 'برای هر صفحه',
+                'page-number' => 'صفحه',
+                'previous-page' => 'قبلی',
+                'next-page' => 'بعدی',
                 'results' => ':total نتایج',
                 'selected' => ':total انتخاب شده',
 

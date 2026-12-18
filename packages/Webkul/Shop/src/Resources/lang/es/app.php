@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Ir al contenido principal',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'Ya se envió el correo de restablecimiento de contraseña.',

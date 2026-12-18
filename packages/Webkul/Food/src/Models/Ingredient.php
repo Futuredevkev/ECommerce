@@ -15,7 +15,17 @@ class Ingredient extends Model implements IngredientContract
     /**
      * Manage the label and portion count through the ingredient repository.
      */
-    protected $fillable = ['name', 'stock'];
+    protected $fillable = ['name', 'stock', 'channel_id'];
+
+    /**
+     * Assign new balances to the active store unless explicitly managed elsewhere.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function ($ingredient) {
+            $ingredient->channel_id ??= core()->getCurrentChannel()->id;
+        });
+    }
 
     /**
      * Keep portion arithmetic integral across database drivers.

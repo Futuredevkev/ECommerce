@@ -1,8 +1,3 @@
-@php
-    $windows = app(\Webkul\Food\Repositories\DishScheduleRepository::class)
-        ->forDishes([$product->id])->get($product->id)?->windows ?? [];
-@endphp
-
 <fieldset class="box-shadow rounded bg-white p-4 text-gray-800 dark:bg-gray-900 dark:text-white">
     <legend class="px-2 font-semibold text-gray-800 dark:text-white">{{ trans('food::app.menu-hours') }}</legend>
 

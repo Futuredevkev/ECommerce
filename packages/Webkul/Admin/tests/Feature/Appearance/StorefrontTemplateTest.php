@@ -18,6 +18,7 @@ use Webkul\Theme\Repositories\SectionRepository;
 use Webkul\Theme\SectionAppearance;
 use Webkul\Theme\SectionPlacement;
 use Webkul\Theme\Sections\Brand;
+use Webkul\Theme\Sections\Hero;
 use Webkul\Theme\Sections\ImageCarousel;
 use Webkul\Theme\StorefrontTemplates;
 use Webkul\User\Models\Admin;
@@ -963,6 +964,17 @@ it('requires editor permissions to preview apply publish and restore a template'
     postJson(route('admin.appearance.sections.restore', 'default'), ['confirmed' => '1'])->assertUnauthorized();
 });
 
+it('requires both creating and editing sections to stage a design on an active channel', function (array $permissions, int $status) {
+    $this->loginAsAdminWithPermissions(['appearance', 'appearance.sections', ...$permissions]);
+
+    postJson(route('admin.appearance.sections.apply_template', 'default'), ['template' => 'mesa'])
+        ->assertStatus($status);
+})->with([
+    'create alone' => [['appearance.sections.create'], 401],
+    'edit alone' => [['appearance.sections.edit'], 401],
+    'both permissions' => [['appearance.sections.create', 'appearance.sections.edit'], 302],
+]);
+
 it('reorders the native catalog and custom content through draft publication and restores the original order', function () {
     $this->loginAsAdmin();
 
@@ -1181,4 +1193,45 @@ it('falls back to the published brand logo in transactional emails only when mai
     $repository->publishDesign($channel->id, 'default');
 
     expect($render())->toContain(basename($logoPath));
+});
+
+// ============================================================================
+// Responsive Hero Controls
+// ============================================================================
+
+it('round trips responsive cover settings and rejects unknown alignment values', function () {
+    $hero = app(Hero::class);
+    $options = $hero->sanitize([
+        'design' => 'orilla',
+        'layout' => 'overlay',
+        'align_x' => 'center',
+        'align_y' => 'end',
+        'mobile_align_x' => 'start',
+        'mobile_align_y' => 'inherit;position:absolute',
+        'mobile_focus' => 120,
+        'mobile_focus_x' => 0,
+        'inset' => 25,
+        'mobile_inset' => 0,
+    ]);
+
+    expect($hero->prepareForEditor($options))->toMatchArray([
+        'layout' => 'overlay',
+        'align_x' => 'center',
+        'align_y' => 'end',
+        'mobile_align_x' => 'start',
+        'mobile_align_y' => 'auto',
+        'mobile_focus' => 100,
+        'mobile_focus_x' => 0,
+        'inset' => 25,
+        'mobile_inset' => 0,
+    ]);
+});
+
+it('keeps legible custom foregrounds and replaces low contrast pairs at render time', function () {
+    $style = SectionAppearance::style(['section_background' => '#ffffff', 'section_foreground' => '#eeeeee']);
+    $element = SectionAppearance::sanitizeElement(['background' => '#151515', 'foreground' => '#222222']);
+
+    expect($style)->toHaveKey('--section-foreground: #000000', true)
+        ->and(SectionAppearance::elementStyle($element))->toHaveKey('color: #ffffff', true)
+        ->and(SectionAppearance::foreground('#ffffff', '#003366'))->toBe('#003366');
 });

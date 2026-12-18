@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'কম মজুত',
+    'no-stock' => 'মজুত শেষ',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'কার্ট সম্পাদনার আগে চলমান পেমেন্ট সম্পন্ন বা বাতিল করুন।',
     'delivery-zones' => 'এলাকার মূল্য (প্রতি লাইনে একটি: US;10*,11001;4.00;10.00)',
     'size-rule' => 'শুধু এই আকারে উপলব্ধ',

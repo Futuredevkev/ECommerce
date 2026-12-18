@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'Niski stan',
+    'no-stock' => 'Brak zapasów',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'Dokończ lub anuluj trwającą płatność przed edycją koszyka.',
     'delivery-zones' => 'Taryfy strefowe (jedna na wiersz: US;10*,11001;4.00;10.00)',
     'size-rule' => 'Dostępny tylko w tym rozmiarze',

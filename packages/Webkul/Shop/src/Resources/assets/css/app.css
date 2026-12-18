@@ -99,7 +99,7 @@
         --font-dmserif: "DM Serif Display", Georgia, serif;
     }
 
-    body[style*="--font-dmserif:"] :is(h1, h2, h3, h4, [role="heading"]) {
+    body[data-controls~="font-dmserif"] :is(h1, h2, h3, h4, [role="heading"]) {
         font-family: var(--font-dmserif);
     }
 
@@ -123,7 +123,7 @@
         background-color: var(--storefront-background, white);
     }
 
-    body[style*="--storefront-background:"] {
+    body[data-controls~="storefront-background"] {
         --storefront-footer-surface: color-mix(in srgb, var(--storefront-background) 93%, var(--storefront-accent, #060c3b) 7%);
         --storefront-footer-border: color-mix(in srgb, var(--storefront-background) 84%, var(--storefront-accent, #060c3b) 16%);
     }
@@ -177,14 +177,14 @@
     .storefront-section[data-section-weight="bold"] { font-weight: 700; }
 
     @media (width >= 48rem) {
-        [style][style*="--storefront-font-size-desktop:"] {
+        [style][data-controls~="storefront-font-size-desktop"] {
             font-size: var(--storefront-font-size-desktop);
             line-height: 1.25;
         }
     }
 
     @media (width < 48rem) {
-        [style][style*="--storefront-font-size-mobile:"] {
+        [style][data-controls~="storefront-font-size-mobile"] {
             font-size: var(--storefront-font-size-mobile);
             line-height: 1.25;
         }
@@ -669,5 +669,227 @@
 
     .skip-to-main-content-link:focus {
         @apply ltr:left-1/2 rtl:right-1/2 ltr:translate-x-1/2 rtl:-translate-x-1/2 opacity-100;
+    }
+}
+
+@layer components {
+    [data-cover]:not([data-cover=""]) {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding-block: clamp(2rem, 5vw, 5rem);
+        border: 0;
+    }
+
+    [data-cover]:not([data-cover=""]) h2 {
+        line-height: 1.04;
+        text-wrap: balance;
+        letter-spacing: -.035em;
+        overflow-wrap: anywhere;
+    }
+
+    [data-cover]:not([data-cover=""]) a {
+        min-height: 44px;
+        transition: box-shadow .2s;
+    }
+
+    [data-cover]:not([data-cover=""]) a:hover {
+        box-shadow: 0 0 0 2px currentColor;
+    }
+
+    :is([data-cover="mesa"], [data-cover="barro"], [data-cover="hoja"], [data-cover="huerta"]) img {
+        border-radius: 50% 50% 1rem 1rem;
+        aspect-ratio: 5/4;
+    }
+
+    :is([data-cover="mesa"], [data-cover="huerta"], [data-cover="aura"]) img {
+        max-width: 42rem;
+    }
+
+    [data-cover="mesa"] h2, [data-cover="miga"] h2 {
+        font-style: italic;
+    }
+
+    :is([data-cover="mercado"], [data-cover="lino"], [data-cover="pulso"], [data-cover="fuerza"], [data-cover="volt"]) h2 {
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: -.055em;
+    }
+
+    :is([data-cover="mercado"], [data-cover="pulso"], [data-cover="cumbre"], [data-cover="fuerza"]) a {
+        background: white;
+        color: #161616;
+        border: 0;
+        border-radius: 999px;
+    }
+
+    [data-mode="overlay"]:has(> img) {
+        display: flex;
+        align-items: end;
+        justify-content: flex-start;
+        text-align: start;
+        padding: clamp(1.4rem, 6vw, 6rem);
+        min-height: clamp(24rem, 42vw, 42rem);
+        color: white !important;
+    }
+
+    [data-mode="overlay"] > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        z-index: -2;
+    }
+
+    [data-mode="overlay"]:has(> img)::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(0deg, #09090be6, #09090b9e 52%, #09090b35 100%);
+        z-index: -1;
+    }
+
+    [data-cover="volt"][data-mode="overlay"]:has(> img), [data-cover="pulso"][data-mode="overlay"]:has(> img) {
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    [data-cover="volt"][data-mode="overlay"]:has(> img)::before, [data-cover="pulso"][data-mode="overlay"]:has(> img)::before {
+        background: #09090b91;
+    }
+
+    [data-mode="overlay"] > div { max-width: 65rem; }
+
+    [data-cover="espacio"][data-mode="overlay"]:has(> img) > div {
+        background: #fffdf5;
+        color: #25221e;
+        padding: clamp(1rem, 4vw, 3rem);
+    }
+
+    [data-cover="espacio"] h2 { font-size: clamp(2rem, 4vw, 4rem); }
+    [data-cover="cumbre"][data-mode="overlay"]:has(> img) { min-height: clamp(27rem, 54vw, 48rem); }
+    [data-cover="fuerza"][data-mode="overlay"]:has(> img) { justify-content: end; text-align: end; }
+    [data-cover="seda"] img { border-radius: 50%; aspect-ratio: 1; max-width: 29rem; }
+    [data-cover="circuito"] img { border-radius: 1.5rem; box-shadow: 1rem 1rem 0 #ffffff24; }
+    [data-cover="nexo"] img { border-radius: 0; aspect-ratio: 16/9; }
+    [data-cover="atelier"] img { aspect-ratio: 4/5; max-height: 34rem; border-radius: 0; }
+    [data-cover="nordico"] img { aspect-ratio: 1; max-height: 32rem; border-radius: 0; }
+    [data-cover="aura"] h2 { letter-spacing: .1em; text-transform: uppercase; font-size: clamp(2rem, 4vw, 4rem); }
+    [data-cover="aura"] img { aspect-ratio: 2/1; border-radius: 0; }
+    [data-cover="barrio"] img { max-width: 56rem; aspect-ratio: 5/2; border-radius: 1.5rem; }
+    [data-cover="miga"] img { border-radius: 45% 10% 45% 10%; }
+    [data-cover="feria"] img { border-radius: 2rem; }
+    [data-cover="vitrina"] img, [data-cover="almacen"] img { aspect-ratio: 3/1; }
+    [data-cover="sobremesa"] img { aspect-ratio: 2/1; border-radius: 0; }
+
+    @media (min-width: 768px) {
+        :is([data-mode="preset"][data-cover="mesa"], [data-mode="preset"][data-cover="huerta"], [data-mode="preset"][data-cover="barro"], [data-mode="preset"][data-cover="sobremesa"], [data-mode="preset"][data-cover="vitrina"]):has(> img) {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        :is([data-mode="preset"][data-cover="mesa"], [data-mode="preset"][data-cover="nordico"], [data-mode="preset"][data-cover="barro"], [data-mode="preset"][data-cover="circuito"], [data-mode="preset"][data-cover="vitrina"]) img {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        [data-mode="preset"][data-cover="vitrina"] img, [data-mode="preset"][data-cover="sobremesa"] img { aspect-ratio: 5/4; }
+        [data-mode="preset"][data-cover="almacen"] > div { display: flex; align-items: center; width: 100%; justify-content: space-between; gap: 1.5rem; }
+        [data-mode="preset"][data-cover="almacen"] a { margin-top: 0; flex-shrink: 0; }
+    }
+
+    body:is([data-design="atelier"], [data-design="orilla"], [data-design="espacio"], [data-design="aura"]) .storefront-card {
+        border-radius: 0;
+        text-align: center;
+    }
+
+    body:is([data-design="mercado"], [data-design="mesa"], [data-design="miga"], [data-design="feria"], [data-design="seda"]) .storefront-card {
+        padding: .8rem;
+        border-radius: 1.3rem;
+        border: 1px solid #0001;
+        background: white;
+    }
+
+    body:is([data-design="nexo"], [data-design="circuito"], [data-design="volt"], [data-design="vitrina"], [data-design="almacen"]) .storefront-card {
+        border: 1px solid #dce1eb;
+        padding: .75rem;
+        border-radius: .45rem;
+    }
+
+    body:is([data-design="pulso"], [data-design="fuerza"], [data-design="lino"], [data-design="volt"]) :is(.storefront-card, [data-storefront-area="product"]) h1 {
+        text-transform: uppercase;
+        font-weight: 800;
+    }
+
+    body[data-design]:not([data-design=""]) :focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 4px;
+    }
+}
+
+[data-cover][data-controls~="inset"] { padding-block: var(--inset); }
+[data-cover][data-controls~="align-y"] { align-items: var(--align-y); }
+[data-cover][data-controls~="align-x"] > div { text-align: var(--align-x); }
+[data-mode="overlay"][data-controls~="align-x"] { justify-content: var(--align-x); }
+
+[data-mode="overlay"] {
+    display: flex;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(1.4rem, 6vw, 6rem);
+}
+
+[data-mode="overlay"] > img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    aspect-ratio: auto;
+}
+
+[data-mode="overlay"][data-controls~="align-y"]::before {
+    background: #09090ba6;
+}
+
+@media (width < 48rem) {
+    [data-mode="overlay"][data-controls~="mobile-align-y"]::before { background: #09090ba6; }
+    [data-cover][data-controls~="mobile-inset"] { padding-block: var(--mobile-inset); }
+    [data-cover][data-controls~="mobile-align-y"] { align-items: var(--mobile-align-y); }
+    [data-cover][data-controls~="mobile-align-x"] > div { text-align: var(--mobile-align-x); }
+    [data-mode="overlay"][data-controls~="mobile-align-x"] { justify-content: var(--mobile-align-x); }
+
+    [data-cover] > img {
+        object-position: var(--mobile-position) !important;
+    }
+}
+
+:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white;
+}
+
+@layer components {
+    body:is([data-design="orilla"], [data-design="atelier"], [data-design="lino"], [data-design="aura"]) :is(header nav a, [data-storefront-area="product"] h1) {
+        letter-spacing: .065em;
+        text-transform: uppercase;
+    }
+
+    body:is([data-design="nexo"], [data-design="volt"], [data-design="circuito"]) [data-storefront-area="product"] h1 {
+        border-inline-start: .15em solid currentColor;
+        padding-inline-start: .5em;
+        letter-spacing: -.025em;
+    }
+
+    body:is([data-design="mesa"], [data-design="miga"], [data-design="huerta"], [data-design="mercado"]) header nav a {
+        text-underline-offset: .4em;
+        text-decoration-thickness: .12em;
+    }
+
+    body[data-design]:not([data-design=""]) header nav a:is(:hover, :focus-visible) {
+        text-decoration-line: underline;
     }
 }

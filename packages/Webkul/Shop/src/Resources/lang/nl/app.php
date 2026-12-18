@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Naar de hoofdinhoud',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'Wachtwoord al opnieuw ingesteld E-mail verzonden.',

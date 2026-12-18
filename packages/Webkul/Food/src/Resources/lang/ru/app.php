@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'Мало на складе',
+    'no-stock' => 'Нет в наличии',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'Завершите или отмените текущий платеж, прежде чем менять корзину.',
     'delivery-zones' => 'Тарифы по зонам (одна на строку: US;10*,11001;4.00;10.00)',
     'size-rule' => 'Доступно только для этого размера',

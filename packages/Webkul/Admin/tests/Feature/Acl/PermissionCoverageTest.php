@@ -8,7 +8,7 @@ use Illuminate\Testing\TestResponse;
 dataset('acl governed routes', fn () => aclGovernedRoutes());
 
 /**
- * Every route named in acl.php with the key that governs it, the last entry naming a route winning as the bouncer resolves it.
+ * List the governing permission and all additional requirements for each route.
  */
 function aclGovernedRoutes(): array
 {
@@ -16,7 +16,7 @@ function aclGovernedRoutes(): array
 
     foreach (require dirname(__DIR__, 3).'/src/Config/acl.php' as $entry) {
         foreach (Arr::wrap($entry['route'] ?? []) as $routeName) {
-            $routes[$routeName] = [$routeName, $entry['key']];
+            $routes[$routeName] = [$routeName, $entry['key'], $entry['requires'][$routeName] ?? []];
         }
     }
 
@@ -57,22 +57,29 @@ function assertNotDeniedByAcl(TestResponse $response): void
 // Access Denied
 // ============================================================================
 
-it('should deny an admin holding every permission except the one governing the route', function (string $routeName, string $permission) {
+it('should deny an admin missing any required permission', function (string $routeName, string $permission) {
     $this->loginAsAdminWithPermissions(
         collect(config('acl'))->pluck('key')->reject(fn ($key) => $key === $permission)->values()->all()
     );
 
     requestAclRoute($routeName)->assertUnauthorized();
-})->with('acl governed routes');
+})->with(function () {
+    foreach (aclGovernedRoutes() as [$routeName, $primary, $required]) {
+        foreach ([$primary, ...$required] as $permission) {
+            yield $routeName.' without '.$permission => [$routeName, $permission];
+        }
+    }
+});
 
 // ============================================================================
 // Access Granted
 // ============================================================================
 
-it('should not deny an admin holding the permission governing the route and its ancestors', function (string $routeName, string $permission) {
+it('should not deny an admin holding every required permission and its ancestors', function (string $routeName, string $permission, array $required) {
     Http::fake();
 
-    $this->loginAsAdminWithPermissions(permissionWithAncestors($permission));
+    $permissions = collect([$permission, ...$required])->flatMap(fn ($key) => permissionWithAncestors($key))->unique()->values()->all();
+    $this->loginAsAdminWithPermissions($permissions);
 
     assertNotDeniedByAcl(requestAclRoute($routeName));
 })->with('acl governed routes');

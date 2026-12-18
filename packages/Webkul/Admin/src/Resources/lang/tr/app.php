@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => 'Sırala',
                 'of' => 'nin',
                 'per-page' => 'Sayfa başına',
+                'page-number' => 'Sayfa',
+                'previous-page' => 'Önceki',
+                'next-page' => 'Sonraki',
                 'results' => ':total Sonuçlar',
                 'selected' => ':total Seçilen',
 

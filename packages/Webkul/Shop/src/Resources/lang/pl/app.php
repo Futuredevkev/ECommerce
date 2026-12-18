@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Przejdź do głównej treści',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'Już zresetuj hasło. Wiadomość została wysłana.',

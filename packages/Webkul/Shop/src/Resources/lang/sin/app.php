@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'ප්‍රධාන අන්තර්ගතයට යන්න',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'දැනටමත් මුරපදය යළි පිහිටුවීමේ තැපැල් යවා ඇත.',

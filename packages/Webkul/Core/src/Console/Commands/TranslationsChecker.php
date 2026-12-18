@@ -928,7 +928,7 @@ class TranslationsChecker extends Command
 
         return collect(File::allFiles($dir))
             ->filter(fn ($file) => $file->getExtension() === 'php')
-            ->map(fn ($file) => $file->getPathname())
+            ->map(fn ($file) => $dir.'/'.str_replace('\\', '/', $file->getRelativePathname()))
             ->sort()
             ->values();
     }

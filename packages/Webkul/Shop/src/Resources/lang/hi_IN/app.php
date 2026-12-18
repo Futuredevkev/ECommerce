@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'मुख्य सामग्री पर जाएँ',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'पासवर्ड रीसेट मेल पहले ही भेजा जा चुका है।',

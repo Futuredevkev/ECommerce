@@ -6179,6 +6179,9 @@ return [
                 'sort-by' => '排序方式',
                 'of' => '的',
                 'per-page' => '每页',
+                'page-number' => '页码',
+                'previous-page' => '上一页',
+                'next-page' => '下一页',
                 'results' => ':total 结果',
                 'selected' => ':total 已选择',
 

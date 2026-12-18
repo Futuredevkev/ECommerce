@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'Stoc redus',
+    'no-stock' => 'Stoc epuizat',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'Finalizează sau anulează plata în curs înainte de a modifica coșul.',
     'delivery-zones' => 'Tarife pe zone (unul pe rând: US;10*,11001;4.00;10.00)',
     'size-rule' => 'Disponibil doar pentru această mărime',

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Vés al contingut principal',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'El correu de restabliment de contrasenya ja s’ha enviat.',

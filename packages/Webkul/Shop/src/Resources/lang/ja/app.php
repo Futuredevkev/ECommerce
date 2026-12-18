@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'メインコンテンツに移動',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'すでにパスワードリセットメールが送信されました。',

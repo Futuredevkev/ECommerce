@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'Lage voorraad',
+    'no-stock' => 'Uitverkocht',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'Voltooi of annuleer de lopende betaling voordat je de winkelwagen wijzigt.',
     'delivery-zones' => 'Zonetarieven (één per regel: US;10*,11001;4.00;10.00)',
     'size-rule' => 'Alleen beschikbaar met dit formaat',

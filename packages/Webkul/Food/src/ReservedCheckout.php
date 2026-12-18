@@ -29,7 +29,7 @@ class ReservedCheckout
     public function applies(Cart $cart): bool
     {
         return $cart->haveStockableItems()
-            && ($this->fulfillment->enabled($cart->channel->code) || $this->fulfillment->selection($cart->shipping_method));
+            && ($this->fulfillment->serves($cart->channel->code, $cart->items) || $this->fulfillment->selection($cart->shipping_method));
     }
 
     /**

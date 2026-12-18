@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'low-stock' => 'Stok rendah',
+    'no-stock' => 'Stok habis',
+    'add-zone' => 'Add zone',
+    'select-size' => 'Choose a size first',
+    'sizes' => 'Sizes',
+    'extras' => 'Optional extras',
+    'removable' => 'Ingredients to remove',
+    'without' => 'Without',
+    'shared' => 'Shared groups',
+    'dishes' => 'Choose dishes',
+    'stock' => 'Stock',
+    'search' => 'Search',
+    'mixed' => 'Mixed catalog',
     'payment-in-progress' => 'Selesaikan atau batalkan pembayaran yang sedang berlangsung sebelum mengedit keranjang.',
     'delivery-zones' => 'Tarif zona (satu per baris: US;10*,11001;4.00;10.00)',
     'size-rule' => 'Hanya tersedia untuk ukuran ini',

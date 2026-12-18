@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'skip-to-content' => 'Skip to main content',
+
     'customers' => [
         'forgot-password' => [
             'already-sent' => 'Already Password Reset Mail Sent.',

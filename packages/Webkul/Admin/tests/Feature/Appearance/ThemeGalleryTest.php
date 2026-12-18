@@ -1,9 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Theme\Models\Section;
+use Webkul\Theme\Repositories\SectionRepository;
+use Webkul\Theme\StorefrontTemplates;
 use Webkul\Theme\ThemeCatalog;
 
 use function Pest\Laravel\get;
@@ -244,4 +247,61 @@ it('should name the channel current theme in the impact report by its catalog na
     getJson(route('admin.appearance.themes.impact', 'fashion').'?channel_ids[]='.$channel->id)
         ->assertOk()
         ->assertJsonPath('impact.0.current_theme', app(ThemeCatalog::class)->find('default')['name']);
+});
+
+// ============================================================================
+// Built-In Storefronts
+// ============================================================================
+
+it('publishes sample photos when creating a channel with a built-in theme', function () {
+    $channel = core()->getDefaultChannel();
+    $channel->theme = 'atelier';
+
+    Event::dispatch('core.channel.create.after', $channel);
+
+    $sections = app(SectionRepository::class)->getRenderable($channel->id, 'atelier');
+
+    expect($sections->contains('type', 'image_carousel'))->toBeTrue()
+        ->and(Storage::exists($sections->firstWhere('type', 'hero')->options['image']))->toBeTrue();
+});
+
+it('initializes a storefront once and keeps its published layout across switches', function (string $mode) {
+    $channel = core()->getDefaultChannel();
+    $this->loginAsAdmin();
+    $repository = app(SectionRepository::class);
+    $activate = fn ($code, $mode) => postJson(route('admin.appearance.themes.activate', $code), [
+        'channel_ids' => [$channel->id],
+        'mode' => $mode,
+    ])->assertOk();
+
+    $activate('mesa', $mode);
+    $sections = $repository->getRenderable($channel->id, 'mesa');
+    $hero = $sections->firstWhere('type', 'hero');
+
+    expect($channel->fresh()->theme)->toBe('mesa')
+        ->and($repository->hasPreviousDesign($channel->id, 'mesa'))->toBeFalse()
+        ->and($hero === null)->toBe($mode === 'empty')
+        ->and($sections->contains('type', 'image_carousel'))->toBe($mode === 'photos');
+
+    if ($mode === 'photos') {
+        expect(Storage::exists($hero->options['image']))->toBeTrue();
+    }
+
+    $activate('default', 'catalog');
+    $activate('mesa', 'empty');
+
+    expect($repository->getRenderable($channel->id, 'mesa')->pluck('id')->all())->toBe($sections->pluck('id')->all());
+})->with(['photos', 'catalog', 'empty']);
+
+it('ships a desktop preview, mobile preview and cover for every registered design', function () {
+    $designs = StorefrontTemplates::DESIGNS;
+    expect($designs)->toHaveCount(24);
+
+    foreach (array_keys($designs) as $code) {
+        expect(app(ThemeCatalog::class)->isInstalled($code))->toBeTrue();
+
+        foreach ([$code, "previews/$code", "previews/$code-mobile"] as $asset) {
+            expect(is_file(public_path("themes/shop/designs/$asset.webp")))->toBeTrue();
+        }
+    }
 });
