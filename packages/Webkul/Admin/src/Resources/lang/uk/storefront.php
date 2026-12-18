@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Напрями магазину',
+    'industries-help' => 'Виберіть один або кілька. Громадське харчування вмикає замовлення їжі. Для ручного налаштування залиште порожнім.',
+    'automatic-design' => 'Автоматичний дизайн',
+    'activate-another' => 'Увімкнути в іншому магазині',
+    'material' => 'Матеріал',
+    'power-w' => 'Потужність (Вт)',
+    'voltage' => 'Напруга (В)',
+    'warranty-months' => 'Гарантія (місяці)',
+    'ingredients' => 'Інгредієнти',
+    'net-content' => 'Вміст нетто',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

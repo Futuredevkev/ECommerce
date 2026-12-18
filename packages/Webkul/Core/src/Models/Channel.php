@@ -27,6 +27,7 @@ class Channel extends TranslatableModel implements ChannelContract
         'name',
         'description',
         'theme',
+        'catalog_industries',
         'hostname',
         'default_locale_id',
         'base_currency_id',
@@ -44,6 +45,7 @@ class Channel extends TranslatableModel implements ChannelContract
      */
     protected $casts = [
         'home_seo' => 'array',
+        'catalog_industries' => 'array',
         'is_maintenance_on' => 'boolean',
     ];
 

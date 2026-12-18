@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Business categories',
+    'industries-help' => 'Choose one or more. Food enables meal fulfillment. Leave empty for manual setup.',
+    'automatic-design' => 'Automatic design',
+    'activate-another' => 'Activate on another store',
+    'material' => 'Material',
+    'power-w' => 'Power (W)',
+    'voltage' => 'Voltage (V)',
+    'warranty-months' => 'Warranty (months)',
+    'ingredients' => 'Ingredients',
+    'net-content' => 'Net content',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

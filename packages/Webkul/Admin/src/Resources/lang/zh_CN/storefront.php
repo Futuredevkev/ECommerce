@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => '商店行业',
+    'industries-help' => '可多选。选择餐饮将启用点餐。留空可手动配置。',
+    'automatic-design' => '自动设计',
+    'activate-another' => '在其他商店启用',
+    'material' => '材质',
+    'power-w' => '功率（瓦）',
+    'voltage' => '电压（伏）',
+    'warranty-months' => '保修期（月）',
+    'ingredients' => '配料',
+    'net-content' => '净含量',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

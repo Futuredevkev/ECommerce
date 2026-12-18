@@ -259,6 +259,8 @@
                         @lang('admin::app.settings.channels.edit.design')
                     </p>
 
+                    @include('admin::settings.channels.industries')
+
                     <!--
                         Themes are switched from Appearance, so that the gallery can warn
                         about the customizations a switch leaves behind. Shown read only

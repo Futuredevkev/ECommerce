@@ -453,7 +453,7 @@
                 @endif
 
                 <x-admin::form
-                    v-slot="{ meta, errors, handleSubmit }"
+                    v-slot="{ meta, errors, handleSubmit, setValues }"
                     as="div"
                 >
                     <form @submit="handleSubmit($event, create)">
@@ -481,6 +481,35 @@
                                 <div v-show="! attributes.length">
                                     {!! view_render_event('bagisto.admin.catalog.products.create_form.general.controls.before') !!}
 
+                                    @if ($channels->count() > 1)
+                                        <label class="mb-4 block text-sm dark:text-white">
+                                            @lang('admin::app.appearance.sections.index.channel')
+                                            <select
+                                                v-model="channelId"
+                                                class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-800 dark:bg-gray-900"
+                                                @change="chooseProfile(channels[channelId].profiles[0], setValues)"
+                                            >
+                                                <option v-for="(channel, id) in channels" :key="id" :value="id">@{{ channel.name }}</option>
+                                            </select>
+                                        </label>
+                                        <x-admin::form.control-group.error control-name="channel_id" />
+                                    @endif
+
+                                    <fieldset v-if="channels[channelId].profiles.length" class="mb-4">
+                                        <legend class="mb-2 text-sm font-semibold dark:text-white">@lang('admin::storefront.industries')</legend>
+                                        <div class="flex flex-wrap gap-2">
+                                            <button
+                                                v-for="profile in channels[channelId].profiles"
+                                                :key="profile.id"
+                                                type="button"
+                                                class="secondary-button"
+                                                @click="chooseProfile(profile, setValues)"
+                                            >
+                                                @{{ profile.name }}
+                                            </button>
+                                        </div>
+                                    </fieldset>
+
                                     <!-- Product Type -->
                                     <x-admin::form.control-group>
                                         <x-admin::form.control-group.label class="required">
@@ -490,6 +519,7 @@
                                         <x-admin::form.control-group.control
                                             type="select"
                                             name="type"
+                                            :value="$profiles[0]['type'] ?? null"
                                             rules="required"
                                             :label="trans('admin::app.catalog.products.index.create.type')"
                                         >
@@ -513,6 +543,7 @@
                                         <x-admin::form.control-group.control
                                             type="select"
                                             name="attribute_family_id"
+                                            :value="$profiles[0]['id'] ?? null"
                                             rules="required"
                                             :label="trans('admin::app.catalog.products.index.create.family')"
                                         >
@@ -615,6 +646,10 @@
 
                 data() {
                     return {
+                        channels: @js($channels),
+
+                        channelId: @js($channelId),
+
                         attributes: [],
 
                         superAttributes: {},
@@ -624,6 +659,13 @@
                 },
 
                 methods: {
+                    chooseProfile(profile, setValues) {
+                        setValues({
+                            type: profile?.type ?? 'simple',
+                            attribute_family_id: String(profile?.id ?? @js($families->firstWhere('code', 'default')?->id)),
+                        }, false);
+                    },
+
                     create(params, { resetForm, resetField, setErrors }) {
                         this.isLoading = true;
 
@@ -633,7 +675,7 @@
                             params.super_attributes[attribute.code] = this.superAttributes[attribute.code];
                         });
 
-                        this.$axios.post("{{ route('admin.catalog.products.store') }}", params)
+                        this.$axios.post("{{ route('admin.catalog.products.store') }}", { ...params, channel_id: this.channelId })
                             .then((response) => {
                                 this.isLoading = false;
 

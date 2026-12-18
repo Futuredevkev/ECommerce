@@ -292,6 +292,8 @@ it('previews and publishes individual native element styles and restores their d
                 'unknown' => ['background' => '#000001'],
             ],
             'cards_appearance' => [
+                'order' => ['price', 'title'],
+                'price' => ['align' => 'right', 'align_mobile' => 'center', 'spacing_mobile' => 6],
                 'action' => ['background' => '#f5da45', 'font_size_mobile' => '16'],
             ],
             'account_appearance' => [
@@ -302,6 +304,8 @@ it('previews and publishes individual native element styles and restores their d
 
     get(route('admin.appearance.sections.fields', $id))
         ->assertOk()
+        ->assertJsonPath('options.cards_appearance.order.0', 'price')
+        ->assertJsonPath('options.cards_appearance.price.align_mobile', 'center')
         ->assertJsonPath('options.catalog_appearance.title.font_size', 44)
         ->assertJsonPath('options.catalog_appearance.title.font_size_mobile', null)
         ->assertJsonMissingPath('options.catalog_appearance.unknown');
@@ -313,6 +317,7 @@ it('previews and publishes individual native element styles and restores their d
 
     get($preview)->assertOk()
         ->assertSee('color: #168440; --storefront-font-size-desktop: 2.75rem; border-radius: 0px', false)
+        ->assertSee('--storefront-align: end; --storefront-align-mobile: center; --storefront-spacing-mobile: 6px', false)
         ->assertSee('background-color: #f5da45; color: #000000; --storefront-font-size-mobile: 1rem', false)
         ->assertDontSee('#000001', false);
 

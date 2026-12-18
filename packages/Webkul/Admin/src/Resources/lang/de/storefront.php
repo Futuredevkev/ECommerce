@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Branchen',
+    'industries-help' => 'Eine oder mehrere wählen. Gastronomie aktiviert Essensbestellungen. Für manuelle Einrichtung leer lassen.',
+    'automatic-design' => 'Automatisches Design',
+    'activate-another' => 'In anderem Shop aktivieren',
+    'material' => 'Material',
+    'power-w' => 'Leistung (W)',
+    'voltage' => 'Spannung (V)',
+    'warranty-months' => 'Garantie (Monate)',
+    'ingredients' => 'Zutaten',
+    'net-content' => 'Nettoinhalt',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

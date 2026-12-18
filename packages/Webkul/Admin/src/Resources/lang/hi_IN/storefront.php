@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'स्टोर के व्यवसाय',
+    'industries-help' => 'एक या अधिक चुनें। भोजन सेवा चुनने पर खाने के ऑर्डर चालू होंगे। मैन्युअल सेटअप के लिए खाली छोड़ें।',
+    'automatic-design' => 'स्वचालित डिज़ाइन',
+    'activate-another' => 'दूसरे स्टोर में सक्रिय करें',
+    'material' => 'सामग्री',
+    'power-w' => 'शक्ति (W)',
+    'voltage' => 'वोल्टेज (V)',
+    'warranty-months' => 'वारंटी (महीने)',
+    'ingredients' => 'घटक',
+    'net-content' => 'शुद्ध मात्रा',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

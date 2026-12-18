@@ -15,6 +15,7 @@ use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Admin\Http\Requests\ProductForm;
 use Webkul\Admin\Http\Resources\AttributeResource;
 use Webkul\Admin\Http\Resources\ProductResource;
+use Webkul\Attribute\CatalogProfiles;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Core\Rules\Slug;
 use Webkul\Customer\Repositories\CustomerRepository;
@@ -61,7 +62,14 @@ class ProductController extends Controller
 
         $families = $this->attributeFamilyRepository->all();
 
-        return view('admin::catalog.products.index', compact('families'));
+        $channelId = core()->getRequestedChannel()->id;
+        $channels = core()->getAllChannels()->mapWithKeys(fn ($channel) => [$channel->id => [
+            'name' => $channel->name,
+            'profiles' => CatalogProfiles::suggestions($channel, $families),
+        ]]);
+        $profiles = $channels[$channelId]['profiles'] ?? [];
+
+        return view('admin::catalog.products.index', compact('families', 'profiles', 'channels', 'channelId'));
     }
 
     /**
@@ -92,6 +100,7 @@ class ProductController extends Controller
         $this->validate(request(), [
             'type' => 'required',
             'attribute_family_id' => 'required',
+            'channel_id' => 'sometimes|integer|exists:channels,id',
             'sku' => ['required', 'max:255', 'unique:products,sku', new Slug],
             'super_attributes' => 'array|min:1',
             'super_attributes.*' => 'array|min:1',
@@ -116,6 +125,7 @@ class ProductController extends Controller
         $product = $this->productRepository->create(request()->only([
             'type',
             'attribute_family_id',
+            'channel_id',
             'sku',
             'super_attributes',
             'family',
@@ -127,7 +137,10 @@ class ProductController extends Controller
 
         return new JsonResponse([
             'data' => [
-                'redirect_url' => route('admin.catalog.products.edit', $product->id),
+                'redirect_url' => route('admin.catalog.products.edit', [
+                    $product->id,
+                    'channel' => request()->filled('channel_id') ? $product->channels->first()?->code : null,
+                ]),
             ],
         ]);
     }

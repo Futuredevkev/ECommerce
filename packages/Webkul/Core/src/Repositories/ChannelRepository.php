@@ -95,6 +95,14 @@ class ChannelRepository extends Repository
     }
 
     /**
+     * Serialize catalog preference changes for one channel.
+     */
+    public function lockForCatalog(int $id): Channel
+    {
+        return $this->model->newQuery()->lockForUpdate()->findOrFail($id);
+    }
+
+    /**
      * Upload images.
      *
      * @param  array  $data

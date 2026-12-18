@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Sectors de la botiga',
+    'industries-help' => 'Tria un o més sectors. La restauració activa les comandes de menjar. Deixa-ho buit per configurar-ho manualment.',
+    'automatic-design' => 'Disseny automàtic',
+    'activate-another' => 'Activa en una altra botiga',
+    'material' => 'Material',
+    'power-w' => 'Potència (W)',
+    'voltage' => 'Voltatge (V)',
+    'warranty-months' => 'Garantia (mesos)',
+    'ingredients' => 'Ingredients',
+    'net-content' => 'Contingut net',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

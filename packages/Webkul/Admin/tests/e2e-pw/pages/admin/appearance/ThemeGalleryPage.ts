@@ -73,7 +73,13 @@ export class ThemeGalleryPage extends BasePage {
 
         await expect(
             installed.getByRole("link", { name: /Preview · / }),
-        ).toHaveCount(24);
+        ).toHaveCount(await installed.locator("[data-design]").count());
+
+        await expect(
+            installed.locator('[data-design="default"]').getByRole("link", {
+                name: /Preview · /,
+            }),
+        ).toBeVisible();
 
         await expect(
             installed.getByRole("link", { name: "View & Buy" }),

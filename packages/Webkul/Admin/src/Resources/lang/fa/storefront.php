@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'زمینه‌های فروشگاه',
+    'industries-help' => 'یک یا چند مورد را انتخاب کنید. رستوران سفارش غذا را فعال می‌کند. برای تنظیم دستی خالی بگذارید.',
+    'automatic-design' => 'طراحی خودکار',
+    'activate-another' => 'فعال‌سازی در فروشگاه دیگر',
+    'material' => 'جنس',
+    'power-w' => 'توان (وات)',
+    'voltage' => 'ولتاژ (ولت)',
+    'warranty-months' => 'ضمانت (ماه)',
+    'ingredients' => 'مواد تشکیل‌دهنده',
+    'net-content' => 'محتوای خالص',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

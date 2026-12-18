@@ -200,8 +200,12 @@
                                     {!! view_render_event("bagisto.admin.catalog.product.edit.form.{$group->code}.controls.before", ['product' => $product]) !!}
 
                                     <x-admin::form.control-group class="last:mb-0!">
-                                        <x-admin::form.control-group.label>
-                                            {!! e($attribute->admin_name) . ($attribute->is_required ? '<span class="required"></span>' : '') !!}
+                                        <x-admin::form.control-group.label :for="$attribute->code">
+                                            <span v-pre>{{ $attribute->admin_name }}</span>
+
+                                            @if ($attribute->is_required)
+                                                <span class="required"></span>
+                                            @endif
 
                                             @if ($attribute->code === 'weight')
                                                 <span>({{ $weightUnit }})</span>

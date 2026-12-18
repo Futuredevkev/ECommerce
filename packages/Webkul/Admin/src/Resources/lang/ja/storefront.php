@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => '店舗の業種',
+    'industries-help' => '複数選択できます。飲食業を選ぶと料理の注文が有効になります。手動設定の場合は空欄にします。',
+    'automatic-design' => '自動デザイン',
+    'activate-another' => '別の店舗で有効にする',
+    'material' => '素材',
+    'power-w' => '消費電力 (W)',
+    'voltage' => '電圧 (V)',
+    'warranty-months' => '保証期間（月）',
+    'ingredients' => '原材料',
+    'net-content' => '内容量',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

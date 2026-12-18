@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Secteurs de la boutique',
+    'industries-help' => 'Sélectionnez un ou plusieurs secteurs. La restauration active les commandes de repas. Laissez vide pour un réglage manuel.',
+    'automatic-design' => 'Design automatique',
+    'activate-another' => 'Activer dans une autre boutique',
+    'material' => 'Matière',
+    'power-w' => 'Puissance (W)',
+    'voltage' => 'Tension (V)',
+    'warranty-months' => 'Garantie (mois)',
+    'ingredients' => 'Ingrédients',
+    'net-content' => 'Contenu net',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Bidang usaha',
+    'industries-help' => 'Pilih satu atau beberapa. Kuliner mengaktifkan pesanan makanan. Kosongkan untuk pengaturan manual.',
+    'automatic-design' => 'Desain otomatis',
+    'activate-another' => 'Aktifkan di toko lain',
+    'material' => 'Bahan',
+    'power-w' => 'Daya (W)',
+    'voltage' => 'Tegangan (V)',
+    'warranty-months' => 'Garansi (bulan)',
+    'ingredients' => 'Komposisi',
+    'net-content' => 'Isi bersih',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

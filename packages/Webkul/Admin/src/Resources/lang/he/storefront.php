@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'תחומי החנות',
+    'industries-help' => 'בחרו תחום אחד או יותר. תחום המסעדנות מפעיל הזמנות מזון. להגדרה ידנית השאירו ריק.',
+    'automatic-design' => 'עיצוב אוטומטי',
+    'activate-another' => 'הפעלה בחנות אחרת',
+    'material' => 'חומר',
+    'power-w' => 'הספק (W)',
+    'voltage' => 'מתח (V)',
+    'warranty-months' => 'אחריות (חודשים)',
+    'ingredients' => 'רכיבים',
+    'net-content' => 'תכולה נטו',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

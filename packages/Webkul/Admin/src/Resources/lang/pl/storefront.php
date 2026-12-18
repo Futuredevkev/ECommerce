@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Branże sklepu',
+    'industries-help' => 'Wybierz jedną lub kilka. Gastronomia włącza zamówienia posiłków. Pozostaw puste, aby skonfigurować ręcznie.',
+    'automatic-design' => 'Automatyczny wygląd',
+    'activate-another' => 'Aktywuj w innym sklepie',
+    'material' => 'Materiał',
+    'power-w' => 'Moc (W)',
+    'voltage' => 'Napięcie (V)',
+    'warranty-months' => 'Gwarancja (miesiące)',
+    'ingredients' => 'Składniki',
+    'net-content' => 'Zawartość netto',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

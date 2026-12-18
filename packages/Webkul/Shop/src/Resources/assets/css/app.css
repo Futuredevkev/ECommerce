@@ -177,14 +177,14 @@
     .storefront-section[data-section-weight="bold"] { font-weight: 700; }
 
     @media (width >= 48rem) {
-        [style][data-controls~="storefront-font-size-desktop"] {
+        [style*="--storefront-font-size-desktop:"] {
             font-size: var(--storefront-font-size-desktop);
             line-height: 1.25;
         }
     }
 
     @media (width < 48rem) {
-        [style][data-controls~="storefront-font-size-mobile"] {
+        [style*="--storefront-font-size-mobile:"] {
             font-size: var(--storefront-font-size-mobile);
             line-height: 1.25;
         }
@@ -891,5 +891,37 @@
 
     body[data-design]:not([data-design=""]) header nav a:is(:hover, :focus-visible) {
         text-decoration-line: underline;
+    }
+}
+
+.storefront-price {
+    justify-content: var(--storefront-align, start);
+}
+
+.storefront-navigation,
+.storefront-card-price {
+    justify-content: var(--storefront-align, center);
+}
+
+.storefront-price > :is(.final-price, .regular-price) {
+    font-weight: inherit;
+}
+
+[style*="--storefront-spacing:"] {
+    padding-block: var(--storefront-spacing);
+}
+
+@media (width < 48rem) {
+    [style*="--storefront-align-mobile:"] {
+        text-align: var(--storefront-align-mobile) !important;
+    }
+
+    [style*="--storefront-align-mobile:"] > .storefront-card-price:not([style*="--storefront-align:"]),
+    :is(.storefront-navigation, .storefront-price)[style*="--storefront-align-mobile:"] {
+        justify-content: var(--storefront-align-mobile);
+    }
+
+    [style*="--storefront-spacing-mobile:"] {
+        padding-block: var(--storefront-spacing-mobile);
     }
 }

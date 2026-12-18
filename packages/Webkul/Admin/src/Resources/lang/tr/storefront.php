@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Mağaza sektörleri',
+    'industries-help' => 'Bir veya birkaç sektör seçin. Gastronomi yemek siparişlerini açar. Elle ayar için boş bırakın.',
+    'automatic-design' => 'Otomatik tasarım',
+    'activate-another' => 'Başka bir mağazada etkinleştir',
+    'material' => 'Malzeme',
+    'power-w' => 'Güç (W)',
+    'voltage' => 'Gerilim (V)',
+    'warranty-months' => 'Garanti (ay)',
+    'ingredients' => 'İçindekiler',
+    'net-content' => 'Net miktar',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

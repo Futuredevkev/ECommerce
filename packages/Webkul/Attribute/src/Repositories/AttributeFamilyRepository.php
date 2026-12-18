@@ -63,6 +63,62 @@ class AttributeFamilyRepository extends Repository
     }
 
     /**
+     * Provision missing families once, serializing shared catalog changes on the default family.
+     */
+    public function provisionProfiles(array $profiles): void
+    {
+        if (! $profiles) {
+            return;
+        }
+
+        $default = $this->model->newQuery()->where('code', 'default')->lockForUpdate()->firstOrFail();
+        $existing = $this->model->newQuery()->whereIn('code', array_keys($profiles))->lockForUpdate()->pluck('code');
+        $missing = array_diff_key($profiles, array_flip($existing->all()));
+
+        if (! $missing) {
+            return;
+        }
+
+        $default->load('attribute_groups.custom_attributes');
+        $codes = collect($missing)->pluck('attributes')->flatten()->unique();
+        $attributes = $this->attributeRepository->findWhereIn('code', $codes->all())->keyBy('code');
+
+        foreach ($missing as $code => $profile) {
+            $family = $this->create(['code' => $code, 'name' => $profile['name']]);
+
+            foreach ($default->attribute_groups as $source) {
+                $group = $family->attribute_groups()->create($source->only(['code', 'admin_name', 'column', 'position', 'is_user_defined']));
+                $links = [];
+
+                foreach ($source->custom_attributes as $attribute) {
+                    if (! $attribute->is_user_defined || in_array($attribute->code, ['cost', 'meta_description', 'length', 'width', 'height'], true)) {
+                        $links[$attribute->id] = ['position' => $attribute->pivot->position];
+                    }
+                }
+
+                if ($source->code === 'general') {
+                    foreach ($profile['attributes'] as $position => $key) {
+                        if (! $attributes->has($key)) {
+                            $attributes->put($key, $this->attributeRepository->create([
+                                'code' => $key,
+                                'admin_name' => trans('admin::storefront.'.str_replace('_', '-', $key)),
+                                'type' => 'text',
+                                'is_visible_on_front' => true,
+                                'is_comparable' => true,
+                                'is_user_defined' => true,
+                            ]));
+                        }
+
+                        $links[$attributes->get($key)->id] = ['position' => $source->custom_attributes->count() + $position + 1];
+                    }
+                }
+
+                $group->custom_attributes()->attach($links);
+            }
+        }
+    }
+
+    /**
      * Update an attribute family, replacing the groups and attributes it holds.
      *
      * @param  int  $id

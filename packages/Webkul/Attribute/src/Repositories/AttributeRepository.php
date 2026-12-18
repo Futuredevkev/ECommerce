@@ -4,6 +4,7 @@ namespace Webkul\Attribute\Repositories;
 
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Contracts\Attribute;
 use Webkul\Attribute\Contracts\AttributeFamily;
 use Webkul\Attribute\Enums\AttributeTypeEnum;
@@ -152,6 +153,36 @@ class AttributeRepository extends Repository
         }
 
         return $data;
+    }
+
+    /**
+     * Restrict automatic filters to the channel families represented in this category.
+     */
+    public function profileFilters(array $families, int $channelId, ?int $categoryId): \Illuminate\Support\Collection
+    {
+        $ids = fn ($query) => $query->select('attribute_families.id')->from('attribute_families')
+            ->whereIn('attribute_families.code', $families);
+
+        if ($categoryId && count($families) > 1) {
+            $present = DB::table('product_categories as categories')
+                ->join('product_channels as channels', 'channels.product_id', '=', 'categories.product_id')
+                ->join('products', 'products.id', '=', 'categories.product_id')
+                ->join('attribute_families', 'attribute_families.id', '=', 'products.attribute_family_id')
+                ->where('categories.category_id', $categoryId)
+                ->where('channels.channel_id', $channelId)
+                ->whereIn('attribute_families.code', $families)
+                ->distinct()->pluck('attribute_families.id');
+
+            if ($present->isNotEmpty()) {
+                $ids = $present;
+            }
+        }
+
+        return $this->model->newQuery()->where('is_filterable', true)
+            ->whereIn('id', fn ($query) => $query->select('attribute_id')->from('attribute_group_mappings')
+                ->join('attribute_groups', 'attribute_groups.id', '=', 'attribute_group_mappings.attribute_group_id')
+                ->whereIn('attribute_groups.attribute_family_id', $ids))
+            ->orderBy('position')->orderBy('id')->get();
     }
 
     /**

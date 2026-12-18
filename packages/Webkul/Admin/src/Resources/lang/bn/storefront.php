@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'দোকানের ব্যবসার ধরন',
+    'industries-help' => 'এক বা একাধিক বেছে নিন। রেস্তোরাঁ বেছে নিলে খাবারের অর্ডার চালু হবে। নিজে সেট করতে খালি রাখুন।',
+    'automatic-design' => 'স্বয়ংক্রিয় নকশা',
+    'activate-another' => 'অন্য দোকানে চালু করুন',
+    'material' => 'উপাদান',
+    'power-w' => 'ক্ষমতা (W)',
+    'voltage' => 'ভোল্টেজ (V)',
+    'warranty-months' => 'ওয়ারেন্টি (মাস)',
+    'ingredients' => 'উপকরণ',
+    'net-content' => 'নিট পরিমাণ',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

@@ -87,6 +87,7 @@
             >
                 <p
                     id="storefront-newsletter-title"
+                    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('footer', 'newsletter_title'))
                     class="max-w-72 text-3xl text-balance italic text-navyBlue max-md:text-2xl max-sm:text-lg"
                     role="heading"
                     aria-level="2"
@@ -94,7 +95,10 @@
                     <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('footer', 'newsletter_title') }}</span>
                 </p>
 
-                <p class="text-xs">
+                <p
+                    class="text-xs"
+                    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('footer', 'newsletter_intro'))
+                >
                     <span class="wrap-anywhere" v-pre>{{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('footer', 'newsletter_intro') }}</span>
                 </p>
 

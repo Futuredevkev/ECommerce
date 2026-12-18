@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Sekta za duka',
+    'industries-help' => 'Chagua sekta moja au zaidi. Huduma za chakula huwezesha oda za chakula. Acha wazi kwa mipangilio ya mkono.',
+    'automatic-design' => 'Muundo wa kiotomatiki',
+    'activate-another' => 'Washa katika duka lingine',
+    'material' => 'Nyenzo',
+    'power-w' => 'Nguvu (W)',
+    'voltage' => 'Volti (V)',
+    'warranty-months' => 'Dhamana (miezi)',
+    'ingredients' => 'Viungo',
+    'net-content' => 'Kiasi halisi',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

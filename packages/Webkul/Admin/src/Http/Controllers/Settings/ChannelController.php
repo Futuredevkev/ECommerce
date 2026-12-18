@@ -4,10 +4,14 @@ namespace Webkul\Admin\Http\Controllers\Settings;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Webkul\Admin\DataGrids\Settings\ChannelDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Attribute\CatalogProfiles;
+use Webkul\Core\Contracts\Channel;
 use Webkul\Core\Helpers\MediaFileName;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Core\Rules\Code;
@@ -66,6 +70,7 @@ class ChannelController extends Controller
             'base_currency_id' => 'required|in_array:currencies.*',
 
             'theme' => 'nullable',
+            ...$this->catalogRules(),
             'logo.*' => 'nullable|mimes:bmp,jpeg,jpg,png,webp',
             'logo_meta.*.alt_text' => ['nullable', 'string', 'max:255'],
             'logo_meta.*.file_name' => ['nullable', 'string', 'max:'.MediaFileName::MAX_LENGTH],
@@ -88,7 +93,7 @@ class ChannelController extends Controller
 
         Event::dispatch('core.channel.create.before');
 
-        $channel = $this->channelRepository->create($data);
+        $channel = $this->saveChannel($data);
 
         if ($channel->is_maintenance_on) {
             app()->maintenanceMode()->activate([]);
@@ -138,6 +143,7 @@ class ChannelController extends Controller
             'base_currency_id' => 'required|in_array:currencies.*',
 
             'theme' => 'nullable',
+            ...$this->catalogRules(),
             'logo.*' => 'nullable|mimes:bmp,jpeg,jpg,png,webp',
             'logo_meta.*.alt_text' => ['nullable', 'string', 'max:255'],
             'logo_meta.*.file_name' => ['nullable', 'string', 'max:'.MediaFileName::MAX_LENGTH],
@@ -162,7 +168,7 @@ class ChannelController extends Controller
 
         Event::dispatch('core.channel.update.before', $id);
 
-        $channel = $this->channelRepository->update($data, $id);
+        $channel = $this->saveChannel($data, $id);
 
         if ($channel->is_maintenance_on) {
             app()->maintenanceMode()->activate([]);
@@ -210,6 +216,50 @@ class ChannelController extends Controller
         return new JsonResponse([
             'message' => trans('admin::app.settings.channels.index.delete-failed'),
         ], 500);
+    }
+
+    /**
+     * Validate the optional catalog selection for both channel forms.
+     */
+    private function catalogRules(): array
+    {
+        return [
+            'catalog_industries' => 'sometimes|array',
+            'catalog_industries.*' => ['required', 'string', 'distinct', Rule::in(array_keys(CatalogProfiles::available()))],
+            'configure_catalog' => 'sometimes|boolean',
+        ];
+    }
+
+    /**
+     * Save channel settings and provision their catalog dependencies together.
+     */
+    private function saveChannel(array $data, ?int $id = null): Channel
+    {
+        if (! empty($data['configure_catalog'])) {
+            $data['catalog_industries'] ??= [];
+        }
+
+        unset($data['configure_catalog']);
+
+        if (! $id && ($data['theme'] ?? '') === 'auto') {
+            $profiles = CatalogProfiles::selected($data['catalog_industries'] ?? []);
+            $data['theme'] = match (count($profiles)) {
+                0 => config('themes.shop-default'),
+                1 => reset($profiles)['theme'],
+                default => config('catalog_profiles.general.theme'),
+            };
+        }
+
+        return DB::transaction(function () use ($data, $id) {
+            $previous = $id ? $this->channelRepository->lockForCatalog($id)->catalog_industries : null;
+            $channel = $id ? $this->channelRepository->update($data, $id) : $this->channelRepository->create($data);
+
+            if (isset($data['catalog_industries']) && ($previous ?? []) !== $data['catalog_industries']) {
+                Event::dispatch('core.channel.profiles.changed', [$channel, $previous ?? []]);
+            }
+
+            return $channel;
+        });
     }
 
     /**

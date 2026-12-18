@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\ResponseCache\Facades\ResponseCache;
+use Webkul\Core\Contracts\Channel;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
+use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Food\Fulfillment;
 use Webkul\Food\Http\Controllers\CartModifierController;
 use Webkul\Food\Http\Controllers\MealStatusController;
@@ -104,6 +106,23 @@ class FoodServiceProvider extends ServiceProvider
                     'reservation' => app(MealReservationRepository::class)->findOneWhere(['order_id' => $order->id]),
                 ]);
             }
+        });
+
+        Event::listen('core.channel.profiles.changed', function (Channel $channel, array $previous) {
+            $industries = $channel->catalog_industries;
+            $active = in_array('food', $industries, true);
+
+            if (! $active && ! in_array('food', $previous, true)) {
+                return;
+            }
+
+            app(CoreConfigRepository::class)->create([
+                'channel' => $channel->code,
+                'sales' => ['carriers' => ['meal' => [
+                    'active' => (int) $active,
+                    'mixed' => (int) ($active && count($industries) > 1),
+                ]]],
+            ]);
         });
 
         Event::listen('checkout.shipping.carriers', function ($cart, array $carriers) {

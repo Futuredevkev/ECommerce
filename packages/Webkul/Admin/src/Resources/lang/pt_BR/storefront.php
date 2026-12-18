@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Ramos da loja',
+    'industries-help' => 'Selecione um ou mais. Gastronomia ativa pedidos de comida. Deixe em branco para configurar manualmente.',
+    'automatic-design' => 'Design automático',
+    'activate-another' => 'Ativar em outra loja',
+    'material' => 'Material',
+    'power-w' => 'Potência (W)',
+    'voltage' => 'Tensão (V)',
+    'warranty-months' => 'Garantia (meses)',
+    'ingredients' => 'Ingredientes',
+    'net-content' => 'Conteúdo líquido',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

@@ -61,7 +61,7 @@ class View
             $data[] = [
                 'id' => $attribute->id,
                 'code' => $attribute->code,
-                'label' => $attribute->name,
+                'label' => $attribute->name ?: $attribute->admin_name,
                 'value' => $value,
                 'admin_name' => $attribute->admin_name,
                 'type' => $attribute->type,

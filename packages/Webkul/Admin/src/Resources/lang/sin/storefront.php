@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'වෙළඳසැල් වර්ග',
+    'industries-help' => 'එකක් හෝ කිහිපයක් තෝරන්න. අවන්හල් තේරීමෙන් ආහාර ඇණවුම් සක්‍රිය වේ. අතින් සැකසීමට හිස්ව තබන්න.',
+    'automatic-design' => 'ස්වයංක්‍රීය සැලසුම',
+    'activate-another' => 'වෙනත් වෙළඳසැලක සක්‍රිය කරන්න',
+    'material' => 'ද්‍රව්‍යය',
+    'power-w' => 'බලය (W)',
+    'voltage' => 'වෝල්ටීයතාව (V)',
+    'warranty-months' => 'වගකීම (මාස)',
+    'ingredients' => 'අමුද්‍රව්‍ය',
+    'net-content' => 'ශුද්ධ ප්‍රමාණය',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

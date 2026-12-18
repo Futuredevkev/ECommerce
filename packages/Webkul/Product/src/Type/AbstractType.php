@@ -171,9 +171,12 @@ abstract class AbstractType
      */
     public function create(array $data)
     {
+        $channelId = $data['channel_id'] ?? core()->getDefaultChannel()->id;
+        unset($data['channel_id']);
+
         $product = $this->productRepository->getModel()->create($data);
 
-        $product->channels()->sync(core()->getDefaultChannel()->id);
+        $product->channels()->sync($channelId);
 
         return $product;
     }
@@ -487,7 +490,7 @@ abstract class AbstractType
         return $group->custom_attributes()
             ->select(
                 'attributes.*',
-                'attribute_translations.name as admin_name',
+                'attribute_translations.name as translated_name',
                 'attribute_translations.locale',
             )
             ->whereNotIn('code', $this->skipAttributes)
@@ -495,7 +498,14 @@ abstract class AbstractType
                 $join->on('attributes.id', '=', 'attribute_translations.attribute_id')
                     ->where('attribute_translations.locale', '=', app()->getLocale());
             })
-            ->get();
+            ->get()
+            ->each(function ($attribute) {
+                if (filled($attribute->translated_name)) {
+                    $attribute->admin_name = $attribute->translated_name;
+                }
+
+                unset($attribute->translated_name);
+            });
     }
 
     /**

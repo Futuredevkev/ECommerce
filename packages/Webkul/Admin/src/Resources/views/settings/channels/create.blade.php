@@ -200,6 +200,8 @@
                         @lang('admin::app.settings.channels.create.design')
                     </p>
 
+                    @include('admin::settings.channels.industries')
+
                     <!-- Theme Selector -->
                     <x-admin::form.control-group>
                         <x-admin::form.control-group.label>
@@ -210,9 +212,10 @@
                             type="select"
                             id="theme"
                             name="theme"
-                            :value="config('themes.admin-default')"
+                            :value="old('theme', 'auto')"
                             :label="trans('admin::app.settings.channels.create.theme')"
                         >
+                            <option value="auto">@lang('admin::storefront.automatic-design')</option>
                             @foreach (config('themes.shop') as $themeCode => $theme)
                                 <option
                                     value="{{ $themeCode }}"

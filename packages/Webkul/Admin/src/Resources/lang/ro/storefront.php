@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Domeniile magazinului',
+    'industries-help' => 'Alege unul sau mai multe. Gastronomia activează comenzile de mâncare. Lasă necompletat pentru configurare manuală.',
+    'automatic-design' => 'Design automat',
+    'activate-another' => 'Activează în alt magazin',
+    'material' => 'Material',
+    'power-w' => 'Putere (W)',
+    'voltage' => 'Tensiune (V)',
+    'warranty-months' => 'Garanție (luni)',
+    'ingredients' => 'Ingrediente',
+    'net-content' => 'Conținut net',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

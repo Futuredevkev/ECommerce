@@ -42,16 +42,27 @@ class NativeLayout extends SectionType
     ];
 
     /**
+     * Reorderable content shared by both card modes and the product detail view.
+     */
+    public const DETAILS = [
+        'cards' => ['title', 'price'],
+        'product' => ['title', 'price', 'description'],
+    ];
+
+    /**
      * Styleable elements with translated labels and maximum font sizes.
      */
     public const ELEMENTS = [
         'header' => [
+            'navigation' => ['shop::app.components.datagrid.table.page-navigation', 32],
             'search' => ['shop::app.components.layouts.header.desktop.bottom.search', 24],
             'announcement' => ['admin::app.configuration.index.general.content.header-offer.title', 28],
             'cookie_panel' => ['admin::app.configuration.index.general.gdpr.cookie.title', 24],
             'cookie_action' => ['shop::app.components.layouts.cookie.index.learn-more-and-customize', 24],
         ],
         'footer' => [
+            'newsletter_title' => ['shop::app.components.layouts.footer.newsletter-text', 56],
+            'newsletter_intro' => ['shop::app.components.layouts.footer.subscribe-stay-touch', 32],
             'links' => ['admin::app.appearance.sections.create.type.footer-links', 24],
             'subscribe' => ['shop::app.components.layouts.footer.subscribe', 18],
         ],
@@ -69,6 +80,8 @@ class NativeLayout extends SectionType
         ],
         'product' => [
             'title' => ['admin::storefront.element-title', 72],
+            'price' => ['shop::app.checkout.cart.index.price', 64],
+            'description' => ['admin::storefront.description', 36],
             'add_to_cart' => ['shop::app.products.view.add-to-cart', 28],
             'buy_now' => ['shop::app.products.view.buy-now', 28],
             'related_heading' => ['shop::app.products.view.related-product-title', 64],
@@ -127,6 +140,7 @@ class NativeLayout extends SectionType
         ],
         'cards' => [
             'surface' => ['admin::storefront.card-details', 24],
+            'price' => ['shop::app.checkout.cart.index.price', 32],
             'title' => ['admin::storefront.element-title', 32],
             'action' => ['shop::app.components.products.card.add-to-cart', 24],
         ],
@@ -339,19 +353,10 @@ class NativeLayout extends SectionType
     public function sanitize(array $options): array
     {
         $layout = collect(self::REGIONS)->flatMap(function (array $default, string $area) use ($options) {
-            $requested = $options[$area] ?? [];
-            $order = [];
-
-            foreach (is_array($requested) ? $requested : [] as $block) {
-                if (in_array($block, $default, true)) {
-                    $order[$block] = $block;
-                }
-            }
-
             $appearance = $options[$area.'_appearance'] ?? [];
 
             return [
-                $area => count($order) === count($default) ? array_values($order) : $default,
+                $area => $this->orderedBlocks($default, $options[$area] ?? []),
                 $area.'_appearance' => $this->sanitizeAppearance($area, $appearance),
             ];
         })->all();
@@ -480,12 +485,32 @@ class NativeLayout extends SectionType
     }
 
     /**
+     * Require a complete permutation so stale drafts cannot hide newly added content.
+     */
+    protected function orderedBlocks(array $default, mixed $requested): array
+    {
+        $order = [];
+
+        foreach (is_array($requested) ? $requested : [] as $block) {
+            if (in_array($block, $default, true)) {
+                $order[$block] = $block;
+            }
+        }
+
+        return count($order) === count($default) ? array_values($order) : $default;
+    }
+
+    /**
      * Normalize older region options and discard unregistered element settings.
      */
     protected function sanitizeAppearance(string $area, mixed $options): array
     {
         $options = is_array($options) ? $options : [];
         $appearance = $area === 'cards' ? [] : SectionAppearance::sanitize($options);
+
+        if (isset(self::DETAILS[$area])) {
+            $appearance['order'] = $this->orderedBlocks(self::DETAILS[$area], $options['order'] ?? []);
+        }
 
         foreach (self::ELEMENTS[$area] ?? [] as $key => [, $maximumSize]) {
             $appearance[$key] = SectionAppearance::sanitizeElement($options[$key] ?? null, $maximumSize);

@@ -4,6 +4,7 @@ namespace Webkul\Shop\Http\Controllers\API;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Webkul\Attribute\CatalogProfiles;
 use Webkul\Attribute\Enums\AttributeTypeEnum;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Category\Contracts\Category;
@@ -88,7 +89,9 @@ class CategoryController extends APIController
         }
 
         return AttributeResource::collection(
-            $category?->filterableAttributes ?? $this->attributeRepository->getFilterableAttributes()
+            CatalogProfiles::filters(core()->getCurrentChannel(), $category?->id)
+            ?? $category?->filterableAttributes
+            ?? $this->attributeRepository->getFilterableAttributes()
         );
     }
 

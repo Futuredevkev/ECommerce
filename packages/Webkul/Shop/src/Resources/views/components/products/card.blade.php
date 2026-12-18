@@ -121,31 +121,11 @@
 
             <!-- Product Information Section -->
             <div
-                class="-mt-9 grid min-w-0 max-w-72.75 translate-y-9 content-start gap-2.5 bg-white p-2.5 transition-transform duration-300 ease-out group-hover:translate-y-0 group-hover:rounded-t-lg max-md:relative max-md:mt-0 max-md:translate-y-0 max-md:gap-0 max-md:px-0 max-md:py-1.5 max-sm:max-w-48"
+                class="-mt-9 grid min-w-0 max-w-72.75 translate-y-9 content-start gap-2.5 bg-white p-2.5 transition-transform duration-300 ease-out group-hover:translate-y-0 group-hover:rounded-t-lg max-md:relative max-md:mt-0 max-md:translate-y-0 max-md:gap-0 max-md:px-0 max-md:py-1.5 max-sm:max-w-48 text-center"
                 @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('cards', 'surface'))
             >
 
-                {!! view_render_event('bagisto.shop.components.products.card.name.before') !!}
-
-                <p
-                    class="wrap-anywhere text-base font-medium max-md:mb-1.5 max-md:max-w-56 max-md:whitespace-break-spaces max-md:leading-6 max-sm:max-w-48 max-sm:text-sm max-sm:leading-4"
-                    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('cards', 'title'))
-                >
-                    @{{ product.name }}
-                </p>
-
-                {!! view_render_event('bagisto.shop.components.products.card.name.after') !!}
-
-                <!-- Pricing -->
-                {!! view_render_event('bagisto.shop.components.products.card.price.before') !!}
-
-                <div
-                    class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-lg font-semibold max-sm:text-sm max-sm:leading-6"
-                    v-html="product.price_html"
-                >
-                </div>
-
-                {!! view_render_event('bagisto.shop.components.products.card.price.after') !!}
+                @include('shop::components.products.details', ['grid' => true])
 
                 <!-- Product Actions Section -->
                 <div class="action-items flex items-center justify-between opacity-0 transition-all duration-300 ease-in-out group-hover:opacity-100 group-focus-within:opacity-100 max-md:hidden">
@@ -275,30 +255,11 @@
             </div>
 
             <div
-                class="grid content-start gap-4"
+                class="grid content-start gap-4 text-center"
                 @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('cards', 'surface'))
             >
 
-                {!! view_render_event('bagisto.shop.components.products.card.name.before') !!}
-
-                <p
-                    class="text-base wrap-anywhere"
-                    @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('cards', 'title'))
-                >
-                    @{{ product.name }}
-                </p>
-
-                {!! view_render_event('bagisto.shop.components.products.card.name.after') !!}
-
-                {!! view_render_event('bagisto.shop.components.products.card.price.before') !!}
-
-                <div
-                    class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-lg font-semibold"
-                    v-html="product.price_html"
-                >
-                </div>
-
-                {!! view_render_event('bagisto.shop.components.products.card.price.after') !!}
+                @include('shop::components.products.details', ['grid' => false])
 
                 {!! view_render_event('bagisto.shop.components.products.card.average_ratings.before') !!}
 

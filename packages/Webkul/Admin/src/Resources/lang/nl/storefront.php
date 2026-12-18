@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Winkelbranches',
+    'industries-help' => 'Kies een of meer branches. Horeca activeert maaltijdorders. Laat leeg voor handmatige configuratie.',
+    'automatic-design' => 'Automatisch ontwerp',
+    'activate-another' => 'In andere winkel activeren',
+    'material' => 'Materiaal',
+    'power-w' => 'Vermogen (W)',
+    'voltage' => 'Spanning (V)',
+    'warranty-months' => 'Garantie (maanden)',
+    'ingredients' => 'Ingrediënten',
+    'net-content' => 'Netto-inhoud',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

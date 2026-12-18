@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Settori del negozio',
+    'industries-help' => 'Scegli uno o più settori. La ristorazione attiva gli ordini di pasti. Lascia vuoto per la configurazione manuale.',
+    'automatic-design' => 'Design automatico',
+    'activate-another' => 'Attiva in un altro negozio',
+    'material' => 'Materiale',
+    'power-w' => 'Potenza (W)',
+    'voltage' => 'Tensione (V)',
+    'warranty-months' => 'Garanzia (mesi)',
+    'ingredients' => 'Ingredienti',
+    'net-content' => 'Contenuto netto',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

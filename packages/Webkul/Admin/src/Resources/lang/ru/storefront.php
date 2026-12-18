@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Профили магазина',
+    'industries-help' => 'Выберите один или несколько. Общепит включает заказы еды. Для ручной настройки оставьте пустым.',
+    'automatic-design' => 'Автоматический дизайн',
+    'activate-another' => 'Включить в другом магазине',
+    'material' => 'Материал',
+    'power-w' => 'Мощность (Вт)',
+    'voltage' => 'Напряжение (В)',
+    'warranty-months' => 'Гарантия (мес.)',
+    'ingredients' => 'Ингредиенты',
+    'net-content' => 'Масса или объём нетто',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

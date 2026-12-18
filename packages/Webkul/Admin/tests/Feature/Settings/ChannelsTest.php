@@ -1,8 +1,12 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Webkul\Attribute\CatalogProfiles;
+use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\Locale;
+use Webkul\Food\Fulfillment;
+use Webkul\Product\Models\Product;
 
 use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\get;
@@ -294,4 +298,93 @@ it('should return 404 when deleting a channel that does not exist', function () 
 
     deleteJson(route('admin.settings.channels.delete', 999999))
         ->assertNotFound();
+});
+
+// ============================================================================
+// Catalog Profiles
+// ============================================================================
+
+it('provisions the selected industries without mixing their forms or replacing existing families', function () {
+    $this->loginAsAdmin();
+    $industries = ['electronics', 'fashion', 'food'];
+    $data = [
+        'code' => 'mixed_shop',
+        'catalog_industries' => $industries,
+        'theme' => 'auto',
+        'hostname' => 'mixed.example.org',
+        'root_category_id' => 1,
+        'default_locale_id' => 1,
+        'base_currency_id' => 1,
+        'name' => 'Mixed',
+        'inventory_sources' => [1],
+        'locales' => [1],
+        'currencies' => [1],
+        'seo_title' => 'Shop',
+        'seo_description' => 'Our catalog',
+        'seo_keywords' => 'Catalog',
+    ];
+    postJson(route('admin.settings.channels.store'), $data)->assertRedirect();
+    $channel = Channel::where('code', $data['code'])->firstOrFail();
+    $families = app(AttributeFamilyRepository::class);
+    $electronics = $families->findOneByField('code', 'catalog_electronics');
+    $clothing = $families->findOneByField('code', 'catalog_fashion');
+    $food = app(Fulfillment::class);
+
+    expect($channel->theme)->toBe('barrio')
+        ->and($channel->catalog_industries)->toBe($industries)
+        ->and($electronics->custom_attributes()->pluck('attributes.code')->all())->toContain('power_w', 'voltage', 'warranty_months', 'weight')->not->toContain('size')
+        ->and($clothing->custom_attributes()->pluck('attributes.code')->all())->toContain('size', 'color')->not->toContain('voltage')
+        ->and(CatalogProfiles::filters($channel, null)->pluck('code')->all())->toContain('price', 'brand', 'size')
+        ->and($food->serves($channel->code, [['type' => 'simple']]))->toBeFalse()
+        ->and($food->serves($channel->code, [['type' => 'dish']]))->toBeTrue();
+
+    $created = postJson(route('admin.catalog.products.store'), [
+        'sku' => 'qa-appliance',
+        'type' => 'simple',
+        'attribute_family_id' => $electronics->id,
+        'channel_id' => $channel->id,
+    ])->assertOk();
+
+    $product = Product::where('sku', 'qa-appliance')->firstOrFail();
+    $product->categories()->sync([1]);
+
+    $editUrl = route('admin.catalog.products.edit', [$product->id, 'channel' => $channel->code]);
+    $created->assertJsonPath('data.redirect_url', $editUrl);
+    get($editUrl)
+        ->assertOk()
+        ->assertSeeText(trans('admin::storefront.power-w'))
+        ->assertSeeText(trans('admin::storefront.voltage'))
+        ->assertSee('for="power_w"', false)
+        ->assertDontSee('for="size"', false);
+
+    expect($product->channels()->pluck('channels.id')->all())->toBe([$channel->id])
+        ->and(CatalogProfiles::filters($channel, 1)->pluck('code')->all())->toContain('brand')->not->toContain('size');
+
+    $update = $data;
+    unset($update['catalog_industries'], $update['theme']);
+    $update['configure_catalog'] = 1;
+    $update[core()->getRequestedLocaleCode()] = array_intersect_key($data, array_flip(['name', 'seo_title', 'seo_description', 'seo_keywords']));
+    putJson(route('admin.settings.channels.update', $channel->id), $update)->assertRedirect();
+
+    expect($channel->fresh()->catalog_industries)->toBe([])
+        ->and($channel->fresh()->theme)->toBe('barrio')
+        ->and($food->enabled($channel->code))->toBeFalse();
+
+    $electronics->update(['name' => 'My own equipment']);
+    $data['code'] = 'second_store';
+    $data['hostname'] = 'second.example.org';
+    $data['catalog_industries'] = ['electronics'];
+    postJson(route('admin.settings.channels.store'), $data)->assertRedirect();
+    $second = Channel::where('code', $data['code'])->firstOrFail();
+
+    expect($second->theme)->toBe('nexo')
+        ->and(CatalogProfiles::filters($second, null)->pluck('code')->all())->not->toContain('size')
+        ->and($electronics->fresh()->name)->toBe('My own equipment')
+        ->and($food->enabled($second->code))->toBeFalse();
+});
+
+it('rejects unknown and repeated industry keys', function () {
+    $this->loginAsAdmin();
+    postJson(route('admin.settings.channels.store'), ['catalog_industries' => ['unknown', 'food', 'food']])
+        ->assertUnprocessable()->assertJsonValidationErrors(['catalog_industries.0', 'catalog_industries.2']);
 });

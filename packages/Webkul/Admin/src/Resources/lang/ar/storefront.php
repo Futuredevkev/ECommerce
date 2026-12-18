@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'مجالات المتجر',
+    'industries-help' => 'اختر مجالاً أو أكثر. يفعّل مجال المطاعم طلبات الطعام. اتركه فارغاً للإعداد اليدوي.',
+    'automatic-design' => 'تصميم تلقائي',
+    'activate-another' => 'تفعيل في متجر آخر',
+    'material' => 'المادة',
+    'power-w' => 'القدرة (واط)',
+    'voltage' => 'الجهد (فولت)',
+    'warranty-months' => 'الضمان (أشهر)',
+    'ingredients' => 'المكونات',
+    'net-content' => 'المحتوى الصافي',
     'mobile' => 'Mobile',
     'desktop' => 'Desktop',
     'search-options' => 'Search options',

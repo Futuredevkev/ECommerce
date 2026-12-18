@@ -52,22 +52,40 @@ class SectionAppearance
                 self::colorField('foreground', 'text-color', '#171717'),
                 self::fontField('font', 'font'),
                 self::selectField('weight', 'font-weight', ['default', 'regular', 'bold']),
-                [
-                    'key' => 'align',
-                    'type' => SectionSchema::SELECT,
-                    'label' => trans('admin::storefront.alignment'),
-                    'options' => [
-                        'default' => trans('admin::storefront.default'),
-                        'left' => trans('admin::storefront.align-left'),
-                        'center' => trans('admin::storefront.center'),
-                        'right' => trans('admin::storefront.align-right'),
-                    ],
-                ],
+                ...self::layoutFields(),
                 self::numberField('font_size', 'font-size-desktop', 12, $maximumSize),
                 self::numberField('font_size_mobile', 'font-size-mobile', 12, min($maximumSize, 64)),
                 self::numberField('radius', 'corner-radius', 0, 64),
             ],
         ];
+    }
+
+    /**
+     * Share alignment and vertical spacing controls across all editable elements.
+     */
+    public static function layoutFields(): array
+    {
+        $fields = [];
+
+        foreach (['' => 'desktop', '_mobile' => 'mobile'] as $suffix => $device) {
+            $label = trans('admin::storefront.'.$device);
+            $fields[] = [
+                'key' => 'align'.$suffix,
+                'type' => SectionSchema::SELECT,
+                'label' => trans('admin::storefront.alignment').' · '.$label,
+                'options' => [
+                    'default' => trans('admin::storefront.default'),
+                    'left' => trans('admin::storefront.align-left'),
+                    'center' => trans('admin::storefront.center'),
+                    'right' => trans('admin::storefront.align-right'),
+                ],
+            ];
+            $field = self::numberField('spacing'.$suffix, 'spacing', 0, 96);
+            $field['label'] .= ' · '.$label.' (px)';
+            $fields[] = $field;
+        }
+
+        return $fields;
     }
 
     /**
@@ -180,7 +198,10 @@ class SectionAppearance
             'foreground' => self::color($options['foreground'] ?? null),
             'font' => self::font($options['font'] ?? null),
             'weight' => self::weight($options['weight'] ?? null),
-            'align' => in_array($options['align'] ?? null, ['left', 'center', 'right'], true) ? $options['align'] : 'default',
+            'align' => self::alignment($options['align'] ?? null),
+            'align_mobile' => self::alignment($options['align_mobile'] ?? null),
+            'spacing' => self::optionalInteger($options['spacing'] ?? null, 0, 96),
+            'spacing_mobile' => self::optionalInteger($options['spacing_mobile'] ?? null, 0, 96),
             'font_size' => self::optionalInteger($options['font_size'] ?? null, 12, $maximumSize),
             'font_size_mobile' => self::optionalInteger($options['font_size_mobile'] ?? null, 12, min($maximumSize, 64)),
             'radius' => self::optionalInteger($options['radius'] ?? null, 0, 64),
@@ -248,7 +269,11 @@ class SectionAppearance
         $foreground = $background ? self::foreground($background, $appearance['foreground']) : $appearance['foreground'];
         $font = self::FONTS[$appearance['font']] ?? '';
         $weight = ['regular' => 400, 'bold' => 700][$appearance['weight']] ?? '';
-        $align = ['left' => 'start', 'center' => 'center', 'right' => 'end'][$appearance['align'] ?? ''] ?? '';
+        $positions = ['left' => 'start', 'center' => 'center', 'right' => 'end'];
+        $align = $positions[$appearance['align'] ?? ''] ?? '';
+        $compact = $positions[$appearance['align_mobile'] ?? ''] ?? '';
+        $spacing = $appearance['spacing'] ?? null;
+        $compactSpacing = $appearance['spacing_mobile'] ?? null;
         $desktop = $appearance['font_size'] ?? null;
         $mobile = $appearance['font_size_mobile'] ?? null;
         $radius = $appearance['radius'] ?? null;
@@ -259,6 +284,10 @@ class SectionAppearance
             'font-family: '.$font => filled($font),
             'font-weight: '.$weight => filled($weight),
             'text-align: '.$align => filled($align),
+            '--storefront-align: '.$align => filled($align),
+            '--storefront-align-mobile: '.$compact => filled($compact),
+            '--storefront-spacing: '.$spacing.'px' => $spacing !== null,
+            '--storefront-spacing-mobile: '.$compactSpacing.'px' => $compactSpacing !== null,
             '--storefront-font-size-desktop: '.(($desktop ?? 0) / 16).'rem' => $desktop !== null,
             '--storefront-font-size-mobile: '.(($mobile ?? 0) / 16).'rem' => $mobile !== null,
             'border-radius: '.$radius.'px' => $radius !== null,
@@ -299,6 +328,14 @@ class SectionAppearance
         $number = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
 
         return $number === false ? null : $number;
+    }
+
+    /**
+     * Accept only the alignment choices exposed by the editor.
+     */
+    protected static function alignment(mixed $value): string
+    {
+        return in_array($value, ['left', 'center', 'right'], true) ? $value : 'default';
     }
 
     /**

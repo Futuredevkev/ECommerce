@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'industries' => 'Rubros de la tienda',
+    'industries-help' => 'Elegí uno o varios. Gastronomía activa los pedidos de comida. Sin selección, la configuración es manual.',
+    'automatic-design' => 'Diseño automático',
+    'activate-another' => 'Activar en otra tienda',
+    'material' => 'Material',
+    'power-w' => 'Potencia (W)',
+    'voltage' => 'Voltaje (V)',
+    'warranty-months' => 'Garantía (meses)',
+    'ingredients' => 'Ingredientes',
+    'net-content' => 'Contenido neto',
     'mobile' => 'Celular',
     'desktop' => 'Escritorio',
     'search-options' => 'Buscar opciones',

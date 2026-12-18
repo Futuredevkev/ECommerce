@@ -21,7 +21,7 @@
     <v-appearance-themes
         :industries='@json(collect(\Webkul\Theme\StorefrontTemplates::DESIGNS)->pluck(0)->unique()->mapWithKeys(fn ($key) => [$key => trans("admin::storefront.".$key)]))'
         :themes='@json($themes)'
-        :channels='@json($channels->map(fn ($channel) => ['id' => $channel->id, 'name' => $channel->name])->values())'
+        :channels='@json($channels->map(fn ($channel) => ['id' => $channel->id, 'code' => $channel->code, 'name' => $channel->name])->values())'
     >
         <x-admin::shimmer.image class="mt-8 h-75 w-full rounded-sm" />
     </v-appearance-themes>
@@ -158,10 +158,13 @@
                                         <button
                                             type="button"
                                             class="primary-button"
-                                            v-if="theme.is_installed && availableChannels(theme).length"
+                                            v-if="theme.is_installed"
+                                            :disabled="isEverywhere(theme)"
                                             @click="openActivate(theme)"
                                         >
-                                            @lang('admin::app.appearance.themes.index.activate-btn')
+                                            <span v-if="isEverywhere(theme)">@lang('admin::app.appearance.themes.index.active')</span>
+                                            <span v-else-if="theme.active_on.length">@lang('admin::storefront.activate-another')</span>
+                                            <span v-else>@lang('admin::app.appearance.themes.index.activate-btn')</span>
                                         </button>
                                     @endif
 
@@ -176,7 +179,7 @@
                                     </a>
 
                                     @if (bouncer()->hasPermission('appearance.sections'))
-                                        <a v-if="theme.industry" class="secondary-button" target="_blank" rel="noopener" :aria-label="previewLabel + ' · ' + theme.name" :href="previewUrl(theme)">@lang('admin::storefront.view-design') ↗</a>
+                                        <a v-if="theme.is_installed" class="secondary-button" target="_blank" rel="noopener" :aria-label="previewLabel + ' · ' + theme.name" :href="previewUrl(theme)">@lang('admin::storefront.view-design') ↗</a>
                                     @endif
 
                                     <a
@@ -338,14 +341,16 @@
                 },
 
                 methods: {
-                    /**
-                     * Channels that are not already running this theme. A theme that is
-                     * live everywhere has nothing left to activate.
-                     */
                     previewUrl(theme) {
                         const url = new URL(@js(route('shop.appearance.preview')));
                         url.searchParams.set('theme', theme.code);
-                        url.searchParams.set('template', theme.code);
+                        if (theme.industry) {
+                            url.searchParams.set('template', theme.code);
+                        } else if (theme.active_on.length) {
+                            const active = this.channels.find(channel => channel.id === theme.active_on[0].id);
+                            if (active) url.searchParams.set('preview_channel', active.code);
+                        }
+
                         return url.href;
                     },
 
