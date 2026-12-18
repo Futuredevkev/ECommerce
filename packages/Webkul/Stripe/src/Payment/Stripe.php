@@ -11,6 +11,7 @@ use Stripe\Event;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\Stripe as BaseStripe;
 use Stripe\Webhook;
+use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Payment\Payment\Payment;
 use Webkul\Sales\Contracts\Order;
@@ -239,10 +240,18 @@ class Stripe extends Payment
      */
     public function reservedAmount(Order $order): int
     {
-        $currency = core()->getAllCurrencies()->firstWhere('code', $order->base_currency_code);
-        $decimals = in_array($order->base_currency_code, ['ISK', 'UGX'], true) ? 2 : ($currency?->decimal ?? 2);
+        return (int) round((float) $order->base_grand_total * $this->currencyFactor($order->base_currency_code));
+    }
 
-        return (int) round((float) $order->base_grand_total * 10 ** $decimals);
+    /**
+     * Match the actual checkout amount and currency before redirecting or recording a payment.
+     */
+    public function matchesCart(CartContract $cart, object $session): bool
+    {
+        $currency = $cart->base_currency_code;
+
+        return ($session->currency ?? null) === strtolower($currency)
+            && ($session->amount_total ?? null) === (int) round((float) $cart->base_grand_total * $this->currencyFactor($currency));
     }
 
     /**
@@ -315,9 +324,7 @@ class Stripe extends Payment
      */
     public function fromStripeAmount(int $amount, string $currencyCode): float
     {
-        $currency = core()->getAllCurrencies()->firstWhere('code', strtoupper($currencyCode));
-
-        return $amount / (10 ** ($currency?->decimal ?? 2));
+        return $amount / $this->currencyFactor($currencyCode);
     }
 
     /**
@@ -340,11 +347,24 @@ class Stripe extends Payment
     }
 
     /**
+     * Share the same currency scale across checkout, settlement, refunds and disputes.
+     */
+    private function currencyFactor(string $code): int
+    {
+        $code = strtoupper($code);
+        $currency = $code === core()->getBaseCurrencyCode()
+            ? core()->getBaseCurrency()
+            : core()->getAllCurrencies()->firstWhere('code', $code);
+
+        return 10 ** (in_array($code, ['ISK', 'UGX'], true) ? 2 : ($currency?->decimal ?? 2));
+    }
+
+    /**
      * The amount expressed in the base currency's smallest unit, which may still carry a fraction of one.
      */
     private function minorUnits(float $amount): float
     {
-        return $amount * (10 ** (core()->getBaseCurrency()->decimal ?? 2));
+        return $amount * $this->currencyFactor(core()->getBaseCurrencyCode());
     }
 
     /**

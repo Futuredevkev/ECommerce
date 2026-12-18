@@ -35,7 +35,7 @@ class MealReservationRepository extends Repository
     }
 
     /**
-     * Count confirmed reservations for the slots in the requested range.
+     * Count active holds and orders per slot without loading each reservation.
      */
     public function occupancy(int $channelId, CarbonImmutable $first, CarbonImmutable $last): Collection
     {
@@ -43,8 +43,13 @@ class MealReservationRepository extends Repository
             ->where('channel_id', $channelId)
             ->whereBetween('slot_at', [$this->utc($first), $this->utc($last)])
             ->where('status', '!=', 'cancelled')
-            ->get(['slot_at'])
-            ->countBy(fn ($reservation) => CarbonImmutable::parse($reservation->getRawOriginal('slot_at'), 'UTC')->timestamp);
+            ->groupBy('slot_at')
+            ->toBase()
+            ->selectRaw('slot_at, count(*) as reserved_count')
+            ->get()
+            ->mapWithKeys(fn ($row) => [
+                CarbonImmutable::parse($row->slot_at, 'UTC')->timestamp => (int) $row->reserved_count,
+            ]);
     }
 
     /**

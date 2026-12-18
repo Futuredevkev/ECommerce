@@ -1,17 +1,23 @@
 <?php
 
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Webkul\CartRule\Models\CartRule;
 use Webkul\CartRule\Models\CartRuleCoupon;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Core\Models\Channel;
 use Webkul\Food\Exceptions\FulfillmentUnavailable;
 use Webkul\Food\Fulfillment;
+use Webkul\Food\Modifiers;
 use Webkul\Food\Repositories\DishScheduleRepository;
 use Webkul\Food\Repositories\IngredientRepository;
+use Webkul\Food\Repositories\MealReservationRepository;
 use Webkul\Food\Repositories\ModifierGroupRepository;
 use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductInventory;
+use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Transformers\OrderResource;
 use Webkul\Shipping\Facades\Shipping;
@@ -422,4 +428,51 @@ it('retains unseen dishes and rolls back invalid changes to a shared recipe', fu
         ->toThrow(ValidationException::class);
 
     expect($group->fresh()->name)->toBe('Shared sizes');
+});
+
+it('validates repeated dishes with one query and rejects choices from another dish', function () {
+    $first = stockedDish(10);
+    $other = stockedDish(11);
+    $group = app(ModifierGroupRepository::class)->editAssignments(null, [
+        'name' => 'Sizes',
+        'minimum' => 1,
+        'maximum' => 1,
+        'choices' => [['id' => 'large', 'label' => 'Large', 'active' => true, 'price' => 1]],
+    ], [$first->id => true]);
+
+    $modifiers = app(Modifiers::class);
+    $choices = [$group->id => ['large' => 1]];
+    $line = ['product_id' => $first->id, 'additional' => [
+        'food_choices' => $choices,
+        'food_snapshot' => $modifiers->resolve($first->id, $choices),
+    ]];
+
+    $queries = DB::connection()->pretend(fn () => app(ModifierGroupRepository::class)->forDishes(range(1, 401)));
+    expect($queries)->toHaveCount(3);
+
+    $modifiers->validateOrder(collect([$line, $line, ['product_id' => $other->id]]));
+    $line['product_id'] = $other->id;
+
+    expect(fn () => $modifiers->validateOrder(collect([$line])))->toThrow(FulfillmentUnavailable::class);
+});
+
+// ============================================================================
+// Slot Occupancy
+// ============================================================================
+
+it('counts holds and orders by UTC slot and channel while ignoring cancellations', function () {
+    $reservations = app(MealReservationRepository::class);
+    $slot = CarbonImmutable::parse('2032-01-01 20:00:00', 'America/Montevideo');
+    $channel = Channel::factory()->create()->id;
+    $other = Channel::factory()->create()->id;
+
+    foreach (['awaiting', 'received', 'cancelled'] as $status) {
+        $reservations->reserve(Order::factory()->create()->id, null, $channel, $slot, 'pickup', $status);
+    }
+
+    $reservations->reserve(Order::factory()->create()->id, null, $other, $slot, 'pickup');
+    $reservations->reserve(Order::factory()->create()->id, null, $channel, $slot->addMinutes(15), 'delivery');
+
+    expect($reservations->occupancy($channel, $slot, $slot)->all())->toBe([$slot->timestamp => 2])
+        ->and($reservations->occupancy($channel, $slot, $slot->addMinutes(15))->get($slot->addMinutes(15)->timestamp))->toBe(1);
 });

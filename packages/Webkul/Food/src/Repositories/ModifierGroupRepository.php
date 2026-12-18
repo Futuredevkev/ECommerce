@@ -31,6 +31,28 @@ class ModifierGroupRepository extends Repository
     }
 
     /**
+     * Load the modifier groups for each distinct dish in a checkout batch.
+     */
+    public function forDishes(array $dishIds): Collection
+    {
+        $groups = collect();
+
+        foreach (array_chunk(array_unique($dishIds), 200) as $batch) {
+            $rows = $this->model->newQuery()
+                ->join('food_product_modifiers as links', 'links.group_id', '=', 'food_modifier_groups.id')
+                ->whereIn('links.product_id', $batch)
+                ->orderBy('food_modifier_groups.id')
+                ->get(['food_modifier_groups.*', 'links.product_id']);
+
+            foreach ($rows->groupBy('product_id') as $id => $assigned) {
+                $groups->put($id, $assigned->keyBy('id'));
+            }
+        }
+
+        return $groups;
+    }
+
+    /**
      * List base choices that can determine which extras appear for a size.
      */
     public function baseChoices(array $ids, ?int $exceptGroup = null): Collection

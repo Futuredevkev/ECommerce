@@ -131,6 +131,8 @@ it('should process the Stripe payment and create the order with an invoice', fun
 
     $mockSession = (object) [
         'id' => 'cs_test_success_123',
+        'currency' => strtolower($cart->base_currency_code),
+        'amount_total' => (int) round($cart->base_grand_total * 10 ** core()->getBaseCurrency()->decimal),
         'payment_intent' => 'pi_test_123',
         'payment_status' => 'paid',
         'status' => 'complete',

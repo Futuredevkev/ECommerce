@@ -45,6 +45,8 @@ function paidStripeCheckoutSession(Cart $cart, array $overrides = []): array
 {
     return array_merge([
         'id' => 'cs_test_'.$cart->id,
+        'currency' => strtolower($cart->base_currency_code),
+        'amount_total' => (int) round($cart->base_grand_total * 10 ** core()->getBaseCurrency()->decimal),
         'object' => 'checkout.session',
         'payment_intent' => 'pi_test_'.$cart->id,
         'payment_status' => 'paid',
@@ -368,6 +370,30 @@ it('should place one order however often Stripe and the customer report the paym
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
 });
 
+it('keeps mismatched settlements out of the order ledger', function (array $override) {
+    $cart = $this->createCartWithItems('stripe');
+
+    postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart, $override))
+        ->assertOk()->assertJsonPath('status', 'order_not_placed');
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse()
+        ->and($cart->fresh()->is_active)->toBeTrue();
+})->with([
+    'wrong amount' => [['amount_total' => -1]],
+    'missing amount' => [['amount_total' => null]],
+    'wrong currency' => [['currency' => 'zzz']],
+]);
+
+it('keeps a second payment for the same cart separate from a replay', function () {
+    $cart = $this->createCartWithItems('stripe');
+
+    postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart))->assertJsonPath('status', 'order_placed');
+    postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart, ['payment_intent' => 'pi_other']))
+        ->assertJsonPath('status', 'order_not_placed');
+
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
+});
+
 it('should place the order for a delayed payment once Stripe reports it succeeded', function () {
     $cart = $this->createCartWithItems('stripe');
 
@@ -509,6 +535,16 @@ it('should not record again a refund the merchant already entered in Bagisto', f
         ->assertJsonPath('status', 'refund_already_recorded');
 
     expect(Refund::query()->where('order_id', $order->id)->count())->toBe(1);
+});
+
+it('rejects a refund denominated in another currency', function () {
+    $order = placeStripeOrderByWebhook();
+    $charge = refundedStripeCharge($order, (float) $order->base_grand_total);
+    $charge['currency'] = 'zzz';
+
+    postStripeWebhookEvent('charge.refunded', $charge)->assertOk()->assertJsonPath('status', 'refund_mismatch');
+
+    expect($order->fresh()->base_grand_total_refunded)->toBePrice(0);
 });
 
 it('should place the order first when a refund arrives before it', function () {

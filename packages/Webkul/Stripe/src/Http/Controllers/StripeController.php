@@ -73,6 +73,10 @@ class StripeController extends Controller
 
             $checkoutSession = $this->stripe->createCheckoutSession($cart);
 
+            if (! $this->stripe->matchesCart($cart, $checkoutSession)) {
+                return redirect()->route('shop.checkout.cart.index')->with('error', trans('stripe::app.response.cart-changed'));
+            }
+
             return redirect($checkoutSession->url);
         } catch (OrderValidationException $e) {
             session()->flash('error', $e->getMessage());
@@ -257,7 +261,13 @@ class StripeController extends Controller
 
         return Cache::lock('stripe.order.'.$cartId, 30)->block(10, function () use ($cartId, $session) {
             if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
-                return $order;
+                $payment = $order->payment;
+
+                return $payment?->method === 'stripe'
+                    && ($payment->additional['stripe_session_id'] ?? null) === $session->id
+                    && ($payment->additional['stripe_payment_intent_id'] ?? null) === $session->payment_intent
+                    ? $order
+                    : null;
             }
 
             $cart = $this->cartRepository->find($cartId);
@@ -282,6 +292,8 @@ class StripeController extends Controller
 
             if (
                 ! $cart
+                || $cart->payment?->method !== 'stripe'
+                || ! $this->stripe->matchesCart($cart, $session)
                 || ! $this->cartStillTotals($cart, $session)
             ) {
                 return null;
@@ -347,6 +359,14 @@ class StripeController extends Controller
 
         return Cache::lock('stripe.refund.'.$order->id, 30)->block(10, function () use ($order, $charge) {
             $order = $this->orderRepository->find($order->id);
+
+            if (
+                $charge->currency !== strtolower($order->base_currency_code)
+                || $charge->amount !== $this->stripe->reservedAmount($order)
+                || $charge->amount_refunded > $charge->amount
+            ) {
+                return 'refund_mismatch';
+            }
 
             $refunded = $this->stripe->fromStripeAmount((int) $charge->amount_refunded, $charge->currency);
 

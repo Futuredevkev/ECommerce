@@ -23,6 +23,8 @@ it('should send the customer to Stripe to pay for their cart', function () {
     $client = $this->fakeStripeApi([
         'POST /v1/checkout/sessions' => [200, [
             'id' => 'cs_test_redirect',
+            'currency' => strtolower($cart->base_currency_code),
+            'amount_total' => (int) round($cart->base_grand_total * 10 ** core()->getBaseCurrency()->decimal),
             'object' => 'checkout.session',
             'url' => 'https://checkout.stripe.com/c/pay/cs_test_redirect',
             'payment_status' => 'unpaid',
@@ -34,6 +36,28 @@ it('should send the customer to Stripe to pay for their cart', function () {
         ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_redirect');
 
     expect($client->requestsTo('POST', '/v1/checkout/sessions')[0]['params']['metadata']['cart_id'])->toBe($cart->id);
+});
+
+it('keeps the buyer in the cart when the proposed payment differs from the checkout total', function () {
+    $cart = $this->createCartWithItems('stripe');
+
+    $this->fakeStripeApi([
+        'POST /v1/checkout/sessions' => [200, [
+            'id' => 'cs_test_mismatch',
+            'object' => 'checkout.session',
+            'currency' => strtolower($cart->base_currency_code),
+            'amount_total' => 1 + (int) round($cart->base_grand_total * 10 ** core()->getBaseCurrency()->decimal),
+            'url' => 'https://checkout.stripe.com/c/pay/cs_test_mismatch',
+            'payment_status' => 'unpaid',
+        ]],
+    ]);
+
+    $this->actingAs(Customer::query()->find($cart->customer_id), 'customer')
+        ->get(route('stripe.standard.redirect'))
+        ->assertRedirect(route('shop.checkout.cart.index'))
+        ->assertSessionHas('error', trans('stripe::app.response.cart-changed'));
+
+    expect($cart->fresh()->is_active)->toBeTrue();
 });
 
 it('should bring the customer back to the cart when Stripe cannot start the payment', function () {

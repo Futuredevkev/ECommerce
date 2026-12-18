@@ -111,15 +111,7 @@ class OrderFulfillment
             throw new FulfillmentUnavailable(trans('food::app.unavailable'));
         }
 
-        foreach ($dishes as $item) {
-            $additional = $item['additional'] ?? [];
-            $snapshot = $this->modifiers->resolve($item['product_id'], $additional['food_choices'] ?? []);
-
-            if ($snapshot != ($additional['food_snapshot'] ?? [])) {
-                throw new FulfillmentUnavailable(trans('food::app.unavailable'));
-            }
-        }
-
+        $this->modifiers->validateOrder($dishes);
         $this->ingredients->consume($this->ingredients->quantities($dishes), $channel->id);
     }
 

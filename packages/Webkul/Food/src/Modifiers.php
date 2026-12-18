@@ -74,8 +74,67 @@ class Modifiers
      */
     public function resolve(int $productId, mixed $requested): array
     {
-        $groups = $this->groups->forDish($productId)->keyBy('id');
+        return $this->resolveChoices($this->groups->forDish($productId)->keyBy('id'), $requested);
+    }
 
+    /**
+     * Revalidate each dish line against the same menu snapshot before consuming inventory.
+     */
+    public function validateOrder(Collection $dishes): void
+    {
+        $groups = $this->groups->forDishes($dishes->pluck('product_id')->all());
+
+        foreach ($dishes as $item) {
+            $additional = $item['additional'] ?? [];
+            $assigned = $groups->get($item['product_id'], collect());
+            $snapshot = $this->resolveChoices($assigned, $additional['food_choices'] ?? []);
+
+            if ($snapshot != ($additional['food_snapshot'] ?? [])) {
+                throw new FulfillmentUnavailable(trans('food::app.unavailable'));
+            }
+        }
+    }
+
+    /**
+     * Group and choice ids with quantities identify a cart line.
+     */
+    public function quantities(array $snapshot): array
+    {
+        return array_map(fn ($choices) => array_column($choices, 'quantity', 'id'), $snapshot);
+    }
+
+    /**
+     * Compute the base currency surcharge for one unit of the dish.
+     */
+    public function price(array $snapshot): float
+    {
+        return round(collect($snapshot)->flatten(1)->sum(fn ($choice) => $choice['quantity'] * $choice['price']), 4);
+    }
+
+    /**
+     * Format purchased extras through Bagisto's existing order attribute display.
+     */
+    public function attributes(array $snapshot): array
+    {
+        $attributes = [];
+
+        foreach ($snapshot as $group => $choices) {
+            foreach ($choices as $choice) {
+                $attributes['food-'.$group.'-'.$choice['id']] = [
+                    'attribute_name' => $choice['group'],
+                    'option_label' => $choice['quantity'].' × '.$choice['label'].' ('.core()->formatBasePrice($choice['price']).')',
+                ];
+            }
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * Validate selected choices against the groups assigned to one dish.
+     */
+    protected function resolveChoices(Collection $groups, mixed $requested): array
+    {
         if (
             ! is_array($requested)
             || array_diff_key($requested, $groups->all())
@@ -112,41 +171,6 @@ class Modifiers
         }
 
         return $selected;
-    }
-
-    /**
-     * Group and choice ids with quantities identify a cart line.
-     */
-    public function quantities(array $snapshot): array
-    {
-        return array_map(fn ($choices) => array_column($choices, 'quantity', 'id'), $snapshot);
-    }
-
-    /**
-     * Compute the base currency surcharge for one unit of the dish.
-     */
-    public function price(array $snapshot): float
-    {
-        return round(collect($snapshot)->flatten(1)->sum(fn ($choice) => $choice['quantity'] * $choice['price']), 4);
-    }
-
-    /**
-     * Format purchased extras through Bagisto's existing order attribute display.
-     */
-    public function attributes(array $snapshot): array
-    {
-        $attributes = [];
-
-        foreach ($snapshot as $group => $choices) {
-            foreach ($choices as $choice) {
-                $attributes['food-'.$group.'-'.$choice['id']] = [
-                    'attribute_name' => $choice['group'],
-                    'option_label' => $choice['quantity'].' × '.$choice['label'].' ('.core()->formatBasePrice($choice['price']).')',
-                ];
-            }
-        }
-
-        return $attributes;
     }
 
     /**
