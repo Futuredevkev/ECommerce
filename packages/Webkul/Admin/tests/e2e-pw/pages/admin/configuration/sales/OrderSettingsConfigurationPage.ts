@@ -12,9 +12,12 @@ export interface OrderSettings {
 }
 
 const FIELDS = {
-    orderNumberPrefix: "sales[order_settings][order_number][order_number_prefix]",
-    orderNumberLength: "sales[order_settings][order_number][order_number_length]",
-    orderNumberSuffix: "sales[order_settings][order_number][order_number_suffix]",
+    orderNumberPrefix:
+        "sales[order_settings][order_number][order_number_prefix]",
+    orderNumberLength:
+        "sales[order_settings][order_number][order_number_length]",
+    orderNumberSuffix:
+        "sales[order_settings][order_number][order_number_suffix]",
     minimumOrderEnabled: "sales[order_settings][minimum_order][enable]",
     minimumOrderAmount:
         "sales[order_settings][minimum_order][minimum_order_amount]",
@@ -38,7 +41,9 @@ export class OrderSettingsConfigurationPage extends ConfigurationFormPage {
             orderNumberPrefix: await this.readText(FIELDS.orderNumberPrefix),
             orderNumberLength: await this.readText(FIELDS.orderNumberLength),
             orderNumberSuffix: await this.readText(FIELDS.orderNumberSuffix),
-            minimumOrderEnabled: await this.readBoolean(FIELDS.minimumOrderEnabled),
+            minimumOrderEnabled: await this.readBoolean(
+                FIELDS.minimumOrderEnabled,
+            ),
             minimumOrderAmount: await this.readText(FIELDS.minimumOrderAmount),
             reorderInAdmin: await this.readBoolean(FIELDS.reorderInAdmin),
             reorderInShop: await this.readBoolean(FIELDS.reorderInShop),

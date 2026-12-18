@@ -8,8 +8,10 @@ export interface MagicAiStorefrontFeatureSettings {
 }
 
 const FIELDS = {
-    reviewTranslation: "magic_ai[storefront_features][review_translation][enabled]",
-    reviewTranslationModel: "magic_ai[storefront_features][review_translation][model]",
+    reviewTranslation:
+        "magic_ai[storefront_features][review_translation][enabled]",
+    reviewTranslationModel:
+        "magic_ai[storefront_features][review_translation][model]",
     checkoutMessage: "magic_ai[storefront_features][checkout_message][enabled]",
 } as const;
 
@@ -27,7 +29,9 @@ export class MagicAiStorefrontFeaturesPage extends ConfigurationFormPage {
 
         return {
             reviewTranslation: await this.readBoolean(FIELDS.reviewTranslation),
-            reviewTranslationModel: await this.readSelect(FIELDS.reviewTranslationModel),
+            reviewTranslationModel: await this.readSelect(
+                FIELDS.reviewTranslationModel,
+            ),
             checkoutMessage: await this.readBoolean(FIELDS.checkoutMessage),
         };
     }
@@ -38,7 +42,10 @@ export class MagicAiStorefrontFeaturesPage extends ConfigurationFormPage {
         await this.open();
 
         if (settings.reviewTranslation !== undefined) {
-            await this.setBoolean(FIELDS.reviewTranslation, settings.reviewTranslation);
+            await this.setBoolean(
+                FIELDS.reviewTranslation,
+                settings.reviewTranslation,
+            );
         }
 
         if (settings.reviewTranslationModel !== undefined) {
@@ -49,7 +56,10 @@ export class MagicAiStorefrontFeaturesPage extends ConfigurationFormPage {
         }
 
         if (settings.checkoutMessage !== undefined) {
-            await this.setBoolean(FIELDS.checkoutMessage, settings.checkoutMessage);
+            await this.setBoolean(
+                FIELDS.checkoutMessage,
+                settings.checkoutMessage,
+            );
         }
 
         await this.save();
@@ -75,7 +85,10 @@ export class MagicAiStorefrontFeaturesPage extends ConfigurationFormPage {
         }
 
         if (settings.checkoutMessage !== undefined) {
-            await this.expectBoolean(FIELDS.checkoutMessage, settings.checkoutMessage);
+            await this.expectBoolean(
+                FIELDS.checkoutMessage,
+                settings.checkoutMessage,
+            );
         }
     }
 }

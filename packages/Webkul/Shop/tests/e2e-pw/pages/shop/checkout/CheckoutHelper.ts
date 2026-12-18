@@ -89,7 +89,9 @@ export class CheckoutHelper extends BasePage {
     }
 
     private get cookieAcceptButton() {
-        return this.page.locator(".js-cookie-consent").getByRole("button", { name: "Accept" });
+        return this.page
+            .locator(".js-cookie-consent")
+            .getByRole("button", { name: "Accept" });
     }
 
     private async dismissCookieNoticeIfShown() {
@@ -131,7 +133,9 @@ export class CheckoutHelper extends BasePage {
     }
 
     private get freeShippingOption() {
-        return this.page.locator('label[for="free_free"]').filter({ hasText: /\S/ });
+        return this.page
+            .locator('label[for="free_free"]')
+            .filter({ hasText: /\S/ });
     }
 
     private get minimumOrderNotice() {
@@ -236,7 +240,11 @@ export class CheckoutHelper extends BasePage {
     protected get miniCartDrawer() {
         return this.page
             .locator("div.fixed")
-            .filter({ has: this.page.locator("p", { hasText: /^\s*Shopping Cart\s*$/ }) })
+            .filter({
+                has: this.page.locator("p", {
+                    hasText: /^\s*Shopping Cart\s*$/,
+                }),
+            })
             .filter({ visible: true });
     }
 
@@ -272,7 +280,8 @@ export class CheckoutHelper extends BasePage {
         await expect
             .poll(
                 async () => {
-                    const months = await this.flatpickrMonthLabel.allInnerTexts();
+                    const months =
+                        await this.flatpickrMonthLabel.allInnerTexts();
 
                     return months.length === 1 ? months[0] : current;
                 },
@@ -400,7 +409,9 @@ export class CheckoutHelper extends BasePage {
         await this.page
             .getByRole("textbox", { name: "Last Name" })
             .fill(address.lastName);
-        await this.page.locator('input[name="billing\\.email"]').fill(address.email);
+        await this.page
+            .locator('input[name="billing\\.email"]')
+            .fill(address.email);
         await this.page
             .getByRole("textbox", { name: "Street Address" })
             .fill(address.street);
@@ -410,7 +421,9 @@ export class CheckoutHelper extends BasePage {
         await this.page
             .locator('select[name="billing\\.state"]')
             .selectOption(address.state);
-        await this.page.getByRole("textbox", { name: "City" }).fill(address.city);
+        await this.page
+            .getByRole("textbox", { name: "City" })
+            .fill(address.city);
         await this.page
             .getByRole("textbox", { name: "Zip/Postcode" })
             .fill(address.postcode);
@@ -449,7 +462,10 @@ export class CheckoutHelper extends BasePage {
         return this.placeOrder();
     }
 
-    async expectCheckoutSummaryShowsOnly(present: string, absent: string): Promise<void> {
+    async expectCheckoutSummaryShowsOnly(
+        present: string,
+        absent: string,
+    ): Promise<void> {
         await expect(this.page).toHaveURL(/checkout\/onepage/);
 
         await expect(this.summaryItemName(present)).toHaveCount(1);
@@ -472,7 +488,10 @@ export class CheckoutHelper extends BasePage {
     async chooseShipping(method: ShippingMethod) {
         const id = SHIPPING_IDS[method];
 
-        await this.page.locator(`label[for="${id}"]`).filter({ hasText: /\S/ }).click();
+        await this.page
+            .locator(`label[for="${id}"]`)
+            .filter({ hasText: /\S/ })
+            .click();
 
         await expect(this.page.locator(`input#${id}`)).toBeChecked();
     }
@@ -482,7 +501,10 @@ export class CheckoutHelper extends BasePage {
             this.page.waitForResponse((response) =>
                 response.url().includes("checkout/onepage/payment-methods"),
             ),
-            this.page.locator(`label[for="${method}"]`).filter({ hasText: /\S/ }).click(),
+            this.page
+                .locator(`label[for="${method}"]`)
+                .filter({ hasText: /\S/ })
+                .click(),
         ]);
 
         await expect(this.page.locator(`input#${method}`)).toBeChecked();
@@ -516,7 +538,9 @@ export class CheckoutHelper extends BasePage {
         const match = text.match(/#\s*(\d+)/);
 
         if (!match) {
-            throw new Error(`Order id not found on the success page: "${text}"`);
+            throw new Error(
+                `Order id not found on the success page: "${text}"`,
+            );
         }
 
         return match[1];
@@ -567,7 +591,9 @@ export class CheckoutHelper extends BasePage {
     }
 
     async expectNoShippingStep(): Promise<void> {
-        await expect(this.page.locator('label[for="free_free"]')).toHaveCount(0);
+        await expect(this.page.locator('label[for="free_free"]')).toHaveCount(
+            0,
+        );
     }
 
     async expectShippingMethodsOffered(): Promise<void> {
@@ -591,7 +617,9 @@ export class CheckoutHelper extends BasePage {
     }
 
     async expectStateRequiredError(): Promise<void> {
-        await expect(this.page.getByText("The State field is required")).toBeVisible();
+        await expect(
+            this.page.getByText("The State field is required"),
+        ).toBeVisible();
     }
 
     async expectShippingMethodsNotOffered(): Promise<void> {

@@ -25,7 +25,11 @@ test.describe("invoice settings configuration", () => {
 
     test("should persist the invoice number format after reload", async () => {
         const changed = {
-            invoiceNumberPrefix: other(original.invoiceNumberPrefix, "INV", "E2E"),
+            invoiceNumberPrefix: other(
+                original.invoiceNumberPrefix,
+                "INV",
+                "E2E",
+            ),
             invoiceNumberLength: other(original.invoiceNumberLength, "6", "8"),
             invoiceNumberSuffix: other(original.invoiceNumberSuffix, "X", "Y"),
         };

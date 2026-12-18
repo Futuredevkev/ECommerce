@@ -23,17 +23,20 @@ export interface ProductSettings {
 const FIELDS = {
     compare: "catalog[products][settings][compare_option]",
     imageSearch: "catalog[products][settings][image_search]",
-    relatedProducts: "catalog[products][product_view_page][no_of_related_products]",
+    relatedProducts:
+        "catalog[products][product_view_page][no_of_related_products]",
     upSells: "catalog[products][product_view_page][no_of_up_sells_products]",
     crossSells: "catalog[products][cart_view_page][no_of_cross_sells_products]",
     storefrontMode: "catalog[products][storefront][mode]",
     productsPerPage: "catalog[products][storefront][products_per_page]",
     sortBy: "catalog[products][storefront][sort_by]",
-    buyNowButton: "catalog[products][product_view_page][buy_now_button_display]",
+    buyNowButton:
+        "catalog[products][product_view_page][buy_now_button_display]",
     guestReview: "catalog[products][review][guest_review]",
     customerReview: "catalog[products][review][customer_review]",
     reviewSummary: "catalog[products][review][summary]",
-    imageUploadSize: "catalog[products][attribute][image_attribute_upload_size]",
+    imageUploadSize:
+        "catalog[products][attribute][image_attribute_upload_size]",
     fileUploadSize: "catalog[products][attribute][file_attribute_upload_size]",
     socialShare: "catalog[products][social_share][enabled]",
     shareMessage: "catalog[products][social_share][share_message]",
@@ -47,10 +50,6 @@ export class ProductConfigurationPage extends ConfigurationFormPage {
     protected get path(): string {
         return "admin/configuration/catalog/products";
     }
-
-
-
-
 
     async readSettings(): Promise<ProductSettings> {
         await this.open();
@@ -105,17 +104,18 @@ export class ProductConfigurationPage extends ConfigurationFormPage {
             }
         }
 
-        for (const key of ["storefrontMode", "sortBy", "reviewSummary"] as const) {
+        for (const key of [
+            "storefrontMode",
+            "sortBy",
+            "reviewSummary",
+        ] as const) {
             if (settings[key] !== undefined) {
                 await this.setSelect(FIELDS[key], settings[key]);
             }
         }
 
-
         await this.save();
     }
-
-
 
     async expectSettings(settings: Partial<ProductSettings>): Promise<void> {
         await this.open();
@@ -147,13 +147,14 @@ export class ProductConfigurationPage extends ConfigurationFormPage {
             }
         }
 
-        for (const key of ["storefrontMode", "sortBy", "reviewSummary"] as const) {
+        for (const key of [
+            "storefrontMode",
+            "sortBy",
+            "reviewSummary",
+        ] as const) {
             if (settings[key] !== undefined) {
                 await this.expectSelect(FIELDS[key], settings[key]);
             }
         }
-
     }
-
-
 }

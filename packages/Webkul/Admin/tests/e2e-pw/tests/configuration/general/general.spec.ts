@@ -24,7 +24,9 @@ test.describe("general configuration", () => {
     });
 
     test("should persist the weight unit after reload", async () => {
-        const changed = { weightUnit: other(original.weightUnit, "kgs", "lbs") };
+        const changed = {
+            weightUnit: other(original.weightUnit, "kgs", "lbs"),
+        };
 
         await configPage.applySettings(changed);
 

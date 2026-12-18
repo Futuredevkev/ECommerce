@@ -51,7 +51,10 @@ export class EmailTemplatesPage extends DatagridPage {
 
     async createTemplate(data: EmailTemplateData): Promise<void> {
         await this.openCreateForm();
-        await (this.page as AdminPage).fillInTinymce("#content_ifr", data.content);
+        await (this.page as AdminPage).fillInTinymce(
+            "#content_ifr",
+            data.content,
+        );
         await this.nameInput.fill(data.name);
         await this.statusSelect.selectOption("active");
         await this.saveButton.click();

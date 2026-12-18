@@ -17,7 +17,9 @@ test.describe("catalog rules", () => {
         test.beforeEach(async ({ adminPage }) => {
             createdRules = [];
 
-            product = await new ProductCreatePage(adminPage).createConfigProduct({
+            product = await new ProductCreatePage(
+                adminPage,
+            ).createConfigProduct({
                 type: "configurable",
                 sku: `SKU-${uniqueStamp()}`,
                 name: `Configurable-${uniqueStamp()}`,
@@ -29,9 +31,13 @@ test.describe("catalog rules", () => {
 
         test.afterEach(async ({ adminPage }) => {
             try {
-                await new RuleDeletePage(adminPage).deleteCatalogRulesIfPresent(createdRules);
+                await new RuleDeletePage(adminPage).deleteCatalogRulesIfPresent(
+                    createdRules,
+                );
             } finally {
-                await new ProductListPage(adminPage).deleteProductsIfPresent([product.name]);
+                await new ProductListPage(adminPage).deleteProductsIfPresent([
+                    product.name,
+                ]);
             }
         });
 

@@ -8,7 +8,9 @@ export interface CartRuleData {
     discountPercent: number;
 }
 
-export function buildCartRule(overrides: Partial<CartRuleData> = {}): CartRuleData {
+export function buildCartRule(
+    overrides: Partial<CartRuleData> = {},
+): CartRuleData {
     const stamp = uniqueStamp();
 
     return {
@@ -132,7 +134,9 @@ export class CartRulePage extends DatagridPage {
         couponCode: string,
         discountPercent: number,
     ): Promise<CartRuleData> {
-        return this.createCartRule(buildCartRule({ couponCode, discountPercent }));
+        return this.createCartRule(
+            buildCartRule({ couponCode, discountPercent }),
+        );
     }
 
     async attemptCreateCartRule(data: CartRuleData): Promise<void> {

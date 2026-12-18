@@ -22,9 +22,13 @@ test.beforeEach(async ({ adminPage }) => {
 
 test.afterEach(async ({ adminPage }) => {
     try {
-        await new RuleDeletePage(adminPage).deleteCartRulesIfPresent(createdRules);
+        await new RuleDeletePage(adminPage).deleteCartRulesIfPresent(
+            createdRules,
+        );
     } finally {
-        await new ProductListPage(adminPage).deleteProductsIfPresent([product.name]);
+        await new ProductListPage(adminPage).deleteProductsIfPresent([
+            product.name,
+        ]);
     }
 });
 
@@ -142,40 +146,45 @@ const cases = buildRuleConditionCases([
 test.describe("cart rules", () => {
     test.describe("product attribute conditions", () => {
         for (const testCase of cases) {
-            test(caseTitle(testCase, "discount the grand total"), async ({
-                adminPage,
-                shopPage,
-            }) => {
-                const ruleCreatePage = new RuleCreatePage(adminPage);
+            test(
+                caseTitle(testCase, "discount the grand total"),
+                async ({ adminPage, shopPage }) => {
+                    const ruleCreatePage = new RuleCreatePage(adminPage);
 
-                await applyProductChange(
-                    adminPage,
-                    product.name,
-                    testCase.productBeforeRule,
-                );
+                    await applyProductChange(
+                        adminPage,
+                        product.name,
+                        testCase.productBeforeRule,
+                    );
 
-                const rule = await ruleCreatePage.cartRuleCreationFlow();
+                    const rule = await ruleCreatePage.cartRuleCreationFlow();
 
-                createdRules.push(rule.name);
+                    createdRules.push(rule.name);
 
-                const discountValue = await addRuleCondition(ruleCreatePage, testCase);
+                    const discountValue = await addRuleCondition(
+                        ruleCreatePage,
+                        testCase,
+                    );
 
-                await ruleCreatePage.saveCartRule();
+                    await ruleCreatePage.saveCartRule();
 
-                await applyProductChange(
-                    adminPage,
-                    product.name,
-                    testCase.productAfterRule,
-                );
+                    await applyProductChange(
+                        adminPage,
+                        product.name,
+                        testCase.productAfterRule,
+                    );
 
-                await new RuleApplyPage(shopPage).expectCouponAppliedWithGrandTotal({
-                    productName: product.name,
-                    couponCode: rule.couponCode,
-                    discountValue,
-                    couponType: testCase.couponType,
-                    incrementTimes: testCase.cartQuantityIncrements,
-                });
-            });
+                    await new RuleApplyPage(
+                        shopPage,
+                    ).expectCouponAppliedWithGrandTotal({
+                        productName: product.name,
+                        couponCode: rule.couponCode,
+                        discountValue,
+                        couponType: testCase.couponType,
+                        incrementTimes: testCase.cartQuantityIncrements,
+                    });
+                },
+            );
         }
     });
 });

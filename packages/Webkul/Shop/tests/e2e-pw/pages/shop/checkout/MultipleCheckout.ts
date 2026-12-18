@@ -32,19 +32,27 @@ export class MultipleCheckout extends CheckoutHelper {
                     break;
 
                 case "configurable":
-                    await new ConfigurableProductCheckout(this.page).addToCart(item.name);
+                    await new ConfigurableProductCheckout(this.page).addToCart(
+                        item.name,
+                    );
                     break;
 
                 case "grouped":
-                    await new GroupProductCheckout(this.page).addToCart(item.name);
+                    await new GroupProductCheckout(this.page).addToCart(
+                        item.name,
+                    );
                     break;
 
                 case "bundle":
-                    await new BundleProductCheckout(this.page).addToCart(item.name);
+                    await new BundleProductCheckout(this.page).addToCart(
+                        item.name,
+                    );
                     break;
 
                 case "downloadable":
-                    await new DownloadableProductCheckout(this.page).addToCart(item.name);
+                    await new DownloadableProductCheckout(this.page).addToCart(
+                        item.name,
+                    );
                     break;
             }
         }
@@ -53,6 +61,9 @@ export class MultipleCheckout extends CheckoutHelper {
     async checkout(items: CartItem[]): Promise<string> {
         await this.addItems(items);
 
-        return this.completeCheckout({ shipping: "free", payment: "moneytransfer" });
+        return this.completeCheckout({
+            shipping: "free",
+            payment: "moneytransfer",
+        });
     }
 }

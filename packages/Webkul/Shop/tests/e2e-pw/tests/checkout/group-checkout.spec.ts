@@ -58,38 +58,53 @@ test.describe("grouped product checkout", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new GroupProductCheckout(shopPage).checkout(productName);
+        const orderId = await new GroupProductCheckout(shopPage).checkout(
+            productName,
+        );
 
         await new OrderPage(shopPage).expectOrderListed(orderId, "Pending");
     });
 
     test("should place an order as a guest", async ({ shopPage }) => {
-        const orderId = await new GroupProductCheckout(shopPage).checkout(productName, {
-            address: "guest",
-        });
+        const orderId = await new GroupProductCheckout(shopPage).checkout(
+            productName,
+            {
+                address: "guest",
+            },
+        );
 
         expect(orderId).toMatch(/^\d+$/);
     });
 
-    test("should place an order with flat rate shipping", async ({ shopPage }) => {
+    test("should place an order with flat rate shipping", async ({
+        shopPage,
+    }) => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new GroupProductCheckout(shopPage).checkout(productName, {
-            shipping: "flatrate",
-        });
+        const orderId = await new GroupProductCheckout(shopPage).checkout(
+            productName,
+            {
+                shipping: "flatrate",
+            },
+        );
 
         await new OrderPage(shopPage).expectOrderListed(orderId, "Pending");
     });
 
-    test("should place an order with cash on delivery", async ({ shopPage }) => {
+    test("should place an order with cash on delivery", async ({
+        shopPage,
+    }) => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new GroupProductCheckout(shopPage).checkout(productName, {
-            shipping: "flatrate",
-            payment: "cashondelivery",
-        });
+        const orderId = await new GroupProductCheckout(shopPage).checkout(
+            productName,
+            {
+                shipping: "flatrate",
+                payment: "cashondelivery",
+            },
+        );
 
         await new OrderPage(shopPage).expectOrderListed(orderId, "Pending");
     });

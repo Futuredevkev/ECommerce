@@ -64,7 +64,11 @@ test.describe("product configuration", () => {
         const changed = {
             guestReview: !original.guestReview,
             customerReview: !original.customerReview,
-            reviewSummary: other(original.reviewSummary, "star_counts", "average_rating"),
+            reviewSummary: other(
+                original.reviewSummary,
+                "star_counts",
+                "average_rating",
+            ),
         };
 
         await configPage.applySettings(changed);

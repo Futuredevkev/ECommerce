@@ -2,11 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { DatagridPage } from "../DatagridPage";
 
 export type OrderStatus =
-    | "Pending"
-    | "Processing"
-    | "Completed"
-    | "Closed"
-    | "Canceled";
+    "Pending" | "Processing" | "Completed" | "Closed" | "Canceled";
 
 export class OrderViewPage extends DatagridPage {
     constructor(page: Page) {
@@ -18,7 +14,9 @@ export class OrderViewPage extends DatagridPage {
     }
 
     private get orderHeading() {
-        return this.page.locator("p").filter({ hasText: /^\s*Order #\s*\d+\s*$/ });
+        return this.page
+            .locator("p")
+            .filter({ hasText: /^\s*Order #\s*\d+\s*$/ });
     }
 
     private get statusBadge() {
@@ -27,7 +25,9 @@ export class OrderViewPage extends DatagridPage {
 
     private get orderItemsPanel() {
         return this.page.locator("div.box-shadow").filter({
-            has: this.page.locator("p", { hasText: /^\s*Order Items \(\d+\)\s*$/ }),
+            has: this.page.locator("p", {
+                hasText: /^\s*Order Items \(\d+\)\s*$/,
+            }),
         });
     }
 
@@ -131,7 +131,10 @@ export class OrderViewPage extends DatagridPage {
         ).toBeVisible();
     }
 
-    async createShipment(carrier: string, trackingNumber: string): Promise<void> {
+    async createShipment(
+        carrier: string,
+        trackingNumber: string,
+    ): Promise<void> {
         await this.openShipmentDrawer();
         await this.submitShipment(carrier, trackingNumber);
     }
@@ -142,7 +145,10 @@ export class OrderViewPage extends DatagridPage {
         await expect(this.createShipmentButton).toBeVisible();
     }
 
-    async submitShipment(carrier: string, trackingNumber: string): Promise<void> {
+    async submitShipment(
+        carrier: string,
+        trackingNumber: string,
+    ): Promise<void> {
         await this.carrierTitleInput.fill(carrier);
         await this.trackingNumberInput.fill(trackingNumber);
         await this.shipmentSourceSelect.selectOption({ label: "Default" });

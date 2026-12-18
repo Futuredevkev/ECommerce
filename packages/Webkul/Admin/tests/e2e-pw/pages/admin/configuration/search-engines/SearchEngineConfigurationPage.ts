@@ -46,7 +46,9 @@ export class SearchEngineConfigurationPage extends ConfigurationFormPage {
     }
 
     async expectQueryLengthRefused(message: string): Promise<void> {
-        await expect(this.validationErrors.filter({ hasText: message }).first()).toBeVisible();
+        await expect(
+            this.validationErrors.filter({ hasText: message }).first(),
+        ).toBeVisible();
 
         await expect(this.savedMessage).toHaveCount(0);
     }

@@ -25,7 +25,9 @@ export class AdminOrderPage extends BasePage {
     }
 
     private get orderHeading() {
-        return this.page.locator("p").filter({ hasText: /^\s*Order #\s*\d+\s*$/ });
+        return this.page
+            .locator("p")
+            .filter({ hasText: /^\s*Order #\s*\d+\s*$/ });
     }
 
     private get invoiceAction() {

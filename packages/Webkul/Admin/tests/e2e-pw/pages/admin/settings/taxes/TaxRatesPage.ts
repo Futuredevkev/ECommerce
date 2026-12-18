@@ -1,6 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 import { DatagridPage } from "../../DatagridPage";
-import { numericCellPattern, numericValuePattern } from "../../../../utils/numbers";
+import {
+    numericCellPattern,
+    numericValuePattern,
+} from "../../../../utils/numbers";
 import type { TaxRateData } from "../../../../utils/tax";
 
 export class TaxRatesPage extends DatagridPage {
@@ -167,11 +170,17 @@ export class TaxRatesPage extends DatagridPage {
 
         await expect(this.rowWithCell(data.identifier)).toHaveCount(1);
         await expect(this.row(data.identifier)).toContainText(data.country);
-        await expect(this.rateCell(data.identifier, data.taxRate)).toHaveCount(1);
+        await expect(this.rateCell(data.identifier, data.taxRate)).toHaveCount(
+            1,
+        );
 
         if (data.isZip) {
-            await expect(this.row(data.identifier)).toContainText(data.zipFrom ?? "");
-            await expect(this.row(data.identifier)).toContainText(data.zipTo ?? "");
+            await expect(this.row(data.identifier)).toContainText(
+                data.zipFrom ?? "",
+            );
+            await expect(this.row(data.identifier)).toContainText(
+                data.zipTo ?? "",
+            );
         }
     }
 
@@ -182,10 +191,15 @@ export class TaxRatesPage extends DatagridPage {
         await expect(this.rowWithCell(identifier)).toHaveCount(0);
     }
 
-    async expectRateInEditForm(identifier: string, taxRate: string): Promise<void> {
+    async expectRateInEditForm(
+        identifier: string,
+        taxRate: string,
+    ): Promise<void> {
         await this.openEditForm(identifier);
 
-        await expect(this.taxRateInput).toHaveValue(numericValuePattern(taxRate));
+        await expect(this.taxRateInput).toHaveValue(
+            numericValuePattern(taxRate),
+        );
     }
 
     async expectValidationError(message: string): Promise<void> {

@@ -22,7 +22,9 @@ export class MagicAiProvidersPage extends ConfigurationFormPage {
         return { openAiApiKey: await this.readText(OPENAI_API_KEY) };
     }
 
-    async applySettings(settings: Partial<MagicAiProviderSettings>): Promise<void> {
+    async applySettings(
+        settings: Partial<MagicAiProviderSettings>,
+    ): Promise<void> {
         await this.open();
 
         if (settings.openAiApiKey !== undefined) {
@@ -32,7 +34,9 @@ export class MagicAiProvidersPage extends ConfigurationFormPage {
         await this.save();
     }
 
-    async expectSettings(settings: Partial<MagicAiProviderSettings>): Promise<void> {
+    async expectSettings(
+        settings: Partial<MagicAiProviderSettings>,
+    ): Promise<void> {
         await this.open();
 
         if (settings.openAiApiKey !== undefined) {

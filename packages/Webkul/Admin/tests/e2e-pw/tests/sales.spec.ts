@@ -62,7 +62,10 @@ async function createSimpleProduct(
     return name;
 }
 
-async function placeOrderForNewCustomer(adminPage: AdminPage, productName: string): Promise<string> {
+async function placeOrderForNewCustomer(
+    adminPage: AdminPage,
+    productName: string,
+): Promise<string> {
     const customer = buildCustomer();
     const customersPage = new CustomersPage(adminPage);
 
@@ -78,7 +81,10 @@ async function placeOrderForNewCustomer(adminPage: AdminPage, productName: strin
         phone: customer.phone,
     });
 
-    return new OrderCreatePage(adminPage).placeOrderForCustomer(customer.email, productName);
+    return new OrderCreatePage(adminPage).placeOrderForCustomer(
+        customer.email,
+        productName,
+    );
 }
 
 test.describe("order management", () => {
@@ -95,12 +101,16 @@ test.describe("order management", () => {
         orderCreatePage = new OrderCreatePage(adminPage);
         invoicesPage = new InvoicesPage(adminPage);
 
-        productName = await createSimpleProduct(new ProductCreatePage(adminPage));
+        productName = await createSimpleProduct(
+            new ProductCreatePage(adminPage),
+        );
         orderId = await placeOrderForNewCustomer(adminPage, productName);
     });
 
     test.afterEach(async ({ adminPage }) => {
-        await new ProductListPage(adminPage).deleteProductsIfPresent([productName]);
+        await new ProductListPage(adminPage).deleteProductsIfPresent([
+            productName,
+        ]);
     });
 
     test("should place an order from the admin and list it as pending", async () => {
@@ -188,14 +198,19 @@ test.describe("shipping a product that does not manage its stock", () => {
     let productName: string;
 
     test.beforeEach(async ({ adminPage }) => {
-        productName = await createSimpleProduct(new ProductCreatePage(adminPage), {
-            inventory: "0",
-            manageStock: false,
-        });
+        productName = await createSimpleProduct(
+            new ProductCreatePage(adminPage),
+            {
+                inventory: "0",
+                manageStock: false,
+            },
+        );
     });
 
     test.afterEach(async ({ adminPage }) => {
-        await new ProductListPage(adminPage).deleteProductsIfPresent([productName]);
+        await new ProductListPage(adminPage).deleteProductsIfPresent([
+            productName,
+        ]);
     });
 
     test("should ship and complete the order though no inventory source holds the product", async ({
@@ -232,10 +247,16 @@ test.describe("rma management", () => {
     });
 
     for (const { title, status } of [
-        { title: "approve a return request and refund the item", status: "Approved" },
+        {
+            title: "approve a return request and refund the item",
+            status: "Approved",
+        },
         { title: "decline a return request", status: "Request Declined" },
     ] as const) {
-        test(`should let the admin ${title}`, async ({ adminPage, shopPage }) => {
+        test(`should let the admin ${title}`, async ({
+            adminPage,
+            shopPage,
+        }) => {
             const productName = await createSimpleProduct(
                 new ProductCreatePage(adminPage),
                 { allowRma: true },
@@ -262,10 +283,15 @@ test.describe("rma management", () => {
                     await rmaPage.refundItems();
                     await rmaPage.expectRequestListed(orderId, "Refunded");
                 } else {
-                    await rmaPage.expectRequestListed(orderId, "Request Declined");
+                    await rmaPage.expectRequestListed(
+                        orderId,
+                        "Request Declined",
+                    );
                 }
             } finally {
-                await new ProductListPage(adminPage).deleteProductsIfPresent([productName]);
+                await new ProductListPage(adminPage).deleteProductsIfPresent([
+                    productName,
+                ]);
             }
         });
     }
@@ -292,13 +318,17 @@ test.describe("rma management", () => {
             await rmaPage.startNewRequestForOrder(orderId, reasonTitle);
             await rmaPage.attemptNewRequestWithImages([notAnImage()]);
 
-            await rmaPage.expectRefusal("The Images field must be a file of type");
+            await rmaPage.expectRefusal(
+                "The Images field must be a file of type",
+            );
 
             await rmaPage.createNewRequestWithImages([validImage()]);
 
             await rmaPage.expectRequestListed(orderId, "Pending Review");
         } finally {
-            await new ProductListPage(adminPage).deleteProductsIfPresent([productName]);
+            await new ProductListPage(adminPage).deleteProductsIfPresent([
+                productName,
+            ]);
         }
     });
 
@@ -328,14 +358,18 @@ test.describe("rma management", () => {
             await rmaPage.openRequestForOrder(orderId);
             await rmaPage.sendMessageWithAttachment(message, notAnImage());
 
-            await rmaPage.expectRefusal("The file field must be a file of type");
+            await rmaPage.expectRefusal(
+                "The file field must be a file of type",
+            );
             await rmaPage.expectMessageCanBeSentAgain();
 
             await rmaPage.sendMessageWithAttachment(message, attachment);
 
             await rmaPage.expectMessageWithAttachment(message, attachment.name);
         } finally {
-            await new ProductListPage(adminPage).deleteProductsIfPresent([productName]);
+            await new ProductListPage(adminPage).deleteProductsIfPresent([
+                productName,
+            ]);
         }
     });
 
@@ -356,7 +390,9 @@ test.describe("rma management", () => {
         }
     });
 
-    test("should list a newly created rma custom field", async ({ adminPage }) => {
+    test("should list a newly created rma custom field", async ({
+        adminPage,
+    }) => {
         const customFieldsPage = new RmaCustomFieldsPage(adminPage);
         const field: RmaCustomFieldData = {
             label: `Field ${uniqueStamp()}`,

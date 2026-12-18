@@ -56,7 +56,9 @@ export class ShippingSettingsConfigurationPage extends ConfigurationFormPage {
         };
     }
 
-    async applySettings(settings: Partial<ShippingOriginSettings>): Promise<void> {
+    async applySettings(
+        settings: Partial<ShippingOriginSettings>,
+    ): Promise<void> {
         await this.open();
 
         if (settings.country !== undefined) {
@@ -88,7 +90,9 @@ export class ShippingSettingsConfigurationPage extends ConfigurationFormPage {
         await this.save();
     }
 
-    async expectSettings(settings: Partial<ShippingOriginSettings>): Promise<void> {
+    async expectSettings(
+        settings: Partial<ShippingOriginSettings>,
+    ): Promise<void> {
         await this.open();
 
         if (settings.country !== undefined) {

@@ -71,7 +71,10 @@ export class CheckoutConfigurationPage extends ConfigurationFormPage {
         }
 
         if (settings.miniCartSummary !== undefined) {
-            await this.setSelect(FIELDS.miniCartSummary, settings.miniCartSummary);
+            await this.setSelect(
+                FIELDS.miniCartSummary,
+                settings.miniCartSummary,
+            );
         }
 
         if (settings.miniCartOffer !== undefined) {
@@ -85,7 +88,10 @@ export class CheckoutConfigurationPage extends ConfigurationFormPage {
         await this.open();
 
         if (settings.guestCheckout !== undefined) {
-            await this.expectBoolean(FIELDS.guestCheckout, settings.guestCheckout);
+            await this.expectBoolean(
+                FIELDS.guestCheckout,
+                settings.guestCheckout,
+            );
         }
 
         if (settings.cartPage !== undefined) {

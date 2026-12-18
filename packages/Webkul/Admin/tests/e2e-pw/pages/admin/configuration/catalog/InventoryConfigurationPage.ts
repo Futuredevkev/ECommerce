@@ -26,7 +26,9 @@ export class InventoryConfigurationPage extends ConfigurationFormPage {
 
         return {
             backOrders: await this.readBoolean(FIELDS.backOrders),
-            outOfStockThreshold: await this.readText(FIELDS.outOfStockThreshold),
+            outOfStockThreshold: await this.readText(
+                FIELDS.outOfStockThreshold,
+            ),
         };
     }
 

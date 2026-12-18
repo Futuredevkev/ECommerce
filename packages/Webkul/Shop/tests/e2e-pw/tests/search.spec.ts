@@ -55,7 +55,9 @@ test.describe("product search", () => {
         await searchPage.expectProductCount(1);
     });
 
-    test("should show no products for a query nothing matches", async ({ shopPage }) => {
+    test("should show no products for a query nothing matches", async ({
+        shopPage,
+    }) => {
         const searchPage = new SearchPage(shopPage);
 
         await searchPage.search(`nomatch${uniqueStamp()}`);
@@ -112,7 +114,9 @@ test.describe("image search", () => {
 
         await searchPage.uploadSearchImage(file);
 
-        await searchPage.expectSearchImageRefused("The image field must be an image.");
+        await searchPage.expectSearchImageRefused(
+            "The image field must be an image.",
+        );
 
         await searchPage.uploadSearchImageAgain(file);
     });

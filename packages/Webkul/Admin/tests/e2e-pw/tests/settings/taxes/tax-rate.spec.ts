@@ -45,8 +45,12 @@ test.describe("tax rate management", () => {
     test("should reject a tax rate without an identifier and country", async () => {
         await taxRatesPage.submitEmptyCreateForm();
 
-        await taxRatesPage.expectValidationError("The Identifier field is required");
-        await taxRatesPage.expectValidationError("The Country field is required");
+        await taxRatesPage.expectValidationError(
+            "The Identifier field is required",
+        );
+        await taxRatesPage.expectValidationError(
+            "The Country field is required",
+        );
         await taxRatesPage.expectStillOnCreateForm();
     });
 
@@ -56,7 +60,9 @@ test.describe("tax rate management", () => {
 
         await taxRatesPage.attemptCreateTaxRate(rate);
 
-        await taxRatesPage.expectValidationError("must not be greater than 100");
+        await taxRatesPage.expectValidationError(
+            "must not be greater than 100",
+        );
         await taxRatesPage.expectTaxRateAbsent(rate.identifier);
     });
 

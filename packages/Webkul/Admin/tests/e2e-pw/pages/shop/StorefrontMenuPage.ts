@@ -19,7 +19,9 @@ export class StorefrontMenuPage extends BasePage {
     }
 
     private get sidebarDrawer() {
-        return this.page.locator("div.fixed").filter({ has: this.sidebarCloseButton });
+        return this.page
+            .locator("div.fixed")
+            .filter({ has: this.sidebarCloseButton });
     }
 
     async expectSidebarMenuLists(categoryName: string): Promise<void> {
@@ -30,7 +32,9 @@ export class StorefrontMenuPage extends BasePage {
         await this.sidebarToggle.click();
 
         await expect(this.sidebarCloseButton).toBeVisible();
-        await expect(this.sidebarDrawer.getByText(categoryName, { exact: true })).toBeVisible();
+        await expect(
+            this.sidebarDrawer.getByText(categoryName, { exact: true }),
+        ).toBeVisible();
 
         await this.sidebarCloseButton.click();
 

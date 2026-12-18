@@ -43,9 +43,12 @@ export class OrderPage extends BasePage {
     }
 
     private cartItem(productName: string) {
-        return this.page
-            .locator("div.grid.gap-y-6")
-            .filter({ has: this.page.getByRole("link", { name: productName, exact: true }) });
+        return this.page.locator("div.grid.gap-y-6").filter({
+            has: this.page.getByRole("link", {
+                name: productName,
+                exact: true,
+            }),
+        });
     }
 
     async openOrders(): Promise<void> {
@@ -57,7 +60,9 @@ export class OrderPage extends BasePage {
     async openOrder(orderId: string): Promise<void> {
         await this.visit(`customer/account/orders/view/${orderId}`);
 
-        await expect(this.page).toHaveURL(new RegExp(`orders/view/${orderId}$`));
+        await expect(this.page).toHaveURL(
+            new RegExp(`orders/view/${orderId}$`),
+        );
     }
 
     async reorder(orderId: string): Promise<void> {
@@ -72,7 +77,9 @@ export class OrderPage extends BasePage {
         await this.cancelLink.click();
         await this.agreeButton.click();
 
-        await expect(this.page.getByText(/has been canceled/).first()).toBeVisible();
+        await expect(
+            this.page.getByText(/has been canceled/).first(),
+        ).toBeVisible();
     }
 
     async printInvoice(orderId: string): Promise<string> {
@@ -118,7 +125,9 @@ export class OrderPage extends BasePage {
         expect(count).toBeGreaterThan(0);
 
         for (let index = 0; index < count; index++) {
-            await expect(this.itemStatusCells.nth(index)).toContainText("Canceled");
+            await expect(this.itemStatusCells.nth(index)).toContainText(
+                "Canceled",
+            );
         }
     }
 

@@ -93,7 +93,10 @@ export class SearchTermsPage extends DatagridPage {
     }
 
     async deleteSearchTermsIfPresent(terms: string[]): Promise<void> {
-        await this.deleteRowsIfPresent(terms, "Search Term deleted successfully");
+        await this.deleteRowsIfPresent(
+            terms,
+            "Search Term deleted successfully",
+        );
     }
 
     async massDeleteSearchTerms(terms: string[]): Promise<void> {

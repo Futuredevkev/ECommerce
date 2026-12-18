@@ -25,7 +25,9 @@ test.describe("exchange rate management", () => {
 
     test.afterEach(async () => {
         try {
-            await exchangeRatesPage.deleteExchangeRatesIfPresent([currency.name]);
+            await exchangeRatesPage.deleteExchangeRatesIfPresent([
+                currency.name,
+            ]);
         } finally {
             await currenciesPage.deleteCurrenciesIfPresent([currency.name]);
         }

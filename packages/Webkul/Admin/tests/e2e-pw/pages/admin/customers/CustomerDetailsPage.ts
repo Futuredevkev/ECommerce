@@ -114,7 +114,9 @@ export class CustomerDetailsPage extends BasePage {
         return this.page
             .locator("div.box-shadow")
             .filter({ has: this.page.getByText("Cart Items", { exact: true }) })
-            .filter({ has: this.page.getByText("Add Product", { exact: true }) });
+            .filter({
+                has: this.page.getByText("Add Product", { exact: true }),
+            });
     }
 
     private addressCard(street: string): Locator {
@@ -164,9 +166,16 @@ export class CustomerDetailsPage extends BasePage {
         ).toBeVisible();
     }
 
-    async updateAddressStreet(street: string, newStreet: string): Promise<void> {
-        await this.addressCard(street).getByText("Edit", { exact: true }).click();
-        await expect(this.streetInput(this.editAddressForm)).toHaveValue(street);
+    async updateAddressStreet(
+        street: string,
+        newStreet: string,
+    ): Promise<void> {
+        await this.addressCard(street)
+            .getByText("Edit", { exact: true })
+            .click();
+        await expect(this.streetInput(this.editAddressForm)).toHaveValue(
+            street,
+        );
         await this.streetInput(this.editAddressForm).fill(newStreet);
         await this.waitForBackgroundRequestsToSettle();
         await this.saveAddressButton(this.editAddressForm).click();
@@ -189,7 +198,9 @@ export class CustomerDetailsPage extends BasePage {
 
     async deleteAddress(street: string): Promise<void> {
         await this.waitForBackgroundRequestsToSettle();
-        await this.addressCard(street).getByText("Delete", { exact: true }).click();
+        await this.addressCard(street)
+            .getByText("Delete", { exact: true })
+            .click();
         await this.agreeButton.click();
 
         await expect(
@@ -250,13 +261,17 @@ export class CustomerDetailsPage extends BasePage {
 
     async expectDefaultAddress(street: string): Promise<void> {
         await expect(
-            this.addressCard(street).getByText("Default Address", { exact: true }),
+            this.addressCard(street).getByText("Default Address", {
+                exact: true,
+            }),
         ).toBeVisible();
     }
 
     async expectNotDefaultAddress(street: string): Promise<void> {
         await expect(
-            this.addressCard(street).getByText("Default Address", { exact: true }),
+            this.addressCard(street).getByText("Default Address", {
+                exact: true,
+            }),
         ).toHaveCount(0);
     }
 

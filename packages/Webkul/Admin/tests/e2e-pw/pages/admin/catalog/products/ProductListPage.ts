@@ -29,12 +29,16 @@ export class ProductListPage extends DatagridPage {
 
     private visibleCell(row: Locator, text: string) {
         return row
-            .locator("p", { hasText: new RegExp(`^\\s*${escapeRegExp(text)}\\s*$`) })
+            .locator("p", {
+                hasText: new RegExp(`^\\s*${escapeRegExp(text)}\\s*$`),
+            })
             .filter({ visible: true });
     }
 
     private statusLabel(row: Locator) {
-        return row.locator("p.label-active, p.label-info").filter({ visible: true });
+        return row
+            .locator("p.label-active, p.label-info")
+            .filter({ visible: true });
     }
 
     private rowsWithSku(sku: string) {
@@ -109,7 +113,9 @@ export class ProductListPage extends DatagridPage {
                     await this.applyMassAction("Delete");
 
                     await expect(
-                        this.flashMessage("Selected Products Deleted Successfully"),
+                        this.flashMessage(
+                            "Selected Products Deleted Successfully",
+                        ),
                     ).toBeVisible();
                 }
             } catch (error) {
@@ -140,7 +146,11 @@ export class ProductListPage extends DatagridPage {
 
     async expectProductDetails(
         name: string,
-        details: { sku?: string; price?: string; status?: "Active" | "Disable" },
+        details: {
+            sku?: string;
+            price?: string;
+            status?: "Active" | "Disable";
+        },
     ): Promise<void> {
         await this.open();
         await this.searchFor(name);
@@ -151,12 +161,16 @@ export class ProductListPage extends DatagridPage {
         await expect(row).toHaveCount(1);
 
         if (details.sku !== undefined) {
-            await expect(this.visibleCell(row, `SKU - ${details.sku}`)).toHaveCount(1);
+            await expect(
+                this.visibleCell(row, `SKU - ${details.sku}`),
+            ).toHaveCount(1);
         }
 
         if (details.price !== undefined) {
             await expect(
-                row.locator("p", { hasText: details.price }).filter({ visible: true }),
+                row
+                    .locator("p", { hasText: details.price })
+                    .filter({ visible: true }),
             ).toHaveCount(1);
         }
 

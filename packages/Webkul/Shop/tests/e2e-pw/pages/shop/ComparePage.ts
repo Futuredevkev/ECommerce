@@ -18,7 +18,10 @@ export class ComparePage extends BasePage {
 
     private productColumn(productName: string) {
         return this.page.locator("div.relative.w-77\\.75").filter({
-            has: this.page.getByRole("link", { name: productName, exact: true }),
+            has: this.page.getByRole("link", {
+                name: productName,
+                exact: true,
+            }),
         });
     }
 
@@ -43,10 +46,15 @@ export class ComparePage extends BasePage {
 
         await expect(card).toHaveCount(1);
         await card.hover();
-        await card.getByLabel("Add To Compare").filter({ visible: true }).click();
+        await card
+            .getByLabel("Add To Compare")
+            .filter({ visible: true })
+            .click();
 
         await expect(
-            this.page.getByText("Item added successfully to compare list").first(),
+            this.page
+                .getByText("Item added successfully to compare list")
+                .first(),
         ).toBeVisible();
     }
 
@@ -59,7 +67,10 @@ export class ComparePage extends BasePage {
     async removeProduct(productName: string): Promise<void> {
         const column = this.productColumn(productName);
 
-        await expect(column, `"${productName}" is not in the compare list`).toHaveCount(1);
+        await expect(
+            column,
+            `"${productName}" is not in the compare list`,
+        ).toHaveCount(1);
 
         await column.locator("button.icon-cancel").click();
         await this.agreeButton.click();

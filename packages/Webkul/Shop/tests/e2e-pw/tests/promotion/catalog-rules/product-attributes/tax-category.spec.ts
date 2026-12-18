@@ -52,7 +52,9 @@ test.beforeEach(async ({ adminPage }) => {
 
 test.afterEach(async ({ adminPage }) => {
     try {
-        await new RuleDeletePage(adminPage).deleteCatalogRulesIfPresent(createdRules);
+        await new RuleDeletePage(adminPage).deleteCatalogRulesIfPresent(
+            createdRules,
+        );
     } finally {
         try {
             await new ProductListPage(adminPage).deleteProductsIfPresent([
@@ -85,34 +87,34 @@ const cases = buildRuleConditionCases([
 test.describe("catalog rules", () => {
     test.describe("product attribute conditions", () => {
         for (const testCase of cases) {
-            test(caseTitle(testCase, "discount the listed price"), async ({
-                adminPage,
-                shopPage,
-            }) => {
-                const ruleCreatePage = new RuleCreatePage(adminPage);
-                const ruleApplyPage = new RuleApplyPage(shopPage);
+            test(
+                caseTitle(testCase, "discount the listed price"),
+                async ({ adminPage, shopPage }) => {
+                    const ruleCreatePage = new RuleCreatePage(adminPage);
+                    const ruleApplyPage = new RuleApplyPage(shopPage);
 
-                const rule = await ruleCreatePage.catalogRuleCreationFlow();
+                    const rule = await ruleCreatePage.catalogRuleCreationFlow();
 
-                createdRules.push(rule.name);
+                    createdRules.push(rule.name);
 
-                const discountValue = await addRuleCondition(
-                    ruleCreatePage,
-                    testCase,
-                    product.sku,
-                );
+                    const discountValue = await addRuleCondition(
+                        ruleCreatePage,
+                        testCase,
+                        product.sku,
+                    );
 
-                await ruleCreatePage.saveCatalogRule();
+                    await ruleCreatePage.saveCatalogRule();
 
-                await ruleApplyPage.searchProduct(product.name);
+                    await ruleApplyPage.searchProduct(product.name);
 
-                await ruleApplyPage.expectCatalogRuleDiscount({
-                    productName: product.name,
-                    price: RULE_PRODUCT_PRICE,
-                    value: discountValue,
-                    type: testCase.couponType,
-                });
-            });
+                    await ruleApplyPage.expectCatalogRuleDiscount({
+                        productName: product.name,
+                        price: RULE_PRODUCT_PRICE,
+                        value: discountValue,
+                        type: testCase.couponType,
+                    });
+                },
+            );
         }
     });
 });

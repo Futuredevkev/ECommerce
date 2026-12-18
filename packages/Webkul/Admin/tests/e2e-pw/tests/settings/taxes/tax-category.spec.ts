@@ -45,8 +45,12 @@ test.describe("tax category management", () => {
     test("should reject a tax category without its required fields", async () => {
         await taxCategoriesPage.submitEmptyCreateForm();
 
-        await taxCategoriesPage.expectValidationError("The Code field is required");
-        await taxCategoriesPage.expectValidationError("The Name field is required");
+        await taxCategoriesPage.expectValidationError(
+            "The Code field is required",
+        );
+        await taxCategoriesPage.expectValidationError(
+            "The Name field is required",
+        );
         await taxCategoriesPage.expectValidationError(
             "The Description field is required",
         );
@@ -61,9 +65,14 @@ test.describe("tax category management", () => {
         created.push(category.name, newName);
 
         await taxCategoriesPage.createTaxCategory(category, [rate.identifier]);
-        await taxCategoriesPage.updateTaxCategory(category.name, { name: newName });
+        await taxCategoriesPage.updateTaxCategory(category.name, {
+            name: newName,
+        });
 
-        await taxCategoriesPage.expectTaxCategoryListed({ ...category, name: newName });
+        await taxCategoriesPage.expectTaxCategoryListed({
+            ...category,
+            name: newName,
+        });
         await taxCategoriesPage.expectTaxCategoryAbsent(category.name);
     });
 

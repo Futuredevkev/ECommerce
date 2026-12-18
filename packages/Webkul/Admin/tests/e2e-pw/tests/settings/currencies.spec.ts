@@ -55,7 +55,10 @@ test.describe("currency management", () => {
 
     test("should update a currency and keep the new values after reload", async () => {
         const currency = buildCurrency();
-        const changes = { name: `Currency ${uniqueStamp()} renamed`, symbol: "₿" };
+        const changes = {
+            name: `Currency ${uniqueStamp()} renamed`,
+            symbol: "₿",
+        };
         created.push(currency.name, changes.name);
 
         await currenciesPage.createCurrency(currency);

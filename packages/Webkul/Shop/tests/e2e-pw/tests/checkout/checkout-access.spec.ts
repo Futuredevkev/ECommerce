@@ -9,7 +9,8 @@ import { formatPrice } from "../../utils/prices";
 const PRICE = 199;
 const MINIMUM_ORDER_AMOUNT = 500;
 const CHECKOUT_CONFIG_PATH = "admin/configuration/sales/checkout";
-const GUEST_CHECKOUT_FIELD = "sales[checkout][shopping_cart][allow_guest_checkout]";
+const GUEST_CHECKOUT_FIELD =
+    "sales[checkout][shopping_cart][allow_guest_checkout]";
 
 test.describe("checkout access", () => {
     let productName: string;
@@ -54,7 +55,12 @@ test.describe("checkout access", () => {
 
             await checkout.expectSignInRequired();
         } finally {
-            await setConfigSwitch(adminPage, CHECKOUT_CONFIG_PATH, GUEST_CHECKOUT_FIELD, original);
+            await setConfigSwitch(
+                adminPage,
+                CHECKOUT_CONFIG_PATH,
+                GUEST_CHECKOUT_FIELD,
+                original,
+            );
         }
     });
 
@@ -74,7 +80,9 @@ test.describe("checkout access", () => {
             await checkout.attemptCheckoutFromCart();
 
             await checkout.expectStillOnCart();
-            await checkout.expectMinimumOrderNotice(formatPrice(MINIMUM_ORDER_AMOUNT));
+            await checkout.expectMinimumOrderNotice(
+                formatPrice(MINIMUM_ORDER_AMOUNT),
+            );
         } finally {
             await setMinimumOrder(adminPage, original);
         }

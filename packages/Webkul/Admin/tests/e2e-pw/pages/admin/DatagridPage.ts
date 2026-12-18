@@ -189,7 +189,9 @@ export abstract class DatagridPage extends BasePage {
         await section.getByRole("button", { name: "Select" }).click();
         await section
             .locator("li")
-            .filter({ hasText: new RegExp(`^\\s*${escapeRegExp(option)}\\s*$`) })
+            .filter({
+                hasText: new RegExp(`^\\s*${escapeRegExp(option)}\\s*$`),
+            })
             .click();
 
         await Promise.all([
@@ -208,7 +210,8 @@ export abstract class DatagridPage extends BasePage {
     ): Promise<void> {
         await this.filterToggle.click();
 
-        const input = this.filterSection(columnLabel).getByPlaceholder(columnLabel);
+        const input =
+            this.filterSection(columnLabel).getByPlaceholder(columnLabel);
 
         await input.fill(value);
         await input.press("Enter");
@@ -231,7 +234,9 @@ export abstract class DatagridPage extends BasePage {
         await this.deleteIcon(text).click();
         await this.agreeButton.click();
 
-        await expect(this.flashMessage(successMessage)).toBeVisible({ timeout });
+        await expect(this.flashMessage(successMessage)).toBeVisible({
+            timeout,
+        });
     }
 
     protected async deleteRowsIfPresent(

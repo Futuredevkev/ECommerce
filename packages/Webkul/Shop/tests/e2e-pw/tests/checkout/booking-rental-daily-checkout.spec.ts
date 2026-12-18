@@ -13,7 +13,9 @@ test.describe("rental booking product checkout flow", () => {
     });
 
     test.afterEach(async ({ adminPage }) => {
-        await new ProductListPage(adminPage).deleteProductsIfPresent(createdProducts);
+        await new ProductListPage(adminPage).deleteProductsIfPresent(
+            createdProducts,
+        );
     });
 
     test.describe("rental booking product for daily basis with available every week", () => {
@@ -21,7 +23,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: true,
@@ -46,7 +50,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: true,
@@ -75,7 +81,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: false,
@@ -100,7 +108,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: false,

@@ -17,7 +17,9 @@ export class RuleCreatePage extends BasePage {
     }
 
     private get cartRuleForm() {
-        return this.page.locator('form[action*="/promotions/cart-rules/create"]');
+        return this.page.locator(
+            'form[action*="/promotions/cart-rules/create"]',
+        );
     }
 
     private get createCatalogRuleButton() {
@@ -25,7 +27,9 @@ export class RuleCreatePage extends BasePage {
     }
 
     private get catalogRuleForm() {
-        return this.page.locator('form[action*="/promotions/catalog-rules/create"]');
+        return this.page.locator(
+            'form[action*="/promotions/catalog-rules/create"]',
+        );
     }
 
     private get saveCatalogRuleButton() {
@@ -61,15 +65,21 @@ export class RuleCreatePage extends BasePage {
     }
 
     private get addConditionButton() {
-        return this.page.locator('div.secondary-button:has-text("Add Condition")');
+        return this.page.locator(
+            'div.secondary-button:has-text("Add Condition")',
+        );
     }
 
     private conditionAttributeSelect(index = 0) {
-        return this.page.locator(`select[id="conditions[${index}][attribute]"]`);
+        return this.page.locator(
+            `select[id="conditions[${index}][attribute]"]`,
+        );
     }
 
     private conditionOperatorSelect(index = 0) {
-        return this.page.locator(`select[name="conditions[${index}][operator]"]`);
+        return this.page.locator(
+            `select[name="conditions[${index}][operator]"]`,
+        );
     }
 
     private conditionValueInput(index = 0) {
@@ -113,7 +123,9 @@ export class RuleCreatePage extends BasePage {
     }
 
     private checkboxLabel(forId: string) {
-        return this.page.locator(`label[for="${forId}"]`).filter({ hasText: /\S/ });
+        return this.page
+            .locator(`label[for="${forId}"]`)
+            .filter({ hasText: /\S/ });
     }
 
     private checkboxInput(forId: string) {
@@ -177,7 +189,10 @@ export class RuleCreatePage extends BasePage {
         );
     }
 
-    private async setDiscount(actionType: string, amount: number): Promise<void> {
+    private async setDiscount(
+        actionType: string,
+        amount: number,
+    ): Promise<void> {
         await this.actionTypeSelect.selectOption(actionType);
 
         await expect(this.discountAmountInput).toBeVisible();
@@ -227,11 +242,15 @@ export class RuleCreatePage extends BasePage {
 
         if (optionSelect) {
             await this.conditionValueSelect().waitFor();
-            await this.conditionValueSelect().selectOption({ label: optionSelect });
+            await this.conditionValueSelect().selectOption({
+                label: optionSelect,
+            });
         } else if (value) {
             await this.conditionValueInput().fill(value);
         } else if (checkboxSelect) {
-            const label = this.page.locator(`label:has(div:text-is("${checkboxSelect}"))`);
+            const label = this.page.locator(
+                `label:has(div:text-is("${checkboxSelect}"))`,
+            );
             const input = label.locator("input");
 
             await expect(input).toBeAttached();
@@ -271,7 +290,10 @@ export class RuleCreatePage extends BasePage {
         return result;
     }
 
-    async setBuyXGetYAction(discountAmount: number, discountStep: number): Promise<void> {
+    async setBuyXGetYAction(
+        discountAmount: number,
+        discountStep: number,
+    ): Promise<void> {
         await this.actionTypeSelect.selectOption("buy_x_get_y");
         await this.discountAmountInput.fill(discountAmount.toString());
         await this.discountStepInput.fill(discountStep.toString());
@@ -327,7 +349,9 @@ export class RuleCreatePage extends BasePage {
 
         await this.addConditionButton.click();
         await this.conditionAttributeSelect().waitFor();
-        await this.conditionAttributeSelect().selectOption("cart_item|quantity");
+        await this.conditionAttributeSelect().selectOption(
+            "cart_item|quantity",
+        );
         await this.conditionOperatorSelect().selectOption(">=");
         await this.conditionValueInput().fill("1");
         await this.setDiscount("by_fixed", Number(discountAmount));

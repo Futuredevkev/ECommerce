@@ -11,7 +11,9 @@ export class InvoicesPage extends DatagridPage {
     }
 
     private get sendDuplicateButton() {
-        return this.page.getByRole("button", { name: "Send Duplicate Invoice" });
+        return this.page.getByRole("button", {
+            name: "Send Duplicate Invoice",
+        });
     }
 
     private get sendButton() {
@@ -29,7 +31,9 @@ export class InvoicesPage extends DatagridPage {
     async openInvoiceForOrder(orderIncrementId: string): Promise<void> {
         await this.openGrid();
         await this.searchFor(orderIncrementId);
-        await this.invoiceRow(orderIncrementId).locator("span.icon-view").click();
+        await this.invoiceRow(orderIncrementId)
+            .locator("span.icon-view")
+            .click();
         await this.waitForVueMount();
 
         await expect(this.page).toHaveURL(/sales\/invoices\/view\/\d+/);

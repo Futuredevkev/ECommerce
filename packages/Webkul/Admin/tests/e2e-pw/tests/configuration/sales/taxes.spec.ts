@@ -25,10 +25,26 @@ test.describe("taxes configuration", () => {
 
     test("should persist the tax calculation settings after reload", async () => {
         const changed = {
-            basedOn: other(original.basedOn, "shipping_address", "billing_address"),
-            productPrices: other(original.productPrices, "excluding_tax", "including_tax"),
-            shippingPrices: other(original.shippingPrices, "excluding_tax", "including_tax"),
-            applyTaxOn: other(original.applyTaxOn, "after_discount", "before_discount"),
+            basedOn: other(
+                original.basedOn,
+                "shipping_address",
+                "billing_address",
+            ),
+            productPrices: other(
+                original.productPrices,
+                "excluding_tax",
+                "including_tax",
+            ),
+            shippingPrices: other(
+                original.shippingPrices,
+                "excluding_tax",
+                "including_tax",
+            ),
+            applyTaxOn: other(
+                original.applyTaxOn,
+                "after_discount",
+                "before_discount",
+            ),
         };
 
         await configPage.applySettings(changed);
@@ -40,7 +56,11 @@ test.describe("taxes configuration", () => {
         const changed = {
             defaultCountry: "IN",
             defaultState: "UP",
-            defaultPostcode: other(original.defaultPostcode, "201301", "201302"),
+            defaultPostcode: other(
+                original.defaultPostcode,
+                "201301",
+                "201302",
+            ),
         };
 
         await configPage.applySettings(changed);
@@ -50,9 +70,21 @@ test.describe("taxes configuration", () => {
 
     test("should persist the shopping cart display settings after reload", async () => {
         const changed = {
-            cartDisplayPrices: other(original.cartDisplayPrices, "excluding_tax", "including_tax"),
-            cartDisplaySubtotal: other(original.cartDisplaySubtotal, "excluding_tax", "including_tax"),
-            cartDisplayShipping: other(original.cartDisplayShipping, "excluding_tax", "including_tax"),
+            cartDisplayPrices: other(
+                original.cartDisplayPrices,
+                "excluding_tax",
+                "including_tax",
+            ),
+            cartDisplaySubtotal: other(
+                original.cartDisplaySubtotal,
+                "excluding_tax",
+                "including_tax",
+            ),
+            cartDisplayShipping: other(
+                original.cartDisplayShipping,
+                "excluding_tax",
+                "including_tax",
+            ),
         };
 
         await configPage.applySettings(changed);
@@ -62,9 +94,21 @@ test.describe("taxes configuration", () => {
 
     test("should persist the orders, invoices and refunds display settings after reload", async () => {
         const changed = {
-            salesDisplayPrices: other(original.salesDisplayPrices, "excluding_tax", "including_tax"),
-            salesDisplaySubtotal: other(original.salesDisplaySubtotal, "excluding_tax", "including_tax"),
-            salesDisplayShipping: other(original.salesDisplayShipping, "excluding_tax", "including_tax"),
+            salesDisplayPrices: other(
+                original.salesDisplayPrices,
+                "excluding_tax",
+                "including_tax",
+            ),
+            salesDisplaySubtotal: other(
+                original.salesDisplaySubtotal,
+                "excluding_tax",
+                "including_tax",
+            ),
+            salesDisplayShipping: other(
+                original.salesDisplayShipping,
+                "excluding_tax",
+                "including_tax",
+            ),
         };
 
         await configPage.applySettings(changed);

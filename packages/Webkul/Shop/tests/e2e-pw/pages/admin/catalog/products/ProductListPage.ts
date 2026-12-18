@@ -61,7 +61,9 @@ export class ProductListPage extends BasePage {
 
         await Promise.all([
             this.page.waitForResponse((response) =>
-                decodeURIComponent(response.url()).replace(/\+/g, " ").includes(name),
+                decodeURIComponent(response.url())
+                    .replace(/\+/g, " ")
+                    .includes(name),
             ),
             this.searchInput.press("Enter"),
         ]);

@@ -14,7 +14,7 @@ export function generateFullName() {
 
 export function generateSKU() {
     const letters = Array.from({ length: 3 }, () =>
-        String.fromCharCode(65 + Math.floor(Math.random() * 26))
+        String.fromCharCode(65 + Math.floor(Math.random() * 26)),
     ).join("");
 
     const numbers = Math.floor(1000 + Math.random() * 9000);
@@ -29,7 +29,7 @@ export function generateCurrencyCode() {
 }
 
 export function getImageFile(
-    directory = path.resolve(__dirname, "../data/images/")
+    directory = path.resolve(__dirname, "../data/images/"),
 ) {
     if (!fs.existsSync(directory)) {
         throw new Error(`Directory does not exist: ${directory}`);
@@ -37,7 +37,7 @@ export function getImageFile(
 
     const files = fs.readdirSync(directory);
     const imageFiles = files.filter((file) =>
-        /\.(gif|jpeg|jpg|png|svg|webp)$/i.test(file)
+        /\.(gif|jpeg|jpg|png|svg|webp)$/i.test(file),
     );
 
     if (!imageFiles.length) {

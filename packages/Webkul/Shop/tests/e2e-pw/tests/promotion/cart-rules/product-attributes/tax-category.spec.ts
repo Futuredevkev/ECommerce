@@ -51,7 +51,9 @@ test.beforeEach(async ({ adminPage }) => {
 
 test.afterEach(async ({ adminPage }) => {
     try {
-        await new RuleDeletePage(adminPage).deleteCartRulesIfPresent(createdRules);
+        await new RuleDeletePage(adminPage).deleteCartRulesIfPresent(
+            createdRules,
+        );
     } finally {
         try {
             await new ProductListPage(adminPage).deleteProductsIfPresent([
@@ -84,27 +86,32 @@ const cases = buildRuleConditionCases([
 test.describe("cart rules", () => {
     test.describe("product attribute conditions", () => {
         for (const testCase of cases) {
-            test(caseTitle(testCase, "discount the grand total"), async ({
-                adminPage,
-                shopPage,
-            }) => {
-                const ruleCreatePage = new RuleCreatePage(adminPage);
+            test(
+                caseTitle(testCase, "discount the grand total"),
+                async ({ adminPage, shopPage }) => {
+                    const ruleCreatePage = new RuleCreatePage(adminPage);
 
-                const rule = await ruleCreatePage.cartRuleCreationFlow();
+                    const rule = await ruleCreatePage.cartRuleCreationFlow();
 
-                createdRules.push(rule.name);
+                    createdRules.push(rule.name);
 
-                const discountValue = await addRuleCondition(ruleCreatePage, testCase);
+                    const discountValue = await addRuleCondition(
+                        ruleCreatePage,
+                        testCase,
+                    );
 
-                await ruleCreatePage.saveCartRule();
+                    await ruleCreatePage.saveCartRule();
 
-                await new RuleApplyPage(shopPage).expectCouponAppliedWithGrandTotal({
-                    productName: product.name,
-                    couponCode: rule.couponCode,
-                    discountValue,
-                    couponType: testCase.couponType,
-                });
-            });
+                    await new RuleApplyPage(
+                        shopPage,
+                    ).expectCouponAppliedWithGrandTotal({
+                        productName: product.name,
+                        couponCode: rule.couponCode,
+                        discountValue,
+                        couponType: testCase.couponType,
+                    });
+                },
+            );
         }
     });
 });

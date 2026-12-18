@@ -63,7 +63,10 @@ export class CustomerReviewsPage extends DatagridPage {
     ): Promise<void> {
         await this.openGrid();
         await this.selectRows(titles);
-        await this.applyMassAction("Update Status", REVIEW_STATUS_LABELS[status]);
+        await this.applyMassAction(
+            "Update Status",
+            REVIEW_STATUS_LABELS[status],
+        );
 
         await expect(
             this.flashMessage("Selected Review Updated Successfully"),
@@ -90,7 +93,10 @@ export class CustomerReviewsPage extends DatagridPage {
         ).toBeVisible();
     }
 
-    async expectReviewStatus(title: string, status: ReviewStatus): Promise<void> {
+    async expectReviewStatus(
+        title: string,
+        status: ReviewStatus,
+    ): Promise<void> {
         await this.expectSearchedRowCount(title, 1);
 
         await expect(this.statusCell(title, status)).toHaveCount(1);
@@ -107,7 +113,9 @@ export class CustomerReviewsPage extends DatagridPage {
         await expect(this.editModal.locator('img[alt="Image"]')).toHaveCount(
             attachments.images,
         );
-        await expect(this.editModal.locator("video")).toHaveCount(attachments.videos);
+        await expect(this.editModal.locator("video")).toHaveCount(
+            attachments.videos,
+        );
     }
 
     async expectReviewAbsent(title: string): Promise<void> {

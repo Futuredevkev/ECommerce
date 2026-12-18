@@ -44,7 +44,9 @@ test.describe("admin two factor verification page", () => {
         await twoFactorPage.expectSentToDashboard();
     });
 
-    test("should send a signed out visitor to the login page", async ({ page }) => {
+    test("should send a signed out visitor to the login page", async ({
+        page,
+    }) => {
         const twoFactorPage = new TwoFactorPage(page);
 
         await twoFactorPage.openVerificationPage();

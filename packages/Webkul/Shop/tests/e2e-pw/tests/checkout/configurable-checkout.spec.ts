@@ -36,7 +36,9 @@ test.describe("configurable product checkout", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new ConfigurableProductCheckout(shopPage).checkout(productName);
+        const orderId = await new ConfigurableProductCheckout(
+            shopPage,
+        ).checkout(productName);
 
         await new OrderPage(shopPage).expectOrderListed(orderId, "Pending");
     });
@@ -44,7 +46,9 @@ test.describe("configurable product checkout", () => {
     test("should place an order as a guest", async ({ shopPage }) => {
         const checkout = new ConfigurableProductCheckout(shopPage);
 
-        const orderId = await checkout.checkout(productName, { address: "guest" });
+        const orderId = await checkout.checkout(productName, {
+            address: "guest",
+        });
 
         expect(orderId).toMatch(/^\d+$/);
     });
@@ -55,7 +59,9 @@ test.describe("configurable product checkout", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new ConfigurableProductCheckout(shopPage).checkout(productName, {
+        const orderId = await new ConfigurableProductCheckout(
+            shopPage,
+        ).checkout(productName, {
             address: "new",
         });
 
@@ -68,18 +74,24 @@ test.describe("configurable product checkout", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new ConfigurableProductCheckout(shopPage).checkout(productName, {
+        const orderId = await new ConfigurableProductCheckout(
+            shopPage,
+        ).checkout(productName, {
             shipping: "flatrate",
         });
 
         await new OrderPage(shopPage).expectOrderListed(orderId, "Pending");
     });
 
-    test("should place an order with cash on delivery", async ({ shopPage }) => {
+    test("should place an order with cash on delivery", async ({
+        shopPage,
+    }) => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new ConfigurableProductCheckout(shopPage).checkout(productName, {
+        const orderId = await new ConfigurableProductCheckout(
+            shopPage,
+        ).checkout(productName, {
             shipping: "flatrate",
             payment: "cashondelivery",
         });

@@ -38,7 +38,9 @@ test.describe("tax application", () => {
             await productListPage.deleteProductsIfPresent(createdProducts);
         } finally {
             try {
-                await taxCategoriesPage.deleteTaxCategoriesIfPresent(createdCategories);
+                await taxCategoriesPage.deleteTaxCategoriesIfPresent(
+                    createdCategories,
+                );
             } finally {
                 await taxRatesPage.deleteTaxRatesIfPresent(createdRates);
             }
@@ -70,7 +72,10 @@ test.describe("tax application", () => {
 
         await productEditPage.assignTaxCategory(productName, category.name);
 
-        await productEditPage.expectTaxCategoryAssigned(productName, category.name);
+        await productEditPage.expectTaxCategoryAssigned(
+            productName,
+            category.name,
+        );
     });
 
     const scenarios = [

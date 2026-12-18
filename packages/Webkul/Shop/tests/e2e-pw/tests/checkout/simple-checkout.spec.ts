@@ -11,7 +11,8 @@ import { FLAT_RATE, formatPrice } from "../../utils/prices";
 
 const PRICE = 199;
 const CHECKOUT_CONFIG_PATH = "admin/configuration/sales/checkout";
-const GUEST_CHECKOUT_FIELD = "sales[checkout][shopping_cart][allow_guest_checkout]";
+const GUEST_CHECKOUT_FIELD =
+    "sales[checkout][shopping_cart][allow_guest_checkout]";
 
 test.describe("simple product checkout", () => {
     let productName: string;
@@ -43,7 +44,9 @@ test.describe("simple product checkout", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new SimpleProductCheckout(shopPage).checkout(productName);
+        const orderId = await new SimpleProductCheckout(shopPage).checkout(
+            productName,
+        );
 
         await new OrderPage(shopPage).expectOrderListed(
             orderId,
@@ -66,11 +69,21 @@ test.describe("simple product checkout", () => {
         try {
             const checkout = new SimpleProductCheckout(shopPage);
 
-            const orderId = await checkout.checkout(productName, { address: "guest" });
+            const orderId = await checkout.checkout(productName, {
+                address: "guest",
+            });
 
-            await new AdminOrderPage(adminPage).expectStatus(orderId, "Pending");
+            await new AdminOrderPage(adminPage).expectStatus(
+                orderId,
+                "Pending",
+            );
         } finally {
-            await setConfigSwitch(adminPage, CHECKOUT_CONFIG_PATH, GUEST_CHECKOUT_FIELD, original);
+            await setConfigSwitch(
+                adminPage,
+                CHECKOUT_CONFIG_PATH,
+                GUEST_CHECKOUT_FIELD,
+                original,
+            );
         }
     });
 
@@ -80,9 +93,12 @@ test.describe("simple product checkout", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new SimpleProductCheckout(shopPage).checkout(productName, {
-            address: "new",
-        });
+        const orderId = await new SimpleProductCheckout(shopPage).checkout(
+            productName,
+            {
+                address: "new",
+            },
+        );
 
         await new OrderPage(shopPage).expectOrderListed(orderId, "Pending");
     });
@@ -93,9 +109,12 @@ test.describe("simple product checkout", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new SimpleProductCheckout(shopPage).checkout(productName, {
-            shipping: "flatrate",
-        });
+        const orderId = await new SimpleProductCheckout(shopPage).checkout(
+            productName,
+            {
+                shipping: "flatrate",
+            },
+        );
 
         await new OrderPage(shopPage).expectOrderListed(
             orderId,
@@ -104,14 +123,19 @@ test.describe("simple product checkout", () => {
         );
     });
 
-    test("should place an order with cash on delivery", async ({ shopPage }) => {
+    test("should place an order with cash on delivery", async ({
+        shopPage,
+    }) => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new SimpleProductCheckout(shopPage).checkout(productName, {
-            shipping: "flatrate",
-            payment: "cashondelivery",
-        });
+        const orderId = await new SimpleProductCheckout(shopPage).checkout(
+            productName,
+            {
+                shipping: "flatrate",
+                payment: "cashondelivery",
+            },
+        );
 
         await new OrderPage(shopPage).expectOrderListed(orderId, "Pending");
     });

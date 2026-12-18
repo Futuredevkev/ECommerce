@@ -63,7 +63,8 @@ export class ProductCreatePage extends BasePage {
 
     private async adminRequestHeaders(): Promise<Record<string, string>> {
         const cookies = await this.page.context().cookies();
-        const token = cookies.find((cookie) => cookie.name === "XSRF-TOKEN")?.value ?? "";
+        const token =
+            cookies.find((cookie) => cookie.name === "XSRF-TOKEN")?.value ?? "";
 
         return {
             Accept: "application/json",
@@ -71,7 +72,10 @@ export class ProductCreatePage extends BasePage {
         };
     }
 
-    async attemptCreateProduct(sku: string, type: string = "simple"): Promise<void> {
+    async attemptCreateProduct(
+        sku: string,
+        type: string = "simple",
+    ): Promise<void> {
         await this.submitCreateModal(type, "1", sku);
     }
 
@@ -87,27 +91,37 @@ export class ProductCreatePage extends BasePage {
             sku: product.sku,
         };
 
-        const offered = await this.page.request.post("admin/catalog/products/create", {
-            headers,
-            data: createPayload,
-        });
+        const offered = await this.page.request.post(
+            "admin/catalog/products/create",
+            {
+                headers,
+                data: createPayload,
+            },
+        );
 
         expect(offered.ok()).toBe(true);
 
         const { attributes } = (await offered.json()).data;
-        const color = attributes.find((attribute: { code: string }) => attribute.code === "color");
-        const size = attributes.find((attribute: { code: string }) => attribute.code === "size");
+        const color = attributes.find(
+            (attribute: { code: string }) => attribute.code === "color",
+        );
+        const size = attributes.find(
+            (attribute: { code: string }) => attribute.code === "size",
+        );
         const usedColor = String(color.options[0].id);
         const usedSize = String(size.options[0].id);
         const spareColor = String(color.options[1].id);
 
-        const created = await this.page.request.post("admin/catalog/products/create", {
-            headers,
-            data: {
-                ...createPayload,
-                super_attributes: { color: [usedColor], size: [usedSize] },
+        const created = await this.page.request.post(
+            "admin/catalog/products/create",
+            {
+                headers,
+                data: {
+                    ...createPayload,
+                    super_attributes: { color: [usedColor], size: [usedSize] },
+                },
             },
-        });
+        );
 
         expect(created.ok()).toBe(true);
 
@@ -122,7 +136,9 @@ export class ProductCreatePage extends BasePage {
         await expect(variantSkuInput).toHaveCount(1);
 
         const variantSku = await variantSkuInput.inputValue();
-        const variantId = (await variantSkuInput.getAttribute("name"))?.match(/\d+/)?.[0] ?? "";
+        const variantId =
+            (await variantSkuInput.getAttribute("name"))?.match(/\d+/)?.[0] ??
+            "";
 
         const updated = await this.page.request.put(editUrl, {
             headers,

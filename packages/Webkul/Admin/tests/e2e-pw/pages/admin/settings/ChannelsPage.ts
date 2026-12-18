@@ -19,7 +19,9 @@ export interface ChannelData {
 
 export type ChannelMedia = "Logo" | "Favicon";
 
-export function buildChannel(overrides: Partial<ChannelData> = {}): ChannelData {
+export function buildChannel(
+    overrides: Partial<ChannelData> = {},
+): ChannelData {
     const name = `${generateName()} ${uniqueStamp()}`;
 
     return {

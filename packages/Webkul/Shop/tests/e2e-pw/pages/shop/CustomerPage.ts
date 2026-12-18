@@ -121,19 +121,29 @@ export class CustomerPage extends BasePage {
 
         await this.saveButton.click();
 
-        await expect(this.page.getByText("Profile updated successfully").first()).toBeVisible();
+        await expect(
+            this.page.getByText("Profile updated successfully").first(),
+        ).toBeVisible();
     }
 
-    async uploadProfileImage(imagePath: string, extras: ProfileChanges): Promise<void> {
+    async uploadProfileImage(
+        imagePath: string,
+        extras: ProfileChanges,
+    ): Promise<void> {
         await this.openEditProfile();
         await this.imageInput.setInputFiles(imagePath);
         await this.fillRequiredExtras(extras);
         await this.saveButton.click();
 
-        await expect(this.page.getByText("Profile updated successfully").first()).toBeVisible();
+        await expect(
+            this.page.getByText("Profile updated successfully").first(),
+        ).toBeVisible();
     }
 
-    async attemptProfileImage(image: MediaFile, extras: ProfileChanges): Promise<void> {
+    async attemptProfileImage(
+        image: MediaFile,
+        extras: ProfileChanges,
+    ): Promise<void> {
         await this.openEditProfile();
         await this.imageInput.setInputFiles(image);
         await this.fillRequiredExtras(extras);
@@ -156,7 +166,9 @@ export class CustomerPage extends BasePage {
         await this.confirmPasswordInput.fill(newPassword);
         await this.saveButton.click();
 
-        await expect(this.page.getByText("Profile updated successfully").first()).toBeVisible();
+        await expect(
+            this.page.getByText("Profile updated successfully").first(),
+        ).toBeVisible();
     }
 
     async deleteProfile(password: string): Promise<void> {
@@ -165,7 +177,9 @@ export class CustomerPage extends BasePage {
         await this.deletePasswordInput.fill(password);
         await this.deleteButton.click();
 
-        await expect(this.page.getByText("Customer deleted successfully").first()).toBeVisible();
+        await expect(
+            this.page.getByText("Customer deleted successfully").first(),
+        ).toBeVisible();
     }
 
     async expectDownloadableProductsPageServed(): Promise<void> {
@@ -190,7 +204,9 @@ export class CustomerPage extends BasePage {
         await this.openProfile();
 
         for (const value of values) {
-            await expect(this.page.getByText(value, { exact: true })).toBeVisible();
+            await expect(
+                this.page.getByText(value, { exact: true }),
+            ).toBeVisible();
         }
     }
 
@@ -214,7 +230,9 @@ export class CustomerPage extends BasePage {
         }
 
         if (changes.dateOfBirth !== undefined) {
-            await expect(this.dateOfBirthInput).toHaveValue(changes.dateOfBirth);
+            await expect(this.dateOfBirthInput).toHaveValue(
+                changes.dateOfBirth,
+            );
         }
     }
 

@@ -58,13 +58,19 @@ test.describe("google captcha configuration", () => {
         const guardedPages = [
             { label: "sign in", open: () => captchaShop.openSignIn() },
             { label: "sign up", open: () => captchaShop.openSignUp() },
-            { label: "forgot password", open: () => captchaShop.openForgotPassword() },
+            {
+                label: "forgot password",
+                open: () => captchaShop.openForgotPassword(),
+            },
             { label: "contact us", open: () => captchaShop.openContactUs() },
         ];
 
         for (const guarded of guardedPages) {
             test(`should render the captcha on the ${guarded.label} page once it is enabled`, async () => {
-                await captchaConfig.applySettings({ enabled: true, ...CREDENTIALS });
+                await captchaConfig.applySettings({
+                    enabled: true,
+                    ...CREDENTIALS,
+                });
 
                 await guarded.open();
 
@@ -91,7 +97,10 @@ test.describe("google captcha configuration", () => {
             });
 
             try {
-                await captchaConfig.applySettings({ enabled: true, ...CREDENTIALS });
+                await captchaConfig.applySettings({
+                    enabled: true,
+                    ...CREDENTIALS,
+                });
 
                 await captchaShop.openCheckoutSignIn(productName);
 

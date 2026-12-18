@@ -38,7 +38,9 @@ test.describe("virtual product checkout", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new VirtualProductCheckout(shopPage).checkout(productName);
+        const orderId = await new VirtualProductCheckout(shopPage).checkout(
+            productName,
+        );
 
         await new OrderPage(shopPage).expectOrderListed(
             orderId,

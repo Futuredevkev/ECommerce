@@ -137,7 +137,9 @@ test.describe("check the data transfer flow", () => {
             });
         }
 
-        test("should import a repeated email only once", async ({ adminPage }) => {
+        test("should import a repeated email only once", async ({
+            adminPage,
+        }) => {
             const dataTransfer = new DataTransferPage(adminPage);
 
             const [customer] = customerRows(`${RUN}-twice`, 1);
@@ -159,7 +161,9 @@ test.describe("check the data transfer flow", () => {
             } finally {
                 await deleteImported(dataTransfer, {
                     type: "customers",
-                    file: writeCustomersCsv(`${RUN}-twice-delete.csv`, [customer]),
+                    file: writeCustomersCsv(`${RUN}-twice-delete.csv`, [
+                        customer,
+                    ]),
                 });
             }
         });
@@ -272,7 +276,9 @@ test.describe("check the data transfer flow", () => {
             } finally {
                 await deleteImported(dataTransfer, {
                     type: "tax_rates",
-                    file: writeTaxRatesCsv(`${RUN}-tax-twice-delete.csv`, [taxRate]),
+                    file: writeTaxRatesCsv(`${RUN}-tax-twice-delete.csv`, [
+                        taxRate,
+                    ]),
                 });
             }
         });
@@ -298,7 +304,10 @@ test.describe("check the data transfer flow", () => {
                     type: "tax_rates",
                     file: writeTaxRatesCsv(
                         `${RUN}-tax-again-updated.csv`,
-                        rows.map((taxRate) => ({ ...taxRate, rate: "12.5000" })),
+                        rows.map((taxRate) => ({
+                            ...taxRate,
+                            rate: "12.5000",
+                        })),
                     ),
                     validationStrategy: "stop-on-errors",
                     allowedErrors: 0,
@@ -351,9 +360,13 @@ test.describe("check the data transfer flow", () => {
 
                 await dataTransfer.gotoEdit(dataTransfer.importId());
 
-                await dataTransfer.expectUploadedArchiveNote("product-images.zip");
+                await dataTransfer.expectUploadedArchiveNote(
+                    "product-images.zip",
+                );
 
-                await dataTransfer.expectUploadedArchiveNote("12 image(s) ready");
+                await dataTransfer.expectUploadedArchiveNote(
+                    "12 image(s) ready",
+                );
             } finally {
                 await deleteImported(dataTransfer, {
                     type: "products",
@@ -570,7 +583,9 @@ test.describe("check the data transfer flow", () => {
     });
 
     test.describe("managing imports", () => {
-        test("should re-run an import from its edit page", async ({ adminPage }) => {
+        test("should re-run an import from its edit page", async ({
+            adminPage,
+        }) => {
             const dataTransfer = new DataTransferPage(adminPage);
 
             try {
@@ -639,7 +654,9 @@ test.describe("check the data transfer flow", () => {
             expect(sample.suggestedFilename()).toBe("customers.csv");
         });
 
-        test("should download the sample images archive", async ({ adminPage }) => {
+        test("should download the sample images archive", async ({
+            adminPage,
+        }) => {
             const dataTransfer = new DataTransferPage(adminPage);
 
             await dataTransfer.gotoCreate();

@@ -41,7 +41,11 @@ test.describe("shipping methods configuration", () => {
         const changed = {
             flatRateTitle: `Flat ${stamp}`,
             flatRateDescription: `Flat rate ${stamp}`,
-            flatRateDefaultRate: other(original.flatRateDefaultRate, "10", "15"),
+            flatRateDefaultRate: other(
+                original.flatRateDefaultRate,
+                "10",
+                "15",
+            ),
             flatRateType: other(original.flatRateType, "per_unit", "per_order"),
         };
 

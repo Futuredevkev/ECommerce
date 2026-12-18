@@ -81,7 +81,9 @@ test.describe("tax pricing modes", () => {
             createdCategories.push(category.name);
 
             await taxRatesPage.createTaxRate(rate);
-            await taxCategoriesPage.createTaxCategory(category, [rate.identifier]);
+            await taxCategoriesPage.createTaxCategory(category, [
+                rate.identifier,
+            ]);
 
             const productName = await createSimpleTaxableProduct(adminPage);
             createdProducts.push(productName);

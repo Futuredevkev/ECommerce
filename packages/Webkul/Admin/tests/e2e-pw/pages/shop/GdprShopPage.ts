@@ -35,7 +35,9 @@ export class GdprShopPage extends BasePage {
     }
 
     private consentOption(name: string) {
-        return this.page.locator(`label[for="${name}"]`).filter({ hasText: /\S/ });
+        return this.page
+            .locator(`label[for="${name}"]`)
+            .filter({ hasText: /\S/ });
     }
 
     private consentCheckbox(name: string) {
@@ -64,7 +66,9 @@ export class GdprShopPage extends BasePage {
 
         await this.saveConsentButton.click();
 
-        await expect(this.page).not.toHaveURL(/your-cookie-consent-preferences/);
+        await expect(this.page).not.toHaveURL(
+            /your-cookie-consent-preferences/,
+        );
     }
 
     async expectGdprRequestsOffered(offered: boolean): Promise<void> {

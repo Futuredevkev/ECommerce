@@ -107,7 +107,10 @@ test.describe("cart management", () => {
             await cartPage.updateCart();
 
             await cartPage.expectCartQuantity(productName, 2);
-            await cartPage.expectSummaryAmount("Subtotal", formatPrice(PRICE * 2));
+            await cartPage.expectSummaryAmount(
+                "Subtotal",
+                formatPrice(PRICE * 2),
+            );
 
             await cartPage.setCartQuantity(productName, 1);
             await cartPage.updateCart();
@@ -164,14 +167,15 @@ test.describe("cart management", () => {
 
         test.beforeEach(async ({ adminPage }) => {
             couponCode = `CART${uniqueStamp()}`;
-            ruleName = await new RuleCreatePage(adminPage).createFixedCartRuleWithCoupon(
-                couponCode,
-                "10",
-            );
+            ruleName = await new RuleCreatePage(
+                adminPage,
+            ).createFixedCartRuleWithCoupon(couponCode, "10");
         });
 
         test.afterEach(async ({ adminPage }) => {
-            await new RuleDeletePage(adminPage).deleteCartRulesIfPresent([ruleName]);
+            await new RuleDeletePage(adminPage).deleteCartRulesIfPresent([
+                ruleName,
+            ]);
         });
 
         test("should apply a valid coupon and discount the grand total", async () => {
@@ -179,8 +183,14 @@ test.describe("cart management", () => {
             await cartPage.openCart();
             await cartPage.applyCoupon(couponCode);
 
-            await cartPage.expectSummaryAmount("Discount Amount", formatPrice(10));
-            await cartPage.expectSummaryAmount("Grand Total", formatPrice(PRICE - 10));
+            await cartPage.expectSummaryAmount(
+                "Discount Amount",
+                formatPrice(10),
+            );
+            await cartPage.expectSummaryAmount(
+                "Grand Total",
+                formatPrice(PRICE - 10),
+            );
         });
 
         test("should refuse an unknown coupon and leave the total unchanged", async () => {
@@ -189,7 +199,10 @@ test.describe("cart management", () => {
             await cartPage.attemptCoupon(`NOPE${uniqueStamp()}`);
 
             await cartPage.expectCouponRejected();
-            await cartPage.expectSummaryAmount("Grand Total", formatPrice(PRICE));
+            await cartPage.expectSummaryAmount(
+                "Grand Total",
+                formatPrice(PRICE),
+            );
         });
     });
 });

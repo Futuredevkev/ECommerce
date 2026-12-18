@@ -51,7 +51,9 @@ test.describe("return requests", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new SimpleProductCheckout(shopPage).checkout(productName);
+        const orderId = await new SimpleProductCheckout(shopPage).checkout(
+            productName,
+        );
 
         await new AdminOrderPage(adminPage).createInvoice(orderId);
 
@@ -144,7 +146,10 @@ test.describe("return requests", () => {
         const createPage = new RmaCreatePage(shopPage);
         const requestPage = new RmaRequestPage(shopPage);
 
-        await createPage.requestReturnWithPhotos(orderId, [photoPath, secondPhotoPath]);
+        await createPage.requestReturnWithPhotos(orderId, [
+            photoPath,
+            secondPhotoPath,
+        ]);
 
         await createPage.expectRequestCreatedOnDetailPage();
 
@@ -179,7 +184,9 @@ test.describe("return requests", () => {
 
         await createPage.requestReturnWithPhotos(orderId, [notAnImage()]);
 
-        await createPage.expectPhotosRefused("The Images field must be a file of type");
+        await createPage.expectPhotosRefused(
+            "The Images field must be a file of type",
+        );
         await createPage.expectNoRequestForOrder(orderId);
     });
 
@@ -199,7 +206,9 @@ test.describe("return requests", () => {
 
         await requestPage.sendMessage(orderId, message, notAnImage());
 
-        await requestPage.expectMessageRefused("The file field must be a file of type");
+        await requestPage.expectMessageRefused(
+            "The file field must be a file of type",
+        );
         await requestPage.expectMessageCanBeSentAgain();
 
         await requestPage.sendMessage(orderId, message, attachment);

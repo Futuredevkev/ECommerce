@@ -35,7 +35,9 @@ export class OrderCreatePage extends BasePage {
     }
 
     private get orderHeading() {
-        return this.page.locator("p").filter({ hasText: /^\s*Order #\s*\d+\s*$/ });
+        return this.page
+            .locator("p")
+            .filter({ hasText: /^\s*Order #\s*\d+\s*$/ });
     }
 
     private customerResult(email: string) {
@@ -45,13 +47,17 @@ export class OrderCreatePage extends BasePage {
     private productResult(productName: string) {
         return this.page.locator("div.flex.justify-between").filter({
             has: this.page.locator("p", {
-                hasText: new RegExp(`^\\s*${productName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`),
+                hasText: new RegExp(
+                    `^\\s*${productName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`,
+                ),
             }),
         });
     }
 
     private billingAddressLabel(addressId: string) {
-        return this.page.locator(`label[for="billing_address_id_${addressId}"]`);
+        return this.page.locator(
+            `label[for="billing_address_id_${addressId}"]`,
+        );
     }
 
     private shippingMethodOption(method: string) {
@@ -93,7 +99,10 @@ export class OrderCreatePage extends BasePage {
         const result = this.productResult(productName);
 
         await expect(result).toHaveCount(1);
-        await result.locator("form").getByRole("button", { name: "Add to Cart" }).click();
+        await result
+            .locator("form")
+            .getByRole("button", { name: "Add to Cart" })
+            .click();
 
         await expect(
             this.page.getByText("Product added to cart successfully"),
@@ -103,13 +112,16 @@ export class OrderCreatePage extends BasePage {
     async useSavedBillingAddress(): Promise<void> {
         await expect(this.billingAddressOptions).toHaveCount(1);
 
-        const addressId = await this.billingAddressOptions.getAttribute("value");
+        const addressId =
+            await this.billingAddressOptions.getAttribute("value");
 
         if (!addressId) {
             throw new Error("The saved billing address has no id to select");
         }
 
-        await this.billingAddressLabel(addressId).filter({ hasText: /\S/ }).click();
+        await this.billingAddressLabel(addressId)
+            .filter({ hasText: /\S/ })
+            .click();
 
         await expect(this.billingAddressOptions).toBeChecked();
 

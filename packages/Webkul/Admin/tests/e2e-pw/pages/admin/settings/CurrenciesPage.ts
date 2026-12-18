@@ -8,7 +8,9 @@ export interface CurrencyData {
     symbol: string;
 }
 
-export function buildCurrency(overrides: Partial<CurrencyData> = {}): CurrencyData {
+export function buildCurrency(
+    overrides: Partial<CurrencyData> = {},
+): CurrencyData {
     return {
         code: generateCurrencyCode(),
         name: `Currency ${uniqueStamp()}`,
@@ -109,10 +111,7 @@ export class CurrenciesPage extends DatagridPage {
     }
 
     async deleteCurrenciesIfPresent(names: string[]): Promise<void> {
-        await this.deleteRowsIfPresent(
-            names,
-            "Currency deleted successfully.",
-        );
+        await this.deleteRowsIfPresent(names, "Currency deleted successfully.");
     }
 
     async expectCurrencyListed(data: CurrencyData): Promise<void> {

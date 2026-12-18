@@ -49,7 +49,9 @@ export class ShippingMethodsConfigurationPage extends ConfigurationFormPage {
         };
     }
 
-    async applySettings(settings: Partial<ShippingMethodSettings>): Promise<void> {
+    async applySettings(
+        settings: Partial<ShippingMethodSettings>,
+    ): Promise<void> {
         await this.open();
 
         for (const key of Object.keys(TEXTS) as (keyof typeof TEXTS)[]) {
@@ -60,7 +62,9 @@ export class ShippingMethodsConfigurationPage extends ConfigurationFormPage {
             }
         }
 
-        for (const key of Object.keys(TEXT_AREAS) as (keyof typeof TEXT_AREAS)[]) {
+        for (const key of Object.keys(
+            TEXT_AREAS,
+        ) as (keyof typeof TEXT_AREAS)[]) {
             const value = settings[key];
 
             if (value !== undefined) {
@@ -75,7 +79,9 @@ export class ShippingMethodsConfigurationPage extends ConfigurationFormPage {
         await this.save();
     }
 
-    async expectSettings(settings: Partial<ShippingMethodSettings>): Promise<void> {
+    async expectSettings(
+        settings: Partial<ShippingMethodSettings>,
+    ): Promise<void> {
         await this.open();
 
         for (const key of Object.keys(TEXTS) as (keyof typeof TEXTS)[]) {
@@ -86,7 +92,9 @@ export class ShippingMethodsConfigurationPage extends ConfigurationFormPage {
             }
         }
 
-        for (const key of Object.keys(TEXT_AREAS) as (keyof typeof TEXT_AREAS)[]) {
+        for (const key of Object.keys(
+            TEXT_AREAS,
+        ) as (keyof typeof TEXT_AREAS)[]) {
             const value = settings[key];
 
             if (value !== undefined) {

@@ -11,14 +11,7 @@ export const RULE_PRODUCT_PRICE = 199;
 export type CouponType = "fixed" | "percentage";
 
 export type ConditionOperator =
-    | "=="
-    | "!="
-    | ">="
-    | "<="
-    | ">"
-    | "<"
-    | "{}"
-    | "!{}";
+    "==" | "!=" | ">=" | "<=" | ">" | "<" | "{}" | "!{}";
 
 export type ShopSession = "guest" | "customer";
 
@@ -88,7 +81,10 @@ export function buildRuleConditionCases(
     );
 }
 
-export function caseTitle(testCase: RuleConditionCase, outcome: string): string {
+export function caseTitle(
+    testCase: RuleConditionCase,
+    outcome: string,
+): string {
     const operatorLabel = OPERATOR_LABELS[testCase.operator];
 
     return `should ${outcome} when the ${testCase.conditionLabel} condition is -> ${operatorLabel} (${testCase.couponType})`;

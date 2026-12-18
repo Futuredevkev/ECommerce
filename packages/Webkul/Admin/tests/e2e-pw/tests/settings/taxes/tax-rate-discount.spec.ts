@@ -58,14 +58,18 @@ test.describe("tax before and after discount", () => {
                 await cartRulePage.deleteCartRulesIfPresent(createdCartRules);
             } finally {
                 try {
-                    await productListPage.deleteProductsIfPresent(createdProducts);
+                    await productListPage.deleteProductsIfPresent(
+                        createdProducts,
+                    );
                 } finally {
                     try {
                         await taxCategoriesPage.deleteTaxCategoriesIfPresent(
                             createdCategories,
                         );
                     } finally {
-                        await taxRatesPage.deleteTaxRatesIfPresent(createdRates);
+                        await taxRatesPage.deleteTaxRatesIfPresent(
+                            createdRates,
+                        );
                     }
                 }
             }
@@ -92,7 +96,9 @@ test.describe("tax before and after discount", () => {
             createdCategories.push(category.name);
 
             await taxRatesPage.createTaxRate(rate);
-            await taxCategoriesPage.createTaxCategory(category, [rate.identifier]);
+            await taxCategoriesPage.createTaxCategory(category, [
+                rate.identifier,
+            ]);
 
             const productName = await createSimpleTaxableProduct(adminPage);
             createdProducts.push(productName);

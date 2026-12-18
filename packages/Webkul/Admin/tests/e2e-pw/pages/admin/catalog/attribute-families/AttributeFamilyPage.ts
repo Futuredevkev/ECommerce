@@ -75,23 +75,27 @@ export class AttributeFamilyPage extends DatagridPage {
 
         const assigned = Object.keys(fields).filter(
             (name) =>
-                name.startsWith(`attribute_groups[${groupId}][custom_attributes]`)
-                && name.endsWith("[id]"),
+                name.startsWith(
+                    `attribute_groups[${groupId}][custom_attributes]`,
+                ) && name.endsWith("[id]"),
         ).length;
 
         const form = {
             ...fields,
             code: data.code,
             name: data.name,
-            [`attribute_groups[${groupId}][custom_attributes][${assigned}][id]`]: attributeId,
-            [`attribute_groups[${groupId}][custom_attributes][${assigned}][position]`]: String(
-                assigned + 1,
-            ),
+            [`attribute_groups[${groupId}][custom_attributes][${assigned}][id]`]:
+                attributeId,
+            [`attribute_groups[${groupId}][custom_attributes][${assigned}][position]`]:
+                String(assigned + 1),
         };
 
-        const response = await this.page.request.post("admin/catalog/families/create", {
-            form,
-        });
+        const response = await this.page.request.post(
+            "admin/catalog/families/create",
+            {
+                form,
+            },
+        );
 
         expect(response.ok()).toBeTruthy();
 

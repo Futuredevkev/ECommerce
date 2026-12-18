@@ -42,7 +42,9 @@ export class PaymentMethodsConfigurationPage extends ConfigurationFormPage {
         await this.open();
 
         const settings: PaymentMethodSettings = {
-            description: await this.readTextArea(this.field(method, "description")),
+            description: await this.readTextArea(
+                this.field(method, "description"),
+            ),
             sort: await this.readText(this.field(method, "sort")),
         };
 
@@ -68,7 +70,9 @@ export class PaymentMethodsConfigurationPage extends ConfigurationFormPage {
         }
 
         if (this.hasSandbox(method)) {
-            settings.sandbox = await this.readBoolean(this.field(method, "sandbox"));
+            settings.sandbox = await this.readBoolean(
+                this.field(method, "sandbox"),
+            );
         }
 
         return settings;
@@ -120,7 +124,10 @@ export class PaymentMethodsConfigurationPage extends ConfigurationFormPage {
         }
 
         if (settings.sandbox !== undefined) {
-            await this.setBoolean(this.field(method, "sandbox"), settings.sandbox);
+            await this.setBoolean(
+                this.field(method, "sandbox"),
+                settings.sandbox,
+            );
         }
 
         await this.save();
@@ -172,7 +179,10 @@ export class PaymentMethodsConfigurationPage extends ConfigurationFormPage {
         }
 
         if (settings.sandbox !== undefined) {
-            await this.expectBoolean(this.field(method, "sandbox"), settings.sandbox);
+            await this.expectBoolean(
+                this.field(method, "sandbox"),
+                settings.sandbox,
+            );
         }
     }
 }

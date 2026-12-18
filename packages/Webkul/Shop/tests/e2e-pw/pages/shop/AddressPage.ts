@@ -148,7 +148,9 @@ export class AddressPage extends BasePage {
         await this.saveButton.click();
 
         await expect(
-            this.page.getByText("Address have been successfully added.").first(),
+            this.page
+                .getByText("Address have been successfully added.")
+                .first(),
         ).toBeVisible();
     }
 
@@ -157,10 +159,15 @@ export class AddressPage extends BasePage {
         await this.saveButton.click();
     }
 
-    async editAddress(street: string, changes: Partial<AddressData>): Promise<void> {
+    async editAddress(
+        street: string,
+        changes: Partial<AddressData>,
+    ): Promise<void> {
         await this.open();
         await this.addressCard(street).getByLabel("More Options").click();
-        await this.addressCard(street).getByRole("link", { name: "Edit" }).click();
+        await this.addressCard(street)
+            .getByRole("link", { name: "Edit" })
+            .click();
 
         await expect(this.streetAddressInput).toHaveValue(street);
 
@@ -186,10 +193,14 @@ export class AddressPage extends BasePage {
     async deleteAddress(street: string): Promise<void> {
         await this.open();
         await this.addressCard(street).getByLabel("More Options").click();
-        await this.addressCard(street).getByRole("button", { name: "Delete" }).click();
+        await this.addressCard(street)
+            .getByRole("button", { name: "Delete" })
+            .click();
         await this.agreeButton.click();
 
-        await expect(this.page.getByText("Address successfully deleted").first()).toBeVisible();
+        await expect(
+            this.page.getByText("Address successfully deleted").first(),
+        ).toBeVisible();
     }
 
     async expectAddressListed(data: AddressData): Promise<void> {
@@ -218,7 +229,9 @@ export class AddressPage extends BasePage {
     async expectNotDefaultAddress(street: string): Promise<void> {
         await this.open();
 
-        await expect(this.addressCard(street)).not.toContainText("Default Address");
+        await expect(this.addressCard(street)).not.toContainText(
+            "Default Address",
+        );
     }
 
     async expectValidationError(message: string): Promise<void> {

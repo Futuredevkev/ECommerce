@@ -3,7 +3,11 @@ import { OmnibusAdminPage } from "../../../../pages/admin/omnibus/OmnibusAdminPa
 import { OmnibusShopPage } from "../../../../pages/shop/OmnibusShopPage";
 import { ProductCreatePage } from "../../../../pages/admin/catalog/products/ProductCreatePage";
 import { ProductEditPage } from "../../../../pages/admin/catalog/products/ProductEditPage";
-import { generateDescription, generateSKU, uniqueStamp } from "../../../../utils/faker";
+import {
+    generateDescription,
+    generateSKU,
+    uniqueStamp,
+} from "../../../../utils/faker";
 
 test.describe("omnibus price disclosure on the storefront", () => {
     test.setTimeout(240000);

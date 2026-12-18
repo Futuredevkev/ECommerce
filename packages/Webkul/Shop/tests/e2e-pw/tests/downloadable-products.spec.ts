@@ -62,9 +62,9 @@ test.describe("downloadable products account management", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new DownloadableProductCheckout(shopPage).checkout(
-            productName,
-        );
+        const orderId = await new DownloadableProductCheckout(
+            shopPage,
+        ).checkout(productName);
 
         const downloadablesPage = new DownloadableProductsPage(shopPage);
 
@@ -87,9 +87,9 @@ test.describe("downloadable products account management", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new DownloadableProductCheckout(shopPage).checkout(
-            productName,
-        );
+        const orderId = await new DownloadableProductCheckout(
+            shopPage,
+        ).checkout(productName);
 
         await new AdminOrderPage(adminPage).createInvoice(orderId);
 
@@ -121,9 +121,9 @@ test.describe("downloadable products account management", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new DownloadableProductCheckout(shopPage).checkout(
-            productName,
-        );
+        const orderId = await new DownloadableProductCheckout(
+            shopPage,
+        ).checkout(productName);
 
         const adminOrderPage = new AdminOrderPage(adminPage);
 
@@ -149,9 +149,9 @@ test.describe("downloadable products account management", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new DownloadableProductCheckout(shopPage).checkout(
-            productName,
-        );
+        const orderId = await new DownloadableProductCheckout(
+            shopPage,
+        ).checkout(productName);
 
         await new AdminOrderPage(adminPage).createInvoice(orderId);
 

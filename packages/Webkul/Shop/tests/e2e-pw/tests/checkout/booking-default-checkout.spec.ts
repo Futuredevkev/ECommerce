@@ -14,7 +14,9 @@ test.describe("default booking product checkout flow", () => {
     });
 
     test.afterEach(async ({ adminPage }) => {
-        await new ProductListPage(adminPage).deleteProductsIfPresent(createdProducts);
+        await new ProductListPage(adminPage).deleteProductsIfPresent(
+            createdProducts,
+        );
     });
 
     test.describe("one booking for many days", () => {
@@ -22,7 +24,9 @@ test.describe("default booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "default",
                 defaultBookingType: "one",
@@ -40,14 +44,19 @@ test.describe("default booking product checkout flow", () => {
             await addAddress(shopPage);
             const checkout = new BookingProductCheckout(shopPage);
             const id = await checkout.checkout(product.name, { hour: "12" });
-            await new BookingsAdminPage(adminPage).expectDayBooking(customer, id);
+            await new BookingsAdminPage(adminPage).expectDayBooking(
+                customer,
+                id,
+            );
         });
 
         test("should prevent cancellation when toggle is off in customer end", async ({
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "default",
                 defaultBookingType: "one",
@@ -65,7 +74,10 @@ test.describe("default booking product checkout flow", () => {
             await loginAsCustomer(shopPage);
             await addAddress(shopPage);
             const checkout = new BookingProductCheckout(shopPage);
-            const id = await checkout.checkout(product.name, { hour: "12", allowCancellation: false });
+            const id = await checkout.checkout(product.name, {
+                hour: "12",
+                allowCancellation: false,
+            });
             await checkout.expectCancellationNotAllowedOnOrder(id);
         });
 
@@ -74,7 +86,9 @@ test.describe("default booking product checkout flow", () => {
                 adminPage,
                 shopPage,
             }) => {
-                const product = await new ProductCreatePage(adminPage).createProduct({
+                const product = await new ProductCreatePage(
+                    adminPage,
+                ).createProduct({
                     type: "booking",
                     bookingType: "default",
                     defaultBookingType: "many",
@@ -91,7 +105,9 @@ test.describe("default booking product checkout flow", () => {
                 const customer = await loginAsCustomer(shopPage);
                 await addAddress(shopPage);
                 const checkout = new BookingProductCheckout(shopPage);
-                const id = await checkout.checkout(product.name, { hour: "10" });
+                const id = await checkout.checkout(product.name, {
+                    hour: "10",
+                });
                 const bookings = new BookingsAdminPage(adminPage);
 
                 await bookings.invoiceOrder(id);
@@ -103,7 +119,9 @@ test.describe("default booking product checkout flow", () => {
                 adminPage,
                 shopPage,
             }) => {
-                const product = await new ProductCreatePage(adminPage).createProduct({
+                const product = await new ProductCreatePage(
+                    adminPage,
+                ).createProduct({
                     type: "booking",
                     bookingType: "default",
                     defaultBookingType: "many",
@@ -121,7 +139,10 @@ test.describe("default booking product checkout flow", () => {
                 await loginAsCustomer(shopPage);
                 await addAddress(shopPage);
                 const checkout = new BookingProductCheckout(shopPage);
-                const id = await checkout.checkout(product.name, { hour: "10", allowCancellation: false });
+                const id = await checkout.checkout(product.name, {
+                    hour: "10",
+                    allowCancellation: false,
+                });
                 await checkout.expectCancellationNotAllowedOnOrder(id);
             });
         });

@@ -56,7 +56,9 @@ export class AttributePage extends DatagridPage {
     }
 
     private get wysiwygInput() {
-        return this.page.locator('input[type="checkbox"][name="enable_wysiwyg"]');
+        return this.page.locator(
+            'input[type="checkbox"][name="enable_wysiwyg"]',
+        );
     }
 
     private get wysiwygToggle() {
@@ -67,7 +69,9 @@ export class AttributePage extends DatagridPage {
         return this.page
             .locator("p")
             .filter({ hasText: /^\s*Options\s*$/ })
-            .locator('xpath=following-sibling::div[contains(@class, "secondary-button")]');
+            .locator(
+                'xpath=following-sibling::div[contains(@class, "secondary-button")]',
+            );
     }
 
     private get optionModal() {
@@ -326,13 +330,19 @@ export class AttributePage extends DatagridPage {
         await expect(this.rowWithCell(code)).toHaveCount(1);
     }
 
-    async expectAdminNameInEditForm(code: string, adminName: string): Promise<void> {
+    async expectAdminNameInEditForm(
+        code: string,
+        adminName: string,
+    ): Promise<void> {
         await this.openEditForm(code);
 
         await expect(this.adminNameInput).toHaveValue(adminName);
     }
 
-    async expectOptionsInEditForm(code: string, labels: string[]): Promise<void> {
+    async expectOptionsInEditForm(
+        code: string,
+        labels: string[],
+    ): Promise<void> {
         await this.openEditForm(code);
 
         for (const label of labels) {

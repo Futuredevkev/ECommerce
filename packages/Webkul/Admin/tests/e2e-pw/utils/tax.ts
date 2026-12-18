@@ -1,5 +1,10 @@
 import { Page } from "@playwright/test";
-import { generateDescription, generateSKU, generateSlug, uniqueStamp } from "./faker";
+import {
+    generateDescription,
+    generateSKU,
+    generateSlug,
+    uniqueStamp,
+} from "./faker";
 import { ProductCreatePage } from "../pages/admin/catalog/products/ProductCreatePage";
 import { ProductEditPage } from "../pages/admin/catalog/products/ProductEditPage";
 export { formatPrice } from "@shared/prices";
@@ -54,19 +59,31 @@ export function generateTaxCategoryData(
 
 export type TaxPricingMode = "excluding_tax" | "including_tax";
 
-export function expectedTaxAmount(netAmount: number, taxPercent: number): number {
+export function expectedTaxAmount(
+    netAmount: number,
+    taxPercent: number,
+): number {
     return Math.round(netAmount * taxPercent) / 100;
 }
 
-export function expectedGrandTotal(netAmount: number, taxPercent: number): number {
+export function expectedGrandTotal(
+    netAmount: number,
+    taxPercent: number,
+): number {
     return (
-        Math.round((netAmount + expectedTaxAmount(netAmount, taxPercent)) * 100) /
-        100
+        Math.round(
+            (netAmount + expectedTaxAmount(netAmount, taxPercent)) * 100,
+        ) / 100
     );
 }
 
-export function inclusiveTaxAmount(grossAmount: number, taxPercent: number): number {
-    return Math.round((grossAmount * taxPercent * 100) / (100 + taxPercent)) / 100;
+export function inclusiveTaxAmount(
+    grossAmount: number,
+    taxPercent: number,
+): number {
+    return (
+        Math.round((grossAmount * taxPercent * 100) / (100 + taxPercent)) / 100
+    );
 }
 
 export function expectedTaxForMode(
@@ -111,7 +128,6 @@ export function expectedDiscountedTotals(
 
     return { discount, taxBase, tax, grandTotal };
 }
-
 
 export async function createSimpleTaxableProduct(
     adminPage: Page,

@@ -81,7 +81,10 @@ export class RmaShopPage extends BasePage {
 
     private orderRow(incrementId: string) {
         return this.page.locator("div.row").filter({
-            has: this.page.getByRole("link", { name: `#${incrementId}`, exact: true }),
+            has: this.page.getByRole("link", {
+                name: `#${incrementId}`,
+                exact: true,
+            }),
         });
     }
 
@@ -106,13 +109,19 @@ export class RmaShopPage extends BasePage {
         await expect(this.savedAddressOptions).toHaveCount(1);
         await this.savedAddressOptions.click();
         await this.proceedButton.click();
-        await this.page.locator('label[for="free_free"]').filter({ hasText: /\S/ }).click();
+        await this.page
+            .locator('label[for="free_free"]')
+            .filter({ hasText: /\S/ })
+            .click();
         await expect(this.page.locator("input#free_free")).toBeChecked();
         await Promise.all([
             this.page.waitForResponse((response) =>
                 response.url().includes("checkout/onepage/payment-methods"),
             ),
-            this.page.locator('label[for="moneytransfer"]').filter({ hasText: /\S/ }).click(),
+            this.page
+                .locator('label[for="moneytransfer"]')
+                .filter({ hasText: /\S/ })
+                .click(),
         ]);
         await expect(this.page.locator("input#moneytransfer")).toBeChecked();
         await expect(this.placeOrderButton).toBeEnabled();
@@ -126,7 +135,10 @@ export class RmaShopPage extends BasePage {
             this.placeOrderButton.click(),
         ]);
 
-        expect(orderResponse.ok(), `order placement failed with ${orderResponse.status()}`).toBe(true);
+        expect(
+            orderResponse.ok(),
+            `order placement failed with ${orderResponse.status()}`,
+        ).toBe(true);
 
         await this.page.waitForURL(/checkout\/onepage\/success/);
 

@@ -5,7 +5,10 @@ import {
     ACL_MODULE_ROUTES,
     MODULE_PROBES,
 } from "../../../pages/admin/acl/routes";
-import { RolesPage, type RoleData } from "../../../pages/admin/settings/RolesPage";
+import {
+    RolesPage,
+    type RoleData,
+} from "../../../pages/admin/settings/RolesPage";
 import {
     UsersPage,
     type AdminUserData,
@@ -77,7 +80,10 @@ test.describe("role permissions", () => {
         await rolesPage.createRole(role);
         await usersPage.createUser(user);
 
-        const { context, restricted } = await openRestrictedSession(browser, user);
+        const { context, restricted } = await openRestrictedSession(
+            browser,
+            user,
+        );
 
         try {
             for (const path of Object.values(MODULE_PROBES)) {

@@ -292,7 +292,10 @@ export class ProductCreatePage extends BasePage {
     }
 
     private get linkSaveButton() {
-        return this.openPanel.getByRole("button", { name: "Save", exact: true });
+        return this.openPanel.getByRole("button", {
+            name: "Save",
+            exact: true,
+        });
     }
 
     private get addSampleButton() {
@@ -343,7 +346,6 @@ export class ProductCreatePage extends BasePage {
         return this.page.locator('input[name="booking[available_to]"]');
     }
 
-
     private get addSlotsButton() {
         return this.page.locator('div.secondary-button:text-is("Add Slots")');
     }
@@ -363,7 +365,6 @@ export class ProductCreatePage extends BasePage {
     private get toTimeTextbox() {
         return this.page.getByRole("textbox", { name: "To Time" });
     }
-
 
     private get flatpickrCalendar() {
         return this.page.locator(".flatpickr-calendar.hasTime.noCalendar.open");
@@ -454,7 +455,6 @@ export class ProductCreatePage extends BasePage {
         return this.flatpickrCalendar.getByRole("spinbutton", { name });
     }
 
-
     private async fillTimeTextbox(
         label: "From" | "To",
         index: number,
@@ -474,11 +474,7 @@ export class ProductCreatePage extends BasePage {
         );
     }
 
-    private async fillSlotTime(
-        textbox: Locator,
-        hour: string,
-        minute: string,
-    ) {
+    private async fillSlotTime(textbox: Locator, hour: string, minute: string) {
         const expected = `${hour.padStart(2, "0")}:${minute.padStart(2, "0")}`;
 
         await textbox.evaluate((element, value) => {
@@ -823,7 +819,9 @@ export class ProductCreatePage extends BasePage {
         if (product.allowCancellation === false) {
             await this.bookingSelect("allow_cancellation").selectOption("0");
         }
-        await this.bookingInput("qty").fill((product.inventory ?? 100).toString());
+        await this.bookingInput("qty").fill(
+            (product.inventory ?? 100).toString(),
+        );
         if (product.defaultBookingType !== "many") {
             await this.addSlotsButton.click();
             await this.fromDaySelect.selectOption("0");
@@ -885,7 +883,9 @@ export class ProductCreatePage extends BasePage {
                 formattedAvailableFromDate,
             );
             await this.bookingAvailableToInput.fill(formattedAvailableToDate);
-            await this.bookingInput("qty").fill((product.inventory ?? 100).toString());
+            await this.bookingInput("qty").fill(
+                (product.inventory ?? 100).toString(),
+            );
             if (product.sameSlotAllDays) {
                 await this.bookingSelect("same_slot_all_days").selectOption(
                     "1",
@@ -920,7 +920,9 @@ export class ProductCreatePage extends BasePage {
             }
         } else {
             await this.bookingSelect("available_every_week").selectOption("1");
-            await this.bookingInput("qty").fill((product.inventory ?? 100).toString());
+            await this.bookingInput("qty").fill(
+                (product.inventory ?? 100).toString(),
+            );
             if (product.sameSlotAllDays) {
                 await this.bookingSelect("same_slot_all_days").selectOption(
                     "1",
@@ -997,7 +999,9 @@ export class ProductCreatePage extends BasePage {
     private async bookingRental(product: BaseProduct) {
         await this.bookingSelect("type").selectOption("rental");
         await this.bookingLocationInput.fill(generateLocation());
-        await this.bookingInput("qty").fill((product.inventory ?? 100).toString());
+        await this.bookingInput("qty").fill(
+            (product.inventory ?? 100).toString(),
+        );
         if (product.allowCancellation === false) {
             await this.bookingSelect("allow_cancellation").selectOption("0");
         }
@@ -1154,7 +1158,9 @@ export class ProductCreatePage extends BasePage {
     private async bookingTable(product: BaseProduct) {
         await this.bookingSelect("type").selectOption("table");
         await this.bookingLocationInput.fill(generateLocation());
-        await this.bookingInput("qty").fill((product.inventory ?? 100).toString());
+        await this.bookingInput("qty").fill(
+            (product.inventory ?? 100).toString(),
+        );
         if (product.allowCancellation === false) {
             await this.bookingSelect("allow_cancellation").selectOption("0");
         }
@@ -1319,7 +1325,9 @@ export class ProductCreatePage extends BasePage {
 
     private async saveAndVerify() {
         await this.saveProductButton.click();
-        await expect(this.updateProductSuccessToast).toBeVisible({ timeout: 60 * 1000 });
+        await expect(this.updateProductSuccessToast).toBeVisible({
+            timeout: 60 * 1000,
+        });
     }
 
     async createProduct(product: BaseProduct): Promise<BaseProduct> {

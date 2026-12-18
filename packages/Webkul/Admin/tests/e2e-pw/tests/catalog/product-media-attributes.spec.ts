@@ -1,6 +1,9 @@
 import { notAnImage } from "@shared/media-files";
 import { test } from "../../setup";
-import { AttributePage, type AttributeData } from "../../pages/admin/catalog/attribute/AttributePage";
+import {
+    AttributePage,
+    type AttributeData,
+} from "../../pages/admin/catalog/attribute/AttributePage";
 import {
     AttributeFamilyPage,
     type AttributeFamilyData,
@@ -9,7 +12,11 @@ import { ProductCreatePage } from "../../pages/admin/catalog/products/ProductCre
 import { ProductEditPage } from "../../pages/admin/catalog/products/ProductEditPage";
 import { ProductListPage } from "../../pages/admin/catalog/products/ProductListPage";
 import type { BaseProduct } from "../../pages/admin/types/product.types";
-import { generateDescription, getImageFile, uniqueStamp } from "../../utils/faker";
+import {
+    generateDescription,
+    getImageFile,
+    uniqueStamp,
+} from "../../utils/faker";
 
 const GENERAL_GROUP_ID = "1";
 
@@ -59,8 +66,14 @@ test.describe("product media attributes", () => {
 
         const attributeId = await attributePage.readAttributeId(attribute.code);
 
-        await familyPage.createFamilyWithAttribute(family, attributeId, GENERAL_GROUP_ID);
-        await productCreatePage.createSimpleProduct(product, { label: family.name });
+        await familyPage.createFamilyWithAttribute(
+            family,
+            attributeId,
+            GENERAL_GROUP_ID,
+        );
+        await productCreatePage.createSimpleProduct(product, {
+            label: family.name,
+        });
     });
 
     test.afterEach(async () => {
@@ -78,13 +91,17 @@ test.describe("product media attributes", () => {
     test("should store an image uploaded to a product media attribute and remove it again", async () => {
         await productEditPage.openProduct(product.name);
 
-        await productEditPage.mediaAttribute(attribute.code).upload(getImageFile());
+        await productEditPage
+            .mediaAttribute(attribute.code)
+            .upload(getImageFile());
 
         await productEditPage.saveAndVerifyUpdated();
 
         await productEditPage.openProduct(product.name);
 
-        await productEditPage.mediaAttribute(attribute.code).expectMediaStored();
+        await productEditPage
+            .mediaAttribute(attribute.code)
+            .expectMediaStored();
 
         await productEditPage.mediaAttribute(attribute.code).remove();
 
@@ -92,13 +109,17 @@ test.describe("product media attributes", () => {
 
         await productEditPage.openProduct(product.name);
 
-        await productEditPage.mediaAttribute(attribute.code).expectMediaAbsent();
+        await productEditPage
+            .mediaAttribute(attribute.code)
+            .expectMediaAbsent();
     });
 
     test("should save a product whose media attribute was left untouched", async () => {
         await productEditPage.openProduct(product.name);
 
-        await productEditPage.mediaAttribute(attribute.code).upload(getImageFile());
+        await productEditPage
+            .mediaAttribute(attribute.code)
+            .upload(getImageFile());
 
         await productEditPage.saveAndVerifyUpdated();
 
@@ -108,18 +129,26 @@ test.describe("product media attributes", () => {
 
         await productEditPage.openProduct(product.name);
 
-        await productEditPage.mediaAttribute(attribute.code).expectMediaStored();
+        await productEditPage
+            .mediaAttribute(attribute.code)
+            .expectMediaStored();
     });
 
     test("should say why a file on a product media attribute was refused and keep none", async () => {
         await productEditPage.openProduct(product.name);
 
-        await productEditPage.mediaAttribute(attribute.code).attemptUpload(notAnImage());
+        await productEditPage
+            .mediaAttribute(attribute.code)
+            .attemptUpload(notAnImage());
         await productEditPage.saveProduct();
 
-        await productEditPage.mediaAttribute(attribute.code).expectError(
-            `The ${attribute.adminName} field must be a file of type: bmp, jpeg, jpg, png, webp.`,
-        );
-        await productEditPage.mediaAttribute(attribute.code).expectMediaAbsent();
+        await productEditPage
+            .mediaAttribute(attribute.code)
+            .expectError(
+                `The ${attribute.adminName} field must be a file of type: bmp, jpeg, jpg, png, webp.`,
+            );
+        await productEditPage
+            .mediaAttribute(attribute.code)
+            .expectMediaAbsent();
     });
 });

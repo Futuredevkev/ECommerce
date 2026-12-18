@@ -88,7 +88,10 @@ export class CaptchaConfigurationPage extends ConfigurationFormPage {
         }
 
         if (settings.scoreThreshold !== undefined) {
-            await this.expectText(FIELDS.scoreThreshold, settings.scoreThreshold);
+            await this.expectText(
+                FIELDS.scoreThreshold,
+                settings.scoreThreshold,
+            );
         }
     }
 }

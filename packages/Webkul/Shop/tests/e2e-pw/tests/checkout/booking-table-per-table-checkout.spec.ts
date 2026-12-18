@@ -14,7 +14,9 @@ test.describe("table booking product checkout flow", () => {
     });
 
     test.afterEach(async ({ adminPage }) => {
-        await new ProductListPage(adminPage).deleteProductsIfPresent(createdProducts);
+        await new ProductListPage(adminPage).deleteProductsIfPresent(
+            createdProducts,
+        );
     });
 
     test.describe("per_table | every week | same slot all days", () => {
@@ -22,7 +24,9 @@ test.describe("table booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "table",
                 tableType: "per_table",
@@ -53,7 +57,9 @@ test.describe("table booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "table",
                 tableType: "per_table",
@@ -73,7 +79,12 @@ test.describe("table booking product checkout flow", () => {
             await loginAsCustomer(shopPage);
             await addAddress(shopPage);
             const checkout = new BookingProductCheckout(shopPage);
-            const id = await checkout.tableCheckout(product.name, true, "10", false);
+            const id = await checkout.tableCheckout(
+                product.name,
+                true,
+                "10",
+                false,
+            );
             await checkout.expectCancellationNotAllowedOnOrder(id);
         });
     });
@@ -83,7 +94,9 @@ test.describe("table booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "table",
                 tableType: "per_table",
@@ -114,7 +127,9 @@ test.describe("table booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "table",
                 tableType: "per_table",
@@ -134,7 +149,12 @@ test.describe("table booking product checkout flow", () => {
             await loginAsCustomer(shopPage);
             await addAddress(shopPage);
             const checkout = new BookingProductCheckout(shopPage);
-            const id = await checkout.tableCheckout(product.name, true, "10", false);
+            const id = await checkout.tableCheckout(
+                product.name,
+                true,
+                "10",
+                false,
+            );
             await checkout.expectCancellationNotAllowedOnOrder(id);
         });
     });
@@ -144,7 +164,9 @@ test.describe("table booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "table",
                 tableType: "per_table",
@@ -175,7 +197,9 @@ test.describe("table booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "table",
                 tableType: "per_table",
@@ -195,7 +219,12 @@ test.describe("table booking product checkout flow", () => {
             await loginAsCustomer(shopPage);
             await addAddress(shopPage);
             const checkout = new BookingProductCheckout(shopPage);
-            const id = await checkout.tableCheckout(product.name, true, "10", false);
+            const id = await checkout.tableCheckout(
+                product.name,
+                true,
+                "10",
+                false,
+            );
             await checkout.expectCancellationNotAllowedOnOrder(id);
         });
     });
@@ -205,7 +234,9 @@ test.describe("table booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "table",
                 tableType: "per_table",
@@ -236,7 +267,9 @@ test.describe("table booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "table",
                 tableType: "per_table",
@@ -256,7 +289,12 @@ test.describe("table booking product checkout flow", () => {
             await loginAsCustomer(shopPage);
             await addAddress(shopPage);
             const checkout = new BookingProductCheckout(shopPage);
-            const id = await checkout.tableCheckout(product.name, true, "10", false);
+            const id = await checkout.tableCheckout(
+                product.name,
+                true,
+                "10",
+                false,
+            );
             await checkout.expectCancellationNotAllowedOnOrder(id);
         });
     });

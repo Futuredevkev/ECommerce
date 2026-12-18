@@ -131,9 +131,7 @@ export class RmaRequestPage extends BasePage {
             "the rma detail page answered a server error",
         ).toBe(200);
 
-        await expect(this.page).toHaveURL(
-            /customer\/account\/rma\/view\/\d+/,
-        );
+        await expect(this.page).toHaveURL(/customer\/account\/rma\/view\/\d+/);
         await expect(this.itemsRequestedHeading).toBeVisible();
         await expect(
             this.requestedItemsTable.getByText(productName),
@@ -142,7 +140,9 @@ export class RmaRequestPage extends BasePage {
     }
 
     async expectPhotosServedOnDetailPage(count: number): Promise<void> {
-        const photos = this.page.locator('img[src*="/customer/account/rma/images/"]');
+        const photos = this.page.locator(
+            'img[src*="/customer/account/rma/images/"]',
+        );
 
         await expect(photos).toHaveCount(count);
 
@@ -152,7 +152,9 @@ export class RmaRequestPage extends BasePage {
                     () =>
                         photos
                             .nth(index)
-                            .evaluate((image: HTMLImageElement) => image.naturalWidth),
+                            .evaluate(
+                                (image: HTMLImageElement) => image.naturalWidth,
+                            ),
                     { message: "a photo on the return rendered no image data" },
                 )
                 .toBeGreaterThan(0);
@@ -168,7 +170,9 @@ export class RmaRequestPage extends BasePage {
         await expect(this.messageInput).toBeEnabled();
     }
 
-    async expectAttachmentInConversation(attachmentName: string): Promise<void> {
+    async expectAttachmentInConversation(
+        attachmentName: string,
+    ): Promise<void> {
         await expect(this.page.getByText(attachmentName)).toBeVisible();
     }
 

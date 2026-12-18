@@ -54,13 +54,19 @@ test.describe("customer settings configuration", () => {
                     socialLogin: { ...original.socialLogin, [provider]: true },
                 });
 
-                await configPage.expectSocialLoginOfferedOnStorefront(provider, true);
+                await configPage.expectSocialLoginOfferedOnStorefront(
+                    provider,
+                    true,
+                );
 
                 await configPage.applySettings({
                     socialLogin: { ...original.socialLogin, [provider]: false },
                 });
 
-                await configPage.expectSocialLoginOfferedOnStorefront(provider, false);
+                await configPage.expectSocialLoginOfferedOnStorefront(
+                    provider,
+                    false,
+                );
             });
         }
     });

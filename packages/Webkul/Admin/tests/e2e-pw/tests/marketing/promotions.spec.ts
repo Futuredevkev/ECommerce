@@ -35,7 +35,9 @@ test.describe("promotion management", () => {
         test("should reject a cart rule without its required fields", async () => {
             await cartRulePage.submitEmptyCreateForm();
 
-            await cartRulePage.expectValidationError("The Name field is required");
+            await cartRulePage.expectValidationError(
+                "The Name field is required",
+            );
             await cartRulePage.expectValidationError(
                 "The Channels field is required",
             );
@@ -47,7 +49,9 @@ test.describe("promotion management", () => {
 
         test("should reject a cart rule whose coupon code is already used", async () => {
             const existing = buildCartRule();
-            const duplicate = buildCartRule({ couponCode: existing.couponCode });
+            const duplicate = buildCartRule({
+                couponCode: existing.couponCode,
+            });
             created.push(existing.name, duplicate.name);
 
             await cartRulePage.createCartRule(existing);
@@ -75,7 +79,9 @@ test.describe("promotion management", () => {
 
         test("should delete a cart rule and remove it from the grid", async () => {
             const rule = buildCartRule();
-            const untouched = buildCartRule({ couponCode: `KEEP${uniqueStamp()}` });
+            const untouched = buildCartRule({
+                couponCode: `KEEP${uniqueStamp()}`,
+            });
             created.push(rule.name, untouched.name);
 
             await cartRulePage.createCartRule(rule);

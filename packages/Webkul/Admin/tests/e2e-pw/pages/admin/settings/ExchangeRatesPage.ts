@@ -50,7 +50,10 @@ export class ExchangeRatesPage extends DatagridPage {
         await this.rateInput.fill(rate);
     }
 
-    async createExchangeRate(currencyName: string, rate: string): Promise<void> {
+    async createExchangeRate(
+        currencyName: string,
+        rate: string,
+    ): Promise<void> {
         await this.openCreateModal();
         await this.fillCreateForm(currencyName, rate);
         await this.saveButton.click();
@@ -69,7 +72,10 @@ export class ExchangeRatesPage extends DatagridPage {
         await this.saveButton.click();
     }
 
-    async updateExchangeRate(currencyName: string, rate: string): Promise<void> {
+    async updateExchangeRate(
+        currencyName: string,
+        rate: string,
+    ): Promise<void> {
         await this.openEditModal(currencyName);
         await this.rateInput.fill(rate);
         await this.saveButton.click();
@@ -82,7 +88,10 @@ export class ExchangeRatesPage extends DatagridPage {
     async deleteExchangeRate(currencyName: string): Promise<void> {
         await this.openGrid();
         await this.searchFor(currencyName);
-        await this.deleteRow(currencyName, "Exchange Rate Deleted Successfully");
+        await this.deleteRow(
+            currencyName,
+            "Exchange Rate Deleted Successfully",
+        );
     }
 
     async deleteExchangeRatesIfPresent(currencyNames: string[]): Promise<void> {
@@ -105,7 +114,10 @@ export class ExchangeRatesPage extends DatagridPage {
         await this.expectSearchedRowCount(currencyName, 0);
     }
 
-    async expectRateInEditForm(currencyName: string, rate: string): Promise<void> {
+    async expectRateInEditForm(
+        currencyName: string,
+        rate: string,
+    ): Promise<void> {
         await this.openEditModal(currencyName);
 
         await expect(this.rateInput).toHaveValue(numericValuePattern(rate));

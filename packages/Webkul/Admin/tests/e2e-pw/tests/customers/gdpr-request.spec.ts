@@ -66,7 +66,9 @@ test.describe("gdpr request management", () => {
         );
     });
 
-    test("should remove a gdpr request from the grid", async ({ adminPage }) => {
+    test("should remove a gdpr request from the grid", async ({
+        adminPage,
+    }) => {
         const gdprPage = new CustomerGDPRPage(adminPage);
 
         await loginAsCustomer(adminPage);

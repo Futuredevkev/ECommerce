@@ -60,7 +60,9 @@ test.describe("product management", () => {
         await productCreatePage.createSimpleProduct(product);
         await productCreatePage.attemptCreateProduct(product.sku);
 
-        await productCreatePage.expectCreateRefused("The sku has already been taken.");
+        await productCreatePage.expectCreateRefused(
+            "The sku has already been taken.",
+        );
         await productListPage.expectProductCountForSku(product.sku, 1);
     });
 
@@ -71,10 +73,16 @@ test.describe("product management", () => {
         await productCreatePage.createSimpleProduct(product);
         await productEditPage.submitWithoutRequiredFields(product.name);
 
-        await productEditPage.expectValidationError("The Name field is required");
-        await productEditPage.expectValidationError("The Price field is required");
+        await productEditPage.expectValidationError(
+            "The Name field is required",
+        );
+        await productEditPage.expectValidationError(
+            "The Price field is required",
+        );
         await productEditPage.expectStillOnEditForm();
-        await productListPage.expectProductDetails(product.name, { price: "199.00" });
+        await productListPage.expectProductDetails(product.name, {
+            price: "199.00",
+        });
     });
 
     test("should update the price and keep it after reload", async () => {
@@ -85,7 +93,9 @@ test.describe("product management", () => {
         await productEditPage.updatePrice(product.name, "249");
 
         await productEditPage.expectPriceInEditForm(product.name, "249");
-        await productListPage.expectProductDetails(product.name, { price: "249.00" });
+        await productListPage.expectProductDetails(product.name, {
+            price: "249.00",
+        });
     });
 
     test("should disable only the selected products through the mass action", async () => {
@@ -97,8 +107,12 @@ test.describe("product management", () => {
         await productCreatePage.createSimpleProduct(untouched);
         await productListPage.massUpdateStatus([product.name], "Disable");
 
-        await productListPage.expectProductDetails(product.name, { status: "Disable" });
-        await productListPage.expectProductDetails(untouched.name, { status: "Active" });
+        await productListPage.expectProductDetails(product.name, {
+            status: "Disable",
+        });
+        await productListPage.expectProductDetails(untouched.name, {
+            status: "Active",
+        });
     });
 
     test("should copy a product and list the copy beside the original", async () => {
@@ -111,7 +125,9 @@ test.describe("product management", () => {
         created.push(copyName);
 
         await productListPage.expectProductListed(copyName);
-        await productListPage.expectProductDetails(product.name, { sku: product.sku });
+        await productListPage.expectProductDetails(product.name, {
+            sku: product.sku,
+        });
     });
 
     test("should mass delete only the selected products", async () => {

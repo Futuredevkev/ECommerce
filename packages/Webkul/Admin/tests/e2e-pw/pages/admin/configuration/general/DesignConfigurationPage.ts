@@ -33,12 +33,17 @@ export class DesignConfigurationPage extends ConfigurationFormPage {
 
     private previewButton(view: CategoryView) {
         return this.page.getByRole("button", {
-            name: view === "sidebar" ? "Preview Sidebar Menu" : "Preview Default Menu",
+            name:
+                view === "sidebar"
+                    ? "Preview Sidebar Menu"
+                    : "Preview Default Menu",
         });
     }
 
     private get previewModal() {
-        return this.page.locator("div.fixed div.box-shadow:has(span.icon-close)");
+        return this.page.locator(
+            "div.fixed div.box-shadow:has(span.icon-close)",
+        );
     }
 
     private get closePreviewButton() {
@@ -49,7 +54,9 @@ export class DesignConfigurationPage extends ConfigurationFormPage {
         await this.open();
 
         return {
-            categoryView: (await this.readSelect(CATEGORY_VIEW)) as CategoryView,
+            categoryView: (await this.readSelect(
+                CATEGORY_VIEW,
+            )) as CategoryView,
         };
     }
 

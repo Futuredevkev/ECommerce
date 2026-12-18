@@ -13,7 +13,9 @@ test.describe("rental booking product checkout flow", () => {
     });
 
     test.afterEach(async ({ adminPage }) => {
-        await new ProductListPage(adminPage).deleteProductsIfPresent(createdProducts);
+        await new ProductListPage(adminPage).deleteProductsIfPresent(
+            createdProducts,
+        );
     });
 
     test.describe("rental booking product for hourly basis with available every week with same slot all days", () => {
@@ -21,7 +23,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: true,
@@ -47,7 +51,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: true,
@@ -67,7 +73,11 @@ test.describe("rental booking product checkout flow", () => {
             await loginAsCustomer(shopPage);
             await addAddress(shopPage);
             const checkout = new BookingProductCheckout(shopPage);
-            const id = await checkout.rentalCheckoutHourly(product.name, "10", false);
+            const id = await checkout.rentalCheckoutHourly(
+                product.name,
+                "10",
+                false,
+            );
             await checkout.expectCancellationNotAllowedOnOrder(id);
         });
     });
@@ -77,7 +87,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: true,
@@ -103,7 +115,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: true,
@@ -123,7 +137,11 @@ test.describe("rental booking product checkout flow", () => {
             await loginAsCustomer(shopPage);
             await addAddress(shopPage);
             const checkout = new BookingProductCheckout(shopPage);
-            const id = await checkout.rentalCheckoutHourly(product.name, "10", false);
+            const id = await checkout.rentalCheckoutHourly(
+                product.name,
+                "10",
+                false,
+            );
             await checkout.expectCancellationNotAllowedOnOrder(id);
         });
     });
@@ -133,7 +151,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: false,
@@ -159,7 +179,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: false,
@@ -179,7 +201,11 @@ test.describe("rental booking product checkout flow", () => {
             await loginAsCustomer(shopPage);
             await addAddress(shopPage);
             const checkout = new BookingProductCheckout(shopPage);
-            const id = await checkout.rentalCheckoutHourly(product.name, "10", false);
+            const id = await checkout.rentalCheckoutHourly(
+                product.name,
+                "10",
+                false,
+            );
             await checkout.expectCancellationNotAllowedOnOrder(id);
         });
     });
@@ -189,7 +215,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: false,
@@ -215,7 +243,9 @@ test.describe("rental booking product checkout flow", () => {
             adminPage,
             shopPage,
         }) => {
-            const product = await new ProductCreatePage(adminPage).createProduct({
+            const product = await new ProductCreatePage(
+                adminPage,
+            ).createProduct({
                 type: "booking",
                 bookingType: "rental",
                 availableEveryWeek: false,
@@ -235,7 +265,11 @@ test.describe("rental booking product checkout flow", () => {
             await loginAsCustomer(shopPage);
             await addAddress(shopPage);
             const checkout = new BookingProductCheckout(shopPage);
-            const id = await checkout.rentalCheckoutHourly(product.name, "10", false);
+            const id = await checkout.rentalCheckoutHourly(
+                product.name,
+                "10",
+                false,
+            );
             await checkout.expectCancellationNotAllowedOnOrder(id);
         });
     });

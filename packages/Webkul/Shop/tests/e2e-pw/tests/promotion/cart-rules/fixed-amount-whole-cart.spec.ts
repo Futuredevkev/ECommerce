@@ -66,9 +66,13 @@ test.beforeEach(async ({ adminPage }) => {
 
 test.afterEach(async ({ adminPage }) => {
     try {
-        await new RuleDeletePage(adminPage).deleteCartRulesIfPresent(createdRules);
+        await new RuleDeletePage(adminPage).deleteCartRulesIfPresent(
+            createdRules,
+        );
     } finally {
-        await new ProductListPage(adminPage).deleteProductsIfPresent([product.name]);
+        await new ProductListPage(adminPage).deleteProductsIfPresent([
+            product.name,
+        ]);
     }
 });
 

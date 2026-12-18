@@ -61,7 +61,9 @@ export class ProductReviewShopPage extends BasePage {
     }
 
     private get attachmentsInput() {
-        return this.reviewTabPanel.locator('input[type="file"][id$="_fileInput"]');
+        return this.reviewTabPanel.locator(
+            'input[type="file"][id$="_fileInput"]',
+        );
     }
 
     private async dismissCookieConsent(): Promise<void> {
@@ -130,10 +132,15 @@ export class ProductReviewShopPage extends BasePage {
         ).toBeVisible();
     }
 
-    async expectReviewHidden(productName: string, title: string): Promise<void> {
+    async expectReviewHidden(
+        productName: string,
+        title: string,
+    ): Promise<void> {
         await this.openProduct(productName);
         await this.openReviewsTab();
 
-        await expect(this.reviewTabPanel.getByText(title, { exact: true })).toHaveCount(0);
+        await expect(
+            this.reviewTabPanel.getByText(title, { exact: true }),
+        ).toHaveCount(0);
     }
 }

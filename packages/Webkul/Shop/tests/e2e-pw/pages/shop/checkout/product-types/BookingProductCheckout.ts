@@ -20,7 +20,9 @@ export class BookingProductCheckout extends CheckoutHelper {
             await this.goToNextFlatpickrMonth();
         }
 
-        throw new Error("No bookable date after today found in the next two years");
+        throw new Error(
+            "No bookable date after today found in the next two years",
+        );
     }
 
     private async rentalDateSelect(count: number, dateInput: Locator) {
@@ -56,7 +58,9 @@ export class BookingProductCheckout extends CheckoutHelper {
     }
 
     private cartDetailValue(label: string) {
-        return this.cartDetailLabel(label).locator("xpath=following-sibling::p[1]");
+        return this.cartDetailLabel(label).locator(
+            "xpath=following-sibling::p[1]",
+        );
     }
 
     private async expandCartSummaries() {
@@ -75,11 +79,19 @@ export class BookingProductCheckout extends CheckoutHelper {
         await this.expandCartSummaries();
 
         if (table) {
-            await expect(this.cartDetailValue("Charged Per")).toHaveText("Per Table");
-            await expect(this.cartDetailValue("Guest Limit Per Table")).toHaveText("2");
+            await expect(this.cartDetailValue("Charged Per")).toHaveText(
+                "Per Table",
+            );
+            await expect(
+                this.cartDetailValue("Guest Limit Per Table"),
+            ).toHaveText("2");
         } else {
-            await expect(this.cartDetailValue("Charged Per")).toHaveText("Per Guest");
-            await expect(this.cartDetailLabel("Guest Limit Per Table")).toHaveCount(0);
+            await expect(this.cartDetailValue("Charged Per")).toHaveText(
+                "Per Guest",
+            );
+            await expect(
+                this.cartDetailLabel("Guest Limit Per Table"),
+            ).toHaveCount(0);
         }
 
         await this.cartDismissButton.click();
@@ -114,7 +126,9 @@ export class BookingProductCheckout extends CheckoutHelper {
             await this.bookingSlotSelect.selectOption({ index: 1 });
             await this.bookingSlotSelect.dispatchEvent("change");
 
-            await expect(this.bookingSlotSelect).not.toHaveValue("", { timeout: 2000 });
+            await expect(this.bookingSlotSelect).not.toHaveValue("", {
+                timeout: 2000,
+            });
         }).toPass({ timeout: 30000 });
     }
 
@@ -131,7 +145,11 @@ export class BookingProductCheckout extends CheckoutHelper {
 
     async checkout(
         productName: string,
-        options: { hour?: string; tickets?: number; allowCancellation?: boolean } = {},
+        options: {
+            hour?: string;
+            tickets?: number;
+            allowCancellation?: boolean;
+        } = {},
     ): Promise<string> {
         await this.openProduct(productName);
 

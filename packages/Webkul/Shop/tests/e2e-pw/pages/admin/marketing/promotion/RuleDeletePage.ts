@@ -18,7 +18,9 @@ export class RuleDeletePage extends BasePage {
     }
 
     private get gridRows() {
-        return this.page.locator("div.row:not(.datagrid-head):not(:has(.shimmer))");
+        return this.page.locator(
+            "div.row:not(.datagrid-head):not(:has(.shimmer))",
+        );
     }
 
     private get agreeButton() {
@@ -46,7 +48,9 @@ export class RuleDeletePage extends BasePage {
 
         await Promise.all([
             this.page.waitForResponse((response) =>
-                decodeURIComponent(response.url()).replace(/\+/g, " ").includes(name),
+                decodeURIComponent(response.url())
+                    .replace(/\+/g, " ")
+                    .includes(name),
             ),
             this.searchInput.press("Enter"),
         ]);
@@ -84,7 +88,9 @@ export class RuleDeletePage extends BasePage {
 
                     expect((await deleted).ok()).toBe(true);
 
-                    await expect(this.page.getByText(successMessage)).toBeVisible();
+                    await expect(
+                        this.page.getByText(successMessage),
+                    ).toBeVisible();
                     await expect(this.row(name)).toHaveCount(0);
                 }
             } catch (error) {

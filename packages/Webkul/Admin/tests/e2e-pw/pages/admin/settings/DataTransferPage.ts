@@ -332,7 +332,9 @@ export class DataTransferPage extends BasePage {
 
         await this.confirmAgreeDialog();
 
-        await expect(this.page.getByText("Import deleted successfully.")).toBeVisible();
+        await expect(
+            this.page.getByText("Import deleted successfully."),
+        ).toBeVisible();
         await expect(this.gridRow(id)).toHaveCount(0);
     }
 

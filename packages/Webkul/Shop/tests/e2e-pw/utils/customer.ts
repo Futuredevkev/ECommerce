@@ -51,7 +51,9 @@ export async function register(
 
     await page.getByRole("button", { name: "Register" }).click();
 
-    await expect(page.getByText("Account created successfully").first()).toBeVisible();
+    await expect(
+        page.getByText("Account created successfully").first(),
+    ).toBeVisible();
 
     return credentials;
 }
@@ -66,7 +68,9 @@ export async function login(
     await expect(page).toHaveURL(/customer\/account\/profile/);
 }
 
-export async function loginAsCustomer(page: Page): Promise<CustomerCredentials> {
+export async function loginAsCustomer(
+    page: Page,
+): Promise<CustomerCredentials> {
     const credentials = await register(page);
 
     await login(page, credentials);

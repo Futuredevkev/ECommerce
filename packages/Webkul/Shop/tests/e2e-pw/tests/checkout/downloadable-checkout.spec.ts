@@ -37,7 +37,9 @@ test.describe("downloadable product checkout", () => {
         await loginAsCustomer(shopPage);
         await addAddress(shopPage);
 
-        const orderId = await new DownloadableProductCheckout(shopPage).checkout(productName);
+        const orderId = await new DownloadableProductCheckout(
+            shopPage,
+        ).checkout(productName);
 
         await new OrderPage(shopPage).expectOrderListed(orderId, "Pending");
     });

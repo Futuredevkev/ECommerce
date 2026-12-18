@@ -22,7 +22,8 @@ const FIELDS = {
     paymentDueDuration: "sales[invoice_settings][payment_terms][due_duration]",
     printInvoiceId: "sales[invoice_settings][pdf_print_outs][invoice_id]",
     printOrderId: "sales[invoice_settings][pdf_print_outs][order_id]",
-    remindersLimit: "sales[invoice_settings][invoice_reminders][reminders_limit]",
+    remindersLimit:
+        "sales[invoice_settings][invoice_reminders][reminders_limit]",
     remindersInterval:
         "sales[invoice_settings][invoice_reminders][interval_between_reminders]",
 } as const;
@@ -40,9 +41,15 @@ export class InvoiceSettingsConfigurationPage extends ConfigurationFormPage {
         await this.open();
 
         return {
-            invoiceNumberPrefix: await this.readText(FIELDS.invoiceNumberPrefix),
-            invoiceNumberLength: await this.readText(FIELDS.invoiceNumberLength),
-            invoiceNumberSuffix: await this.readText(FIELDS.invoiceNumberSuffix),
+            invoiceNumberPrefix: await this.readText(
+                FIELDS.invoiceNumberPrefix,
+            ),
+            invoiceNumberLength: await this.readText(
+                FIELDS.invoiceNumberLength,
+            ),
+            invoiceNumberSuffix: await this.readText(
+                FIELDS.invoiceNumberSuffix,
+            ),
             paymentDueDuration: await this.readText(FIELDS.paymentDueDuration),
             printInvoiceId: await this.readBoolean(FIELDS.printInvoiceId),
             printOrderId: await this.readBoolean(FIELDS.printOrderId),
@@ -73,7 +80,10 @@ export class InvoiceSettingsConfigurationPage extends ConfigurationFormPage {
         }
 
         if (settings.remindersInterval !== undefined) {
-            await this.setSelect(FIELDS.remindersInterval, settings.remindersInterval);
+            await this.setSelect(
+                FIELDS.remindersInterval,
+                settings.remindersInterval,
+            );
         }
 
         await this.save();

@@ -1,12 +1,20 @@
 import { notAnImage } from "@shared/media-files";
 import { test } from "../../../setup";
-import { CategoryPage, type CategoryData } from "../../../pages/admin/catalog/categories/CategoryPage";
+import {
+    CategoryPage,
+    type CategoryData,
+} from "../../../pages/admin/catalog/categories/CategoryPage";
 import {
     DesignConfigurationPage,
     type DesignSettings,
 } from "../../../pages/admin/configuration/general/DesignConfigurationPage";
 import { StorefrontMenuPage } from "../../../pages/shop/StorefrontMenuPage";
-import { generateName, generateSlug, getImageFile, uniqueStamp } from "../../../utils/faker";
+import {
+    generateName,
+    generateSlug,
+    getImageFile,
+    uniqueStamp,
+} from "../../../utils/faker";
 
 function buildCategory(): CategoryData {
     return {
@@ -59,7 +67,9 @@ test.describe("design configuration", () => {
 
             await designConfig.attemptUploadMedia(field, notAnImage());
 
-            await designConfig.expectMediaRefused(`The ${label} field must be a file of type`);
+            await designConfig.expectMediaRefused(
+                `The ${label} field must be a file of type`,
+            );
             await designConfig.expectMediaAbsent(field);
         });
     }
@@ -86,7 +96,9 @@ test.describe("design configuration", () => {
             await designConfig.applySettings({ categoryView: "sidebar" });
 
             await designConfig.expectSettings({ categoryView: "sidebar" });
-            await new StorefrontMenuPage(adminPage).expectSidebarMenuLists(category.name);
+            await new StorefrontMenuPage(adminPage).expectSidebarMenuLists(
+                category.name,
+            );
         });
 
         test("should show categories in the header when the default view is saved", async ({
@@ -96,7 +108,9 @@ test.describe("design configuration", () => {
             await designConfig.applySettings({ categoryView: "default" });
 
             await designConfig.expectSettings({ categoryView: "default" });
-            await new StorefrontMenuPage(adminPage).expectDefaultMenuLists(category.name);
+            await new StorefrontMenuPage(adminPage).expectDefaultMenuLists(
+                category.name,
+            );
         });
     });
 });

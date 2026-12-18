@@ -44,7 +44,10 @@ export class RmaStatusesPage extends DatagridPage {
     }
 
     async deleteStatusesIfPresent(titles: string[]): Promise<void> {
-        await this.deleteRowsIfPresent(titles, "RMA Status deleted successfully.");
+        await this.deleteRowsIfPresent(
+            titles,
+            "RMA Status deleted successfully.",
+        );
     }
 
     async expectStatusListed(title: string): Promise<void> {

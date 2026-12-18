@@ -141,7 +141,10 @@ test.describe("attribute management", () => {
 
         await attributePage.createAttribute(attribute);
 
-        await attributePage.expectColorSwatchesInEditForm(attribute.code, options);
+        await attributePage.expectColorSwatchesInEditForm(
+            attribute.code,
+            options,
+        );
     });
 
     test("should keep the image of each image swatch option after reload", async () => {
@@ -197,7 +200,9 @@ test.describe("attribute management", () => {
     test("should reject an attribute without an admin name and code", async () => {
         await attributePage.submitEmptyCreateForm();
 
-        await attributePage.expectValidationError("The Admin field is required");
+        await attributePage.expectValidationError(
+            "The Admin field is required",
+        );
         await attributePage.expectValidationError(
             "The Attribute Code field is required",
         );
@@ -230,7 +235,11 @@ test.describe("attribute management", () => {
         await attributePage.createAttribute(attribute);
         await attributePage.renameAttribute(attribute.code, newName);
 
-        await attributePage.expectAttributeListed(attribute.code, newName, "text");
+        await attributePage.expectAttributeListed(
+            attribute.code,
+            newName,
+            "text",
+        );
         await attributePage.expectAdminNameInEditForm(attribute.code, newName);
     });
 
@@ -254,7 +263,9 @@ test.describe("attribute management", () => {
     test("should refuse to delete a system attribute", async () => {
         await attributePage.attemptDeleteAttribute("sku");
 
-        await attributePage.expectErrorMessage("Can not delete system Attribute");
+        await attributePage.expectErrorMessage(
+            "Can not delete system Attribute",
+        );
         await attributePage.expectSystemAttributeListed("sku");
     });
 

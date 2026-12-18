@@ -12,7 +12,8 @@ import { setConfigSwitch } from "../utils/admin";
 
 const PRICE = 149;
 const CHECKOUT_CONFIG_PATH = "admin/configuration/sales/checkout";
-const GUEST_CHECKOUT_FIELD = "sales[checkout][shopping_cart][allow_guest_checkout]";
+const GUEST_CHECKOUT_FIELD =
+    "sales[checkout][shopping_cart][allow_guest_checkout]";
 
 function buildSimpleProduct(): BaseProduct {
     return {
@@ -111,7 +112,10 @@ test.describe("buy now", () => {
             await auth.fillSignInForm(credentials.email, credentials.password);
             await auth.submitSignInForm();
 
-            await checkoutHelper.expectCheckoutSummaryShowsOnly(buyNowProduct, basketProduct);
+            await checkoutHelper.expectCheckoutSummaryShowsOnly(
+                buyNowProduct,
+                basketProduct,
+            );
         } finally {
             await setConfigSwitch(
                 adminPage,

@@ -34,7 +34,9 @@ test.describe("product sorting", () => {
     });
 
     test.afterEach(async () => {
-        await productListPage.deleteProductsIfPresent(products.map((p) => p.name));
+        await productListPage.deleteProductsIfPresent(
+            products.map((p) => p.name),
+        );
     });
 
     test("should sort products from a to z", async ({ shopPage }) => {
@@ -43,9 +45,13 @@ test.describe("product sorting", () => {
         await searchPage.search(prefix);
         await searchPage.sortBy("From A-Z");
 
-        await expect.poll(() => searchPage.readProductNames()).toEqual(
-            [...products.map((p) => p.name)].sort((a, b) => a.localeCompare(b)),
-        );
+        await expect
+            .poll(() => searchPage.readProductNames())
+            .toEqual(
+                [...products.map((p) => p.name)].sort((a, b) =>
+                    a.localeCompare(b),
+                ),
+            );
     });
 
     test("should sort products from z to a", async ({ shopPage }) => {
@@ -54,20 +60,26 @@ test.describe("product sorting", () => {
         await searchPage.search(prefix);
         await searchPage.sortBy("From Z-A");
 
-        await expect.poll(() => searchPage.readProductNames()).toEqual(
-            [...products.map((p) => p.name)].sort((a, b) => b.localeCompare(a)),
-        );
+        await expect
+            .poll(() => searchPage.readProductNames())
+            .toEqual(
+                [...products.map((p) => p.name)].sort((a, b) =>
+                    b.localeCompare(a),
+                ),
+            );
     });
 
-    test("should sort the most expensive product first", async ({ shopPage }) => {
+    test("should sort the most expensive product first", async ({
+        shopPage,
+    }) => {
         const searchPage = new SearchPage(shopPage);
 
         await searchPage.search(prefix);
         await searchPage.sortBy("Expensive First");
 
-        await expect.poll(() => searchPage.readProductPrices()).toEqual(
-            [...products.map((p) => p.price)].sort((a, b) => b - a),
-        );
+        await expect
+            .poll(() => searchPage.readProductPrices())
+            .toEqual([...products.map((p) => p.price)].sort((a, b) => b - a));
     });
 
     test("should sort the cheapest product first", async ({ shopPage }) => {
@@ -76,8 +88,8 @@ test.describe("product sorting", () => {
         await searchPage.search(prefix);
         await searchPage.sortBy("Cheapest First");
 
-        await expect.poll(() => searchPage.readProductPrices()).toEqual(
-            [...products.map((p) => p.price)].sort((a, b) => a - b),
-        );
+        await expect
+            .poll(() => searchPage.readProductPrices())
+            .toEqual([...products.map((p) => p.price)].sort((a, b) => a - b));
     });
 });

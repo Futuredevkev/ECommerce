@@ -63,7 +63,9 @@ export class RichSnippetsConfigurationPage extends ConfigurationFormPage {
         await this.save();
     }
 
-    async expectSettings(settings: Partial<RichSnippetSettings>): Promise<void> {
+    async expectSettings(
+        settings: Partial<RichSnippetSettings>,
+    ): Promise<void> {
         await this.open();
 
         for (const option of PRODUCT_RICH_SNIPPET_OPTIONS) {

@@ -33,7 +33,9 @@ export class ProductEditPage extends BasePage {
     private advancedSelectOption(code: string, label: string) {
         return this.advancedSelectField(code)
             .locator("div.max-h-60 > div")
-            .filter({ hasText: new RegExp(`^\\s*${escapeRegExp(label)}\\s*$`) });
+            .filter({
+                hasText: new RegExp(`^\\s*${escapeRegExp(label)}\\s*$`),
+            });
     }
 
     private categoryLabel(name: string) {
@@ -95,7 +97,9 @@ export class ProductEditPage extends BasePage {
     }
 
     async setToggle(name: string, enabled: boolean): Promise<void> {
-        const input = this.page.locator(`input[type="checkbox"][name="${name}"]`);
+        const input = this.page.locator(
+            `input[type="checkbox"][name="${name}"]`,
+        );
 
         if ((await input.isChecked()) !== enabled) {
             await this.page.locator(`label[for="${name}"]`).click();
@@ -107,6 +111,8 @@ export class ProductEditPage extends BasePage {
     async save(): Promise<void> {
         await this.saveButton.click();
 
-        await expect(this.page.getByText("Product updated successfully")).toBeVisible();
+        await expect(
+            this.page.getByText("Product updated successfully"),
+        ).toBeVisible();
     }
 }

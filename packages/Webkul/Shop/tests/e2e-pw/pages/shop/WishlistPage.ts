@@ -47,7 +47,10 @@ export class WishlistPage extends BasePage {
         const card = this.productCard(productName);
 
         await card.hover();
-        await card.getByLabel("Add To Wishlist").filter({ visible: true }).click();
+        await card
+            .getByLabel("Add To Wishlist")
+            .filter({ visible: true })
+            .click();
 
         await expect(
             this.page.getByText("Item Successfully Added To Wishlist").first(),
@@ -60,10 +63,15 @@ export class WishlistPage extends BasePage {
         const card = this.productCard(productName);
 
         await card.hover();
-        await card.getByLabel("Add To Wishlist").filter({ visible: true }).click();
+        await card
+            .getByLabel("Add To Wishlist")
+            .filter({ visible: true })
+            .click();
 
         await expect(
-            this.page.getByText("Item Successfully Removed From Wishlist").first(),
+            this.page
+                .getByText("Item Successfully Removed From Wishlist")
+                .first(),
         ).toBeVisible();
     }
 
@@ -79,7 +87,10 @@ export class WishlistPage extends BasePage {
         await item.getByLabel("Increase Quantity").click();
 
         await expect(
-            item.getByLabel("Increase Quantity").locator("xpath=..").locator("p"),
+            item
+                .getByLabel("Increase Quantity")
+                .locator("xpath=..")
+                .locator("p"),
         ).toHaveText("2");
     }
 
@@ -88,7 +99,9 @@ export class WishlistPage extends BasePage {
         await this.agreeButton.click();
 
         await expect(
-            this.page.getByText("Item Successfully Removed From Wishlist").first(),
+            this.page
+                .getByText("Item Successfully Removed From Wishlist")
+                .first(),
         ).toBeVisible();
     }
 
@@ -99,7 +112,9 @@ export class WishlistPage extends BasePage {
         await this.agreeButton.click();
 
         await expect(
-            this.page.getByText("Item Successfully Removed From Wishlist").first(),
+            this.page
+                .getByText("Item Successfully Removed From Wishlist")
+                .first(),
         ).toBeVisible();
     }
 
@@ -118,7 +133,9 @@ export class WishlistPage extends BasePage {
         await this.agreeButton.click();
 
         await expect(
-            this.page.getByText("Item Successfully Removed From Wishlist").first(),
+            this.page
+                .getByText("Item Successfully Removed From Wishlist")
+                .first(),
         ).toBeVisible();
     }
 
@@ -130,13 +147,18 @@ export class WishlistPage extends BasePage {
         await expect(this.wishlistItem(productName)).toHaveCount(0);
     }
 
-    async expectBinOffered(productName: string, offered: boolean): Promise<void> {
+    async expectBinOffered(
+        productName: string,
+        offered: boolean,
+    ): Promise<void> {
         await expect(
             this.wishlistItem(productName).getByLabel("Remove Item"),
         ).toHaveCount(offered ? 1 : 0);
     }
 
     async expectEmpty(): Promise<void> {
-        await expect(this.page.locator("div.mt-8.flex.flex-wrap")).toHaveCount(0);
+        await expect(this.page.locator("div.mt-8.flex.flex-wrap")).toHaveCount(
+            0,
+        );
     }
 }

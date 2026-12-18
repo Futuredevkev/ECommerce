@@ -11,7 +11,11 @@ import {
     EventsPage,
     type EventData,
 } from "../../pages/admin/marketing/communications/EventsPage";
-import { generateDescription, generateName, uniqueStamp } from "../../utils/faker";
+import {
+    generateDescription,
+    generateName,
+    uniqueStamp,
+} from "../../utils/faker";
 
 function buildTemplate(): EmailTemplateData {
     return {
@@ -54,7 +58,9 @@ test.describe("communication management", () => {
         test("should reject an email template without a name", async () => {
             await templatesPage.submitEmptyCreateForm();
 
-            await templatesPage.expectValidationError("The Name field is required");
+            await templatesPage.expectValidationError(
+                "The Name field is required",
+            );
             await templatesPage.expectStillOnCreateForm();
         });
 
@@ -110,8 +116,12 @@ test.describe("communication management", () => {
         test("should reject an event without its required fields", async () => {
             await eventsPage.submitEmptyCreateForm();
 
-            await eventsPage.expectValidationError("The Name field is required");
-            await eventsPage.expectValidationError("The Date field is required");
+            await eventsPage.expectValidationError(
+                "The Name field is required",
+            );
+            await eventsPage.expectValidationError(
+                "The Date field is required",
+            );
         });
 
         test("should rename an event and keep the new name after reload", async () => {
@@ -166,7 +176,9 @@ test.describe("communication management", () => {
                 await campaignsPage.deleteCampaignsIfPresent(created);
             } finally {
                 try {
-                    await templatesPage.deleteTemplatesIfPresent([template.name]);
+                    await templatesPage.deleteTemplatesIfPresent([
+                        template.name,
+                    ]);
                 } finally {
                     await eventsPage.deleteEventsIfPresent([event.name]);
                 }
@@ -188,14 +200,21 @@ test.describe("communication management", () => {
 
             await campaignsPage.createCampaign(campaign);
 
-            await campaignsPage.expectCampaignListed(campaign.name, campaign.subject);
+            await campaignsPage.expectCampaignListed(
+                campaign.name,
+                campaign.subject,
+            );
         });
 
         test("should reject a campaign without its required fields", async () => {
             await campaignsPage.submitEmptyCreateForm();
 
-            await campaignsPage.expectValidationError("The Name field is required");
-            await campaignsPage.expectValidationError("The Subject field is required");
+            await campaignsPage.expectValidationError(
+                "The Name field is required",
+            );
+            await campaignsPage.expectValidationError(
+                "The Subject field is required",
+            );
             await campaignsPage.expectStillOnCreateForm();
         });
 

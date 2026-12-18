@@ -71,12 +71,18 @@ export class RmaCreatePage extends BasePage {
 
         await expect(this.orderRow(orderId)).toHaveCount(1);
 
-        await this.orderRow(orderId).locator("a.icon-edit").filter({ visible: true }).click();
+        await this.orderRow(orderId)
+            .locator("a.icon-edit")
+            .filter({ visible: true })
+            .click();
 
         await expect(this.itemCheckbox).toBeVisible();
     }
 
-    private async fillRequest(orderId: string, quantity: string): Promise<void> {
+    private async fillRequest(
+        orderId: string,
+        quantity: string,
+    ): Promise<void> {
         await this.openRequestForm(orderId);
         await this.itemCheckbox.check();
         await this.resolutionSelect.selectOption("return");

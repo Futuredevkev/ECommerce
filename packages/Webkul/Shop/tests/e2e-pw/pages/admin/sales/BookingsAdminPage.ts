@@ -48,7 +48,9 @@ export class BookingsAdminPage extends BasePage {
     }
 
     private get cancelOrderAction() {
-        return this.page.locator("div.transparent-button:has(span.icon-cancel)");
+        return this.page.locator(
+            "div.transparent-button:has(span.icon-cancel)",
+        );
     }
 
     private get refundButton() {
@@ -122,11 +124,15 @@ export class BookingsAdminPage extends BasePage {
     }
 
     private async openBookingsCalendar(): Promise<void> {
-        await this.waitForCalendarSettled(() => this.visit("admin/sales/bookings"));
+        await this.waitForCalendarSettled(() =>
+            this.visit("admin/sales/bookings"),
+        );
     }
 
     private async goToNextCalendarPage(): Promise<void> {
-        await this.waitForCalendarSettled(() => this.calendarNextButton.click());
+        await this.waitForCalendarSettled(() =>
+            this.calendarNextButton.click(),
+        );
     }
 
     private async openSlotDialog(slotGraph: Locator): Promise<void> {
@@ -173,7 +179,10 @@ export class BookingsAdminPage extends BasePage {
         orderId: string,
     ): Promise<Locator> {
         for (let week = 0; week < 7; week++) {
-            const slotGraph = await this.openDialogForOrder(candidates(), orderId);
+            const slotGraph = await this.openDialogForOrder(
+                candidates(),
+                orderId,
+            );
 
             if (slotGraph) {
                 return slotGraph;
@@ -229,8 +238,12 @@ export class BookingsAdminPage extends BasePage {
         );
 
         await expect(this.slotGraphTime(slotGraph)).toHaveText(slotTime);
-        await expect(this.bookingDetailValue("Booking From")).toContainText("10:35 AM");
-        await expect(this.bookingDetailValue("Booking Till")).toContainText("11:20 AM");
+        await expect(this.bookingDetailValue("Booking From")).toContainText(
+            "10:35 AM",
+        );
+        await expect(this.bookingDetailValue("Booking Till")).toContainText(
+            "11:20 AM",
+        );
         await expect(this.bookingCustomerName).toContainText(customerName);
 
         await this.closeSlotDialog();
@@ -250,12 +263,12 @@ export class BookingsAdminPage extends BasePage {
             orderId,
         );
 
-        await expect(this.bookingDetailValue(/^(Booking|Event) From$/)).toContainText(
-            "12:00 PM",
-        );
-        await expect(this.bookingDetailValue(/^(Booking|Event) Till$/)).toContainText(
-            "12:00 PM",
-        );
+        await expect(
+            this.bookingDetailValue(/^(Booking|Event) From$/),
+        ).toContainText("12:00 PM");
+        await expect(
+            this.bookingDetailValue(/^(Booking|Event) Till$/),
+        ).toContainText("12:00 PM");
         await expect(this.bookingCustomerName).toContainText(customerName);
 
         await this.closeSlotDialog();

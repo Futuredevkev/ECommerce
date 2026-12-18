@@ -116,7 +116,9 @@ test.describe("mixed product type checkout", () => {
             await loginAsCustomer(shopPage);
             await addAddress(shopPage);
 
-            const orderId = await new MultipleCheckout(shopPage).checkout(items);
+            const orderId = await new MultipleCheckout(shopPage).checkout(
+                items,
+            );
 
             await new OrderPage(shopPage).expectOrderListed(orderId, "Pending");
         });

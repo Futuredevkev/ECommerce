@@ -2,10 +2,7 @@ import { type Page } from "@playwright/test";
 import { ConfigurationFormPage } from "../ConfigurationFormPage";
 
 export type EmailNotification =
-    | "registration"
-    | "new_order"
-    | "new_invoice"
-    | "new_order_mail_to_admin";
+    "registration" | "new_order" | "new_invoice" | "new_order_mail_to_admin";
 
 export class EmailNotificationsPage extends ConfigurationFormPage {
     constructor(page: Page) {

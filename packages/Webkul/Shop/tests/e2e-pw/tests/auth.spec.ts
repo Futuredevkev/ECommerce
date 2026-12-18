@@ -11,9 +11,14 @@ test.describe("customer authentication", () => {
         const credentials = buildCustomerCredentials();
 
         await authPage.register(credentials);
-        await authPage.attemptRegister({ ...buildCustomerCredentials(), email: credentials.email });
+        await authPage.attemptRegister({
+            ...buildCustomerCredentials(),
+            email: credentials.email,
+        });
 
-        await authPage.expectRegistrationRefused("The email has already been taken.");
+        await authPage.expectRegistrationRefused(
+            "The email has already been taken.",
+        );
     });
 
     test("should refuse to register when the passwords do not match", async ({
@@ -22,7 +27,10 @@ test.describe("customer authentication", () => {
         const authPage = new AuthPage(shopPage);
         const credentials = buildCustomerCredentials();
 
-        await authPage.attemptRegister(credentials, `${credentials.password}-other`);
+        await authPage.attemptRegister(
+            credentials,
+            `${credentials.password}-other`,
+        );
 
         await authPage.expectRegistrationRefused(
             "The Password field confirmation does not match",
@@ -40,7 +48,9 @@ test.describe("customer authentication", () => {
         await authPage.register(credentials);
         await authPage.login(credentials);
 
-        await authPage.expectSignedIn(`${credentials.firstName} ${credentials.lastName}`);
+        await authPage.expectSignedIn(
+            `${credentials.firstName} ${credentials.lastName}`,
+        );
     });
 
     test("should refuse a wrong password", async ({ shopPage }) => {
@@ -92,7 +102,9 @@ test.describe("customer authentication", () => {
         await authPage.submitSignInForm();
 
         await authPage.expectLoginAccepted();
-        await authPage.expectSignedIn(`${credentials.firstName} ${credentials.lastName}`);
+        await authPage.expectSignedIn(
+            `${credentials.firstName} ${credentials.lastName}`,
+        );
     });
 
     test("should send a password reset link to a registered email", async ({

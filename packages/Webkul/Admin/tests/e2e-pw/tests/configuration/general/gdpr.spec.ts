@@ -56,7 +56,10 @@ test.describe("gdpr configuration", () => {
         await shop.expectNoRegistrationAgreement();
     });
 
-    for (const position of ["bottom-left", "bottom-right"] as CookieNoticePosition[]) {
+    for (const position of [
+        "bottom-left",
+        "bottom-right",
+    ] as CookieNoticePosition[]) {
         test(`should place the cookie notice at the ${position}`, async ({
             shopPage,
         }) => {

@@ -54,7 +54,10 @@ export class RmaRulesPage extends DatagridPage {
     }
 
     async deleteRulesIfPresent(names: string[]): Promise<void> {
-        await this.deleteRowsIfPresent(names, "RMA Rules deleted successfully.");
+        await this.deleteRowsIfPresent(
+            names,
+            "RMA Rules deleted successfully.",
+        );
     }
 
     async expectRuleListed(name: string, returnPeriod: string): Promise<void> {

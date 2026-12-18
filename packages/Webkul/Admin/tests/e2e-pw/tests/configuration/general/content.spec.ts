@@ -43,7 +43,11 @@ test.describe("content configuration", () => {
         await currenciesPage.createCurrency(currency);
 
         try {
-            await channelsPage.setChannelCurrency(DEFAULT_CHANNEL, currency.name, true);
+            await channelsPage.setChannelCurrency(
+                DEFAULT_CHANNEL,
+                currency.name,
+                true,
+            );
 
             await configPage.applySettings(changed);
 
@@ -53,7 +57,11 @@ test.describe("content configuration", () => {
                 changed.redirectionTitle,
             );
         } finally {
-            await channelsPage.setChannelCurrency(DEFAULT_CHANNEL, currency.name, false);
+            await channelsPage.setChannelCurrency(
+                DEFAULT_CHANNEL,
+                currency.name,
+                false,
+            );
             await currenciesPage.deleteCurrenciesIfPresent([currency.name]);
         }
     });

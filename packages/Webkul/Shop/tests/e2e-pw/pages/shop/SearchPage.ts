@@ -26,7 +26,10 @@ export class SearchPage extends BasePage {
     }
 
     private get resultsHeading() {
-        return this.page.getByRole("heading", { level: 2, name: /These are results for/ });
+        return this.page.getByRole("heading", {
+            level: 2,
+            name: /These are results for/,
+        });
     }
 
     private get pageContent() {
@@ -81,8 +84,8 @@ export class SearchPage extends BasePage {
         await Promise.all([
             this.page.waitForResponse(
                 (response) =>
-                    response.url().includes("/api/products")
-                    && response.url().includes(term),
+                    response.url().includes("/api/products") &&
+                    response.url().includes(term),
             ),
             this.searchInput.press("Enter"),
         ]);
@@ -102,9 +105,9 @@ export class SearchPage extends BasePage {
     }
 
     async readProductNames(): Promise<string[]> {
-        return (await this.productCards.locator("p.wrap-anywhere").allInnerTexts()).map(
-            (text) => text.trim(),
-        );
+        return (
+            await this.productCards.locator("p.wrap-anywhere").allInnerTexts()
+        ).map((text) => text.trim());
     }
 
     async readProductPrices(): Promise<number[]> {

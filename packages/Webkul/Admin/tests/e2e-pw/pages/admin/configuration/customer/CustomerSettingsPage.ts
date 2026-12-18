@@ -2,11 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { ConfigurationFormPage } from "../ConfigurationFormPage";
 
 export type SocialLoginProvider =
-    | "github"
-    | "linkedin"
-    | "google"
-    | "twitter"
-    | "facebook";
+    "github" | "linkedin" | "google" | "twitter" | "facebook";
 
 export const SOCIAL_LOGIN_PROVIDERS: SocialLoginProvider[] = [
     "github",
@@ -28,8 +24,10 @@ export interface CustomerSettings {
 const FIELDS = {
     wishlist: "customer[settings][wishlist][wishlist_option]",
     loginRedirect: "customer[settings][login_options][redirected_to_page]",
-    defaultGroup: "customer[settings][create_new_account_options][default_group]",
-    newsletterSignup: "customer[settings][create_new_account_options][news_letter]",
+    defaultGroup:
+        "customer[settings][create_new_account_options][default_group]",
+    newsletterSignup:
+        "customer[settings][create_new_account_options][news_letter]",
     newsletterSubscription: "customer[settings][newsletter][subscription]",
 } as const;
 
@@ -91,7 +89,10 @@ export class CustomerSettingsPage extends ConfigurationFormPage {
         }
 
         if (settings.newsletterSignup !== undefined) {
-            await this.setBoolean(FIELDS.newsletterSignup, settings.newsletterSignup);
+            await this.setBoolean(
+                FIELDS.newsletterSignup,
+                settings.newsletterSignup,
+            );
         }
 
         if (settings.newsletterSubscription !== undefined) {
@@ -120,7 +121,10 @@ export class CustomerSettingsPage extends ConfigurationFormPage {
         }
 
         if (settings.loginRedirect !== undefined) {
-            await this.expectSelect(FIELDS.loginRedirect, settings.loginRedirect);
+            await this.expectSelect(
+                FIELDS.loginRedirect,
+                settings.loginRedirect,
+            );
         }
 
         if (settings.defaultGroup !== undefined) {
@@ -145,7 +149,10 @@ export class CustomerSettingsPage extends ConfigurationFormPage {
             const enabled = settings.socialLogin?.[provider];
 
             if (enabled !== undefined) {
-                await this.expectBoolean(this.socialLoginField(provider), enabled);
+                await this.expectBoolean(
+                    this.socialLoginField(provider),
+                    enabled,
+                );
             }
         }
     }
@@ -156,7 +163,9 @@ export class CustomerSettingsPage extends ConfigurationFormPage {
     ): Promise<void> {
         await this.visit("customer/login");
 
-        await expect(this.page.getByRole("button", { name: "Sign In" })).toBeVisible();
+        await expect(
+            this.page.getByRole("button", { name: "Sign In" }),
+        ).toBeVisible();
         await expect(this.storefrontSocialLoginLink(provider)).toHaveCount(
             offered ? 1 : 0,
         );

@@ -4,10 +4,7 @@ import type { MediaFile } from "@shared/media-files";
 import { escapeRegExp } from "@shared/regex";
 
 export type RmaStatus =
-    | "Pending Review"
-    | "Approved"
-    | "Refunded"
-    | "Request Declined";
+    "Pending Review" | "Approved" | "Refunded" | "Request Declined";
 
 export class RmaManagePage extends DatagridPage {
     constructor(page: Page) {
@@ -63,7 +60,9 @@ export class RmaManagePage extends DatagridPage {
     }
 
     private get newRequestQuantityInput() {
-        return this.page.locator('input[name="rma_qty"]').filter({ visible: true });
+        return this.page
+            .locator('input[name="rma_qty"]')
+            .filter({ visible: true });
     }
 
     private get newRequestPackageSelect() {
@@ -95,7 +94,9 @@ export class RmaManagePage extends DatagridPage {
     async openRequestForOrder(orderIncrementId: string): Promise<void> {
         await this.openGrid();
         await this.searchFor(orderIncrementId);
-        await this.requestRow(orderIncrementId).locator("span.icon-view").click();
+        await this.requestRow(orderIncrementId)
+            .locator("span.icon-view")
+            .click();
         await this.waitForVueMount();
 
         await expect(this.page).toHaveURL(/sales\/rma\/requests\/view\/\d+/);
@@ -160,7 +161,9 @@ export class RmaManagePage extends DatagridPage {
             .getByRole("button", { name: "Refund Item" })
             .click();
 
-        await expect(this.statusBadge.filter({ hasText: "Refunded" })).toBeVisible();
+        await expect(
+            this.statusBadge.filter({ hasText: "Refunded" }),
+        ).toBeVisible();
     }
 
     async expectStatus(status: RmaStatus): Promise<void> {
@@ -192,7 +195,9 @@ export class RmaManagePage extends DatagridPage {
         message: string,
         attachmentName: string,
     ): Promise<void> {
-        await expect(this.page.getByText(message, { exact: true })).toBeVisible();
+        await expect(
+            this.page.getByText(message, { exact: true }),
+        ).toBeVisible();
         await expect(this.page.getByText(attachmentName)).toBeVisible();
     }
 

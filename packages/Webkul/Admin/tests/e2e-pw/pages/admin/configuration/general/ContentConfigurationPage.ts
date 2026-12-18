@@ -52,7 +52,9 @@ export class ContentConfigurationPage extends ConfigurationFormPage {
             }
         }
 
-        for (const key of Object.keys(TEXT_AREAS) as (keyof typeof TEXT_AREAS)[]) {
+        for (const key of Object.keys(
+            TEXT_AREAS,
+        ) as (keyof typeof TEXT_AREAS)[]) {
             const value = settings[key];
 
             if (value !== undefined) {
@@ -74,7 +76,9 @@ export class ContentConfigurationPage extends ConfigurationFormPage {
             }
         }
 
-        for (const key of Object.keys(TEXT_AREAS) as (keyof typeof TEXT_AREAS)[]) {
+        for (const key of Object.keys(
+            TEXT_AREAS,
+        ) as (keyof typeof TEXT_AREAS)[]) {
             const value = settings[key];
 
             if (value !== undefined) {

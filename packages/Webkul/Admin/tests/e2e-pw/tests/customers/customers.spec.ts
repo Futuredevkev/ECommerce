@@ -78,8 +78,12 @@ test.describe("customer management", () => {
         await customersPage.expectValidationError(
             "The Last Name field is required",
         );
-        await customersPage.expectValidationError("The Email field is required");
-        await customersPage.expectValidationError("The Gender field is required");
+        await customersPage.expectValidationError(
+            "The Email field is required",
+        );
+        await customersPage.expectValidationError(
+            "The Gender field is required",
+        );
     });
 
     test("should reject a customer whose email is already registered", async () => {
@@ -153,7 +157,10 @@ test.describe("customer management", () => {
     test("should mark a customer address as the default one", async () => {
         const customer = buildCustomer();
         const first = buildAddress();
-        const second = { ...buildAddress(), street: `${uniqueStamp()} Sector 15` };
+        const second = {
+            ...buildAddress(),
+            street: `${uniqueStamp()} Sector 15`,
+        };
         created.push(customer.email);
 
         await customersPage.createCustomer(customer);
@@ -170,7 +177,10 @@ test.describe("customer management", () => {
     test("should delete a customer address", async () => {
         const customer = buildCustomer();
         const address = buildAddress();
-        const untouched = { ...buildAddress(), street: `${uniqueStamp()} Sector 15` };
+        const untouched = {
+            ...buildAddress(),
+            street: `${uniqueStamp()} Sector 15`,
+        };
         created.push(customer.email);
 
         await customersPage.createCustomer(customer);

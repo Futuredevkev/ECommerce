@@ -53,7 +53,10 @@ async function verifyBuyXGetYAtCheckout(
     discountAmount: number,
     qty: number,
 ) {
-    const subtotal = await ruleApplyPage.addSavedProductToCart(product.name, qty);
+    const subtotal = await ruleApplyPage.addSavedProductToCart(
+        product.name,
+        qty,
+    );
     const unitPrice = subtotal / qty;
     const freeQty = calculateFreeQty(qty, discountStep, discountAmount);
     const expectedGrandTotal = Math.max(subtotal - freeQty * unitPrice, 0);
@@ -135,16 +138,24 @@ test.beforeEach(async ({ adminPage }) => {
 
 test.afterEach(async ({ adminPage }) => {
     try {
-        await new RuleDeletePage(adminPage).deleteCartRulesIfPresent(createdRules);
+        await new RuleDeletePage(adminPage).deleteCartRulesIfPresent(
+            createdRules,
+        );
     } finally {
-        await new ProductListPage(adminPage).deleteProductsIfPresent([product.name]);
+        await new ProductListPage(adminPage).deleteProductsIfPresent([
+            product.name,
+        ]);
     }
 });
 
 test.describe("buy x get y free cart rules", () => {
     for (const { desc, step, amount, qty } of cases) {
         test(desc, async ({ adminPage, shopPage }) => {
-            const couponCode = await createBuyXGetYRule(adminPage, step, amount);
+            const couponCode = await createBuyXGetYRule(
+                adminPage,
+                step,
+                amount,
+            );
 
             await verifyBuyXGetYAtCheckout(
                 new RuleApplyPage(shopPage),
