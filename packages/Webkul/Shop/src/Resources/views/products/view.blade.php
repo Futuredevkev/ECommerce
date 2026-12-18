@@ -300,7 +300,9 @@
 
                             <!-- Details -->
                             <div class="relative max-w-147.5 max-1180:w-full max-1180:max-w-full max-1180:px-5 max-sm:px-4">
+                                <div data-product-details style="display:contents">
                                 @foreach (app(\Webkul\Theme\Sections\NativeLayout::class)->current()['product_appearance']['order'] as $block)
+                                    <div data-product-detail="{{ $block }}" data-studio-root="detail-{{ $block }}" style="display:contents">
                                     @if ($block === 'title')
                                         {!! view_render_event('bagisto.shop.products.name.before', ['product' => $product]) !!}
 
@@ -387,7 +389,9 @@
 
                                         {!! view_render_event('bagisto.shop.products.short_description.after', ['product' => $product]) !!}
                                     @endif
+                                    </div>
                                 @endforeach
+                                </div>
 
                                 <x-shop::products.options-group :product-type="$product->type">
                                     @include('shop::products.view.types.simple')

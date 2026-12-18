@@ -206,8 +206,22 @@
                 },
 
                 mounted() {
-                    @if (request()->routeIs('shop.appearance.preview_screen'))
-                        this.cart = { is_guest: true, items: [], have_stockable_items: true, formatted_sub_total: '—', formatted_grand_total: '—' };
+                    @if (isset($previewCart))
+                        this.cart = @js($previewCart);
+                        this.shippingMethods = [{ rates: [{
+                            method: 'preview-shipping',
+                            method_title: @js(trans('shop::app.checkout.onepage.shipping.shipping-method')),
+                            method_description: 'Demo',
+                            base_formatted_price: this.cart.formatted_shipping_amount,
+                        }] }];
+                        this.paymentMethods = [{
+                            method: 'preview-payment',
+                            method_title: @js(trans('shop::app.checkout.onepage.payment.payment-method')),
+                            description: 'Demo',
+                            image: @js(bagisto_asset('images/thank-you.png')),
+                        }];
+                        this.currentStep = 'review';
+                        this.canPlaceOrder = true;
                     @else
                         this.getCart();
                     @endif

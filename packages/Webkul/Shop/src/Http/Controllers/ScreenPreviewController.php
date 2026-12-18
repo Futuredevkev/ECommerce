@@ -19,6 +19,26 @@ class ScreenPreviewController extends Controller
             404
         );
 
+        if ($screen === 'checkout/cart/modifiers') {
+            return view(PreviewStorefrontPage::SCREENS[$screen], [
+                'item' => (object) ['id' => 0, 'name' => trans('food::app.dishes'), 'additional' => []],
+                'groups' => collect([(object) [
+                    'id' => 1,
+                    'name' => trans('food::app.extras'),
+                    'minimum' => 0,
+                    'maximum' => 2,
+                    'choices' => [['id' => 1, 'label' => trans('food::app.extras'), 'active' => true, 'price' => 0]],
+                ]]),
+            ]);
+        }
+
+        if (in_array($screen, ['checkout/cart/items', 'checkout/onepage'], true)) {
+            return view('shop::'.PreviewStorefrontPage::SCREENS[$screen], [
+                'cart' => null,
+                'previewCart' => $this->previewCart(),
+            ]);
+        }
+
         $model = OrderProxy::modelClass();
         $order = (new $model)->forceFill([
             'id' => 0,
@@ -78,7 +98,41 @@ class ScreenPreviewController extends Controller
                 'subscribed_to_news_letter' => false,
             ],
             'reviews' => collect(),
-            'cart' => null,
         ]);
+    }
+
+    /**
+     * Supply a non-purchasable cart without fetching or modifying session items.
+     */
+    protected function previewCart(): array
+    {
+        $amount = core()->currency(10);
+        $name = trans('admin::storefront.area-product');
+
+        return [
+            'is_guest' => true,
+            'have_stockable_items' => true,
+            'items_count' => 1,
+            'items_qty' => 1,
+            'formatted_sub_total' => $amount,
+            'formatted_sub_total_incl_tax' => $amount,
+            'formatted_grand_total' => $amount,
+            'formatted_tax_total' => core()->currency(0),
+            'formatted_shipping_amount' => core()->currency(0),
+            'formatted_shipping_amount_incl_tax' => core()->currency(0),
+            'items' => [[
+                'id' => 0,
+                'name' => $name,
+                'product_url_key' => 'preview',
+                'base_image' => ['small_image_url' => bagisto_asset('images/thank-you.png'), 'alt' => $name],
+                'quantity' => 1,
+                'can_change_qty' => true,
+                'options' => [],
+                'formatted_price' => $amount,
+                'formatted_price_incl_tax' => $amount,
+                'formatted_total' => $amount,
+                'formatted_total_incl_tax' => $amount,
+            ]],
+        ];
     }
 }

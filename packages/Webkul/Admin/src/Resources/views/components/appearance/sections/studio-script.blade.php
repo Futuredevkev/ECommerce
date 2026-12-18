@@ -11,11 +11,34 @@
     }
     $studioLabels['base'] = $studioLabels['global'];
     $studioLabels['price'] = trans('shop::app.checkout.cart.index.price');
+    $studioLabels['element'] = $studioLabels['individual'];
+    $studioLabels['grid'] = trans('admin::storefront.grid');
+    $studioLabels['links'] = trans('admin::storefront.link');
+    $studioLabels['headings'] = $studioLabels['title'].' H2–H6';
+    $studioLabels['heading'] .= ' H1';
+    $studioLabels['options'] = trans('admin::app.catalog.attributes.create.options');
+    $studioLabels['align-items'] = trans('admin::storefront.alignment');
+    $previewPaths = \Webkul\Shop\Http\Middleware\PreviewStorefrontPage::PREVIEW_PATHS;
+    $studioLabels['product-name'] = trans('admin::storefront.area-product').' · '.$studioLabels['title'];
+    $studioLabels['product-total'] = trans('admin::storefront.area-product').' · '.$studioLabels['price'];
+    $studioLabels['product-description'] = trans('admin::storefront.description');
+    $studioLabels['card'] = trans('admin::storefront.product-cards');
+    $studioLabels['product-price'] = $studioLabels['price'];
+    $studioLabels['banner-title'] = $studioLabels['element-title'] ?? $studioLabels['title'];
+    $categoryUrl = route('shop.api.categories.tree');
+    $limits = product_toolbar()->getAvailableLimits()->filter(fn ($limit) => $limit <= 100)->values();
+    $productUrl = route('shop.api.products.index');
+    $studioLimit = \Webkul\Theme\Studio::LIMIT;
+    $studioTags = \Webkul\Theme\StudioTarget::TAGS;
+    $rootPattern = \Webkul\Theme\StudioTarget::ROOT_PATTERN;
+    $families = collect(\Webkul\Theme\StudioTarget::FAMILIES)->mapWithKeys(fn ($area) => ['@'.$area => \Webkul\Theme\SectionPlacement::label($area)]);
     $studioTypes = \Webkul\Theme\Studio::TYPES;
     $targets = \Webkul\Theme\Studio::TARGETS;
     $properties = collect([...$studioTypes, ...array_keys($targets)])->mapWithKeys(fn ($kind) => [$kind => \Webkul\Theme\Studio::allowed($kind)]);
 @endphp
 
+const studioRoot = new RegExp(@js($rootPattern));
+const studioTags = new Set(@js($studioTags));
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const uid = () => crypto.getRandomValues(new Uint32Array(3)).join('-');
 const studio = {
@@ -23,6 +46,21 @@ const studio = {
         return {
             studioOpen: false,
             studioWidth: null,
+            layerLimit: @js($studioLimit),
+            productLimits: @js($limits),
+            families: @js($families),
+            areaScope: '',
+            catalog: [],
+            elementSearch: '',
+            transient: null,
+            sectionId: null,
+            matchingTargets: [],
+            groupMode: false,
+            previewProducts: [],
+            previewCategories: [],
+            searchTimer: null,
+            searchRequest: 0,
+            catalogLoaded: false,
             studioError: '',
             selected: null,
             breakpoint: 'base',
@@ -43,28 +81,89 @@ const studio = {
         },
 
         layer() {
-            return this.layers.find((row) => row.id === this.selected);
+            return this.transient || this.layers.find((row) => row.id === this.selected);
+        },
+
+        visibleElements() {
+            const term = this.elementSearch.trim().toLocaleLowerCase();
+            return this.catalog.filter((item) => !term || item.label.toLocaleLowerCase().includes(term));
+        },
+
+        visibleLayers() {
+            return this.layers.filter((row) => ['*', this.currentPath, this.areaScope].includes(row.path));
         },
 
         parents() {
             return this.layers
                 .slice(0, this.layers.indexOf(this.layer))
-                .filter((row) => ['columns', 'box'].includes(row.type));
+                .filter((row) => this.visibleLayers.includes(row) && ['columns', 'box'].includes(row.type));
         },
 
         currentPath() {
-            return this.pagePreviewUrl
-                ? decodeURIComponent(new URL(this.pagePreviewUrl).pathname).replace(
-                      '/appearance-preview/screen/',
-                      '/',
-                  )
-                : '/';
+            if (!this.pagePreviewUrl) return '/';
+            const paths = @js($previewPaths);
+            const path = decodeURIComponent(new URL(this.pagePreviewUrl).pathname).replace(
+                /^\/(?:appearance-preview\/screen\/)?/,
+                '',
+            );
+            return '/' + (Object.hasOwn(paths, path) ? paths[path] : path);
         },
     },
 
     methods: {
         label(key) {
             return this.labels[key] || key;
+        },
+
+        pageLabel(path) {
+            if (path === '*') return this.labels.global;
+            if (Object.hasOwn(this.families, path)) return this.families[path];
+            return (
+                [...(this.$refs.studioPage?.options || [])].find((item) => item.value === path)?.label || path
+            );
+        },
+
+        elementLabel(layer) {
+            return this.catalog.find((item) => item.address === layer.address)?.label || layer.text;
+        },
+
+        async catalogPaths() {
+            if (this.catalogLoaded) return;
+            this.catalogLoaded = true;
+            const flatten = (rows) => rows.flatMap((row) => [row, ...flatten(row.children || [])]);
+            try {
+                const params = Object.fromEntries(
+                    new URL(this.previewUrl, window.location.origin).searchParams,
+                );
+                delete params.theme;
+                const { data } = await this.$axios.get(@js($categoryUrl), { params });
+                this.previewCategories = flatten(data.data).filter((row) => row.slug);
+            } catch (error) {
+                this.catalogLoaded = false;
+                this.flashError(error);
+            }
+        },
+
+        searchCatalog() {
+            clearTimeout(this.searchTimer);
+            const token = ++this.searchRequest;
+            this.catalogPaths();
+            this.searchTimer = setTimeout(async () => {
+                const params = Object.fromEntries(
+                    new URL(this.previewUrl, window.location.origin).searchParams,
+                );
+                delete params.theme;
+                params.query = this.pagePath.trim().replace(/^\/+/, '');
+                params.limit = 24;
+                params.suggest = 0;
+                try {
+                    const { data } = await this.$axios.get(@js($productUrl), { params });
+                    if (token === this.searchRequest)
+                        this.previewProducts = data.data.filter((row) => row.url_key);
+                } catch (error) {
+                    if (token === this.searchRequest) this.flashError(error);
+                }
+            }, 320);
         },
 
         async openStudio() {
@@ -93,6 +192,7 @@ const studio = {
                 this.past = [];
                 this.future = [];
                 this.studioOpen = true;
+                this.searchCatalog();
                 this.bindStudio();
                 this.versions = this.options.studio_versions || [];
             } catch (error) {
@@ -109,11 +209,13 @@ const studio = {
             this.studioOpen = false;
             this.selected = null;
             this.studioAbort?.abort();
+            this.transient = null;
+            this.catalog = [];
             this.reloadPreview();
         },
 
         normalize(rows) {
-            if (!Array.isArray(rows) || rows.length > 120) throw Error('JSON');
+            if (!Array.isArray(rows) || rows.length > this.layerLimit) throw Error('JSON');
 
             const seen = new Map();
 
@@ -126,7 +228,10 @@ const studio = {
                     typeof row.text !== 'string' ||
                     row.text.length > 2000 ||
                     typeof row.path !== 'string' ||
-                    !/^(?:\*|\/[\p{L}\p{N}\p{M}_/-]{0,254})$/u.test(row.path) ||
+                    (!/^(?:\*|\/[\p{L}\p{N}\p{M}_/-]{0,254})$/u.test(row.path) &&
+                        !Object.hasOwn(this.families, row.path)) ||
+                    (row.type === 'element' && !this.elementSelector(row.address)) ||
+                    (row.parent && Object.hasOwn(this.targets, row.type)) ||
                     typeof row.url !== 'string' ||
                     !this.validUrl(row.type, row.url) ||
                     (row.parent && !['columns', 'box'].includes(seen.get(row.parent)?.type))
@@ -139,6 +244,10 @@ const studio = {
                     parent: row.parent || '',
                     text: row.text,
                     type: row.type,
+                    category: Number.isSafeInteger(row.category) && row.category > 0 ? row.category : 0,
+                    limit: this.productLimits.includes(row.limit) ? row.limit : 0,
+                    filter: ['new', 'featured'].includes(row.filter) ? row.filter : '',
+                    address: row.type === 'element' ? row.address : null,
                     url: row.url,
                     locked: !!row.locked,
                     after: !!row.after,
@@ -217,6 +326,7 @@ const studio = {
                 }
 
                 this.studioError = '';
+                this.transient = null;
                 this.options.studio = clean;
                 this.queueDraft();
             } catch (error) {
@@ -247,6 +357,10 @@ const studio = {
         },
 
         patch(changes) {
+            if (this.transient) {
+                this.replaceLayers([...this.layers, { ...this.transient, ...changes }]);
+                return;
+            }
             this.replaceLayers(
                 this.layers.map((row) => (row.id === this.selected ? { ...row, ...changes } : row)),
             );
@@ -290,6 +404,10 @@ const studio = {
         },
 
         removeLayer() {
+            if (this.transient) {
+                this.pick(null);
+                return;
+            }
             this.replaceLayers(
                 this.layers
                     .filter((row) => row.id !== this.selected)
@@ -328,7 +446,8 @@ const studio = {
                 : this.layers;
 
             const versions = [{ name: name.slice(0, 80), layers: copy(rows) }, ...this.versions.slice(0, 11)];
-            while (versions.reduce((total, v) => total + v.layers.length, 0) > 480) versions.pop();
+            while (versions.reduce((total, v) => total + v.layers.length, 0) > this.layerLimit * 2)
+                versions.pop();
             this.versions = this.options.studio_versions = versions;
             this.queueDraft();
         },
@@ -346,7 +465,7 @@ const studio = {
         async importStudio(input) {
             try {
                 const file = input.files[0];
-                if (!file || file.size > 512000) throw Error('JSON');
+                if (!file || file.size > 8 * 1024 * 1024) throw Error('JSON');
 
                 const data = JSON.parse(await file.text());
                 if (data.version !== 1) throw Error('JSON');
@@ -359,13 +478,144 @@ const studio = {
             }
         },
 
-        pick(id) {
+        elementSelector(address) {
+            if (typeof address !== 'string' || address.length > 768) return null;
+            const [root, ...parts] = address.split('/');
+            if (!studioRoot.test(root) || parts.length > 48) return null;
+            let selector = root
+                .split('.')
+                .map((anchor) => '[data-studio-root="' + anchor + '"]')
+                .join(' ');
+            for (const part of parts) {
+                const match = /^([a-z0-9]+):([1-9][0-9]{0,3})$/.exec(part);
+                if (!match || !studioTags.has(match[1])) return null;
+                selector += ' > ' + match[1] + ':nth-of-type(' + match[2] + ')';
+            }
+            return selector;
+        },
+
+        addressOf(node) {
+            const parts = [];
+            while (node && parts.length <= 48) {
+                if (studioRoot.test(node.dataset.studioRoot || '')) {
+                    let root = node.dataset.studioRoot;
+                    if (/^(card|list)-/.test(root)) {
+                        const context = node.parentElement?.closest('[data-studio-root]')?.dataset.studioRoot;
+                        if (context && studioRoot.test(context + '.' + root)) root = context + '.' + root;
+                    }
+                    return [root, ...parts].join('/');
+                }
+                if (!studioTags.has(node.localName)) return null;
+                let index = 1;
+                for (let peer = node.previousElementSibling; peer; peer = peer.previousElementSibling) {
+                    if (peer.localName === node.localName) index++;
+                }
+                parts.unshift(node.localName + ':' + index);
+                node = node.parentElement;
+            }
+            return null;
+        },
+
+        describeNode(node) {
+            const text =
+                node.getAttribute('aria-label') ||
+                node.getAttribute('alt') ||
+                node.getAttribute('placeholder') ||
+                [...node.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim())?.textContent ||
+                node.getAttribute('name') ||
+                '';
+            const names = {
+                input: 'fields',
+                textarea: 'fields',
+                select: 'fields',
+                a: 'links',
+                button: 'button',
+                img: 'image',
+                div: 'box',
+                span: 'text',
+                p: 'text',
+                h1: 'title',
+                h2: 'title',
+                label: 'labels',
+            };
+            const name = this.label(names[node.localName] || node.localName);
+            return [name, text.trim().slice(0, 56)].filter(Boolean).join(' · ');
+        },
+
+        indexElements(doc) {
+            const elements = new Map();
+            for (const node of doc.querySelectorAll('#app [data-studio-root], #app [data-studio-root] *')) {
+                if (
+                    !studioTags.has(node.localName) ||
+                    node.closest('[data-layer]') ||
+                    !node.getClientRects().length
+                )
+                    continue;
+                const address = this.addressOf(node);
+                if (!address || elements.has(address)) continue;
+                elements.set(address, {
+                    address,
+                    label: this.describeNode(node) + ' · ' + this.label(address.split('/')[0]),
+                });
+            }
+            this.catalog = [...elements.values()];
+        },
+
+        selectElement(address, scroll = false) {
+            const selector = this.elementSelector(address);
+            const node = selector && this.$refs.preview.contentDocument?.querySelector(selector);
+            if (!node) return;
+            if (scroll) node.scrollIntoView({ block: 'center', inline: 'nearest' });
+            const existing = this.layers.find(
+                (row) => row.address === address && row.path === this.currentPath,
+            );
+            const transient = existing
+                ? null
+                : {
+                      id: uid(),
+                      type: 'element',
+                      address,
+                      path: this.currentPath,
+                      text: address.split('/').at(-1),
+                      url: '',
+                      base: {},
+                      desktop: {},
+                      mobile: {},
+                      locked: false,
+                      parent: '',
+                  };
+            this.pick(existing?.id || transient.id, transient);
+            if (!scroll && window.matchMedia('(max-width:1023px)').matches) {
+                this.$nextTick(() => this.$refs.controlsPane.scrollIntoView({ block: 'center' }));
+            }
+        },
+
+        pick(id, transient = null) {
+            if (id && this.selected !== id && this.$refs.studioPanel) {
+                this.$refs.studioPanel.scrollTop = 0;
+                this.$refs.studioPanel
+                    .querySelectorAll('details[open]')
+                    .forEach((panel) => (panel.open = false));
+            }
+            this.transient = transient;
             this.selected = id;
+            this.sectionId = null;
+            this.matchingTargets = [];
             const doc = this.$refs.preview.contentDocument;
             doc?.querySelectorAll('[data-picked]').forEach((el) => el.removeAttribute('data-picked'));
             if (!this.layer) return;
 
-            const el = doc?.querySelector(this.targets[this.layer.type] || '[data-layer="' + id + '"]');
+            const selector =
+                this.layer.type === 'element'
+                    ? this.elementSelector(this.layer.address)
+                    : this.targets[this.layer.type] || '[data-layer="' + id + '"]';
+            const el = selector && doc?.querySelector(selector);
+            if (el && this.layer.type === 'element') {
+                this.sectionId = Number(el.closest('[data-section-id]')?.dataset.sectionId) || null;
+                this.matchingTargets = Object.keys(this.targets).filter(
+                    (type) => !['page', 'element'].includes(type) && el.closest(this.targets[type]),
+                );
+            }
             el?.setAttribute('data-picked', '');
             if (el && !this.layer.locked && !this.targets[this.layer.type]) {
                 el.tabIndex = 0;
@@ -375,7 +625,7 @@ const studio = {
 
         bindStudio() {
             this.studioAbort?.abort();
-            if (!this.studioOpen) return;
+            if (!this.studioOpen || !this.active?.status || this.active.pending_removal) return;
 
             const doc = this.$refs.preview.contentDocument;
             if (!doc?.querySelector('#main')) return;
@@ -386,7 +636,24 @@ const studio = {
             style.textContent =
                 '[data-picked]{outline:3px solid #2563eb!important;outline-offset:-3px}[data-layer]{min-height:32px;touch-action:none;cursor:move}[data-layer][data-picked]{background-image:linear-gradient(#2563eb,#2563eb);background-size:22px 22px;background-position:right bottom;background-repeat:no-repeat}';
             doc.head.append(style);
-            this.pick(this.selected);
+            this.areaScope = '@' + (doc.querySelector('#main').dataset.storefrontArea || '');
+            const selected = this.visibleLayers.find((row) => row.id === this.selected);
+            this.pick(selected?.id);
+            let timer;
+            const refresh = () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => this.indexElements(doc), 150);
+            };
+            const observer = new MutationObserver(refresh);
+            observer.observe(doc.querySelector('#app'), { childList: true, subtree: true });
+            doc.defaultView.addEventListener('resize', refresh, opts);
+            this.studioAbort.signal.addEventListener('abort', () => {
+                delete doc.querySelector('#main')?.dataset.studioReady;
+                observer.disconnect();
+                clearTimeout(timer);
+            });
+            this.indexElements(doc);
+            doc.querySelector('#main').dataset.studioReady = 'true';
             doc.querySelectorAll('[data-layer]').forEach((node) => {
                 node.tabIndex = 0;
                 node.setAttribute('aria-label', this.label(node.dataset.kind));
@@ -406,29 +673,29 @@ const studio = {
                     event.stopImmediatePropagation();
                     if (event.target.closest('[data-layer]')) return;
 
-                    const selector = Object.values(this.targets).join(',');
-                    let target = event.target.closest(selector);
-
-                    if (target?.id === 'main') {
-                        target =
-                            [...doc.querySelectorAll('#main [inert] :is(' + selector + ')')]
-                                .reverse()
-                                .find((node) => {
-                                    const box = node.getBoundingClientRect();
-
-                                    return (
-                                        event.clientX >= box.left &&
-                                        event.clientX <= box.right &&
-                                        event.clientY >= box.top &&
-                                        event.clientY <= box.bottom
-                                    );
-                                }) || target;
+                    let node = event.target;
+                    if (node.id === 'main') {
+                        const inert = [...doc.querySelectorAll('#main > [inert]')];
+                        try {
+                            inert.forEach((el) => (el.inert = false));
+                            node = doc.elementFromPoint(event.clientX, event.clientY) || node;
+                        } finally {
+                            inert.forEach((el) => (el.inert = true));
+                        }
                     }
+                    const visual = node.closest([...studioTags].join(','));
+                    const address = visual && this.addressOf(visual);
+                    if (address && !this.groupMode) return this.selectElement(address);
 
+                    const selector = Object.entries(this.targets)
+                        .filter(([key]) => key !== 'element')
+                        .map(([, value]) => value)
+                        .join(',');
+                    const target = node.closest(selector);
                     if (!target) return;
 
                     for (const [type, selector] of Object.entries(this.targets).reverse()) {
-                        if (target.matches(selector)) return this.addLayer(type);
+                        if (type !== 'element' && target.matches(selector)) return this.addLayer(type);
                     }
                 },
                 opts,

@@ -11,6 +11,7 @@
     >
         <!-- Grid Card -->
         <div
+            :data-studio-root="'card-' + product.id"
             class="storefront-card 1180:transtion-all group w-full rounded-md 1180:relative 1180:grid 1180:content-start 1180:overflow-hidden 1180:duration-300 1180:hover:shadow-[0_5px_10px_rgba(0,0,0,0.1)]"
             v-if="mode != 'list'"
         >
@@ -180,6 +181,7 @@
 
         <!-- List Card -->
         <div
+            :data-studio-root="'list-' + product.id"
             class="relative flex max-w-max grid-cols-2 gap-4 overflow-hidden rounded-sm max-sm:flex-wrap"
             v-else
         >

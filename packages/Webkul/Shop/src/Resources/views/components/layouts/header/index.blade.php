@@ -3,12 +3,13 @@
 {!! view_render_event('bagisto.shop.layout.header.before') !!}
 
 @if(core()->getCurrentChannel()->locales()->count() > 1 || core()->getCurrentChannel()->currencies()->count() > 1 )
-    <div class="max-1180:hidden">
+    <div data-studio-root="topbar" class="max-1180:hidden">
         <x-shop::layouts.header.desktop.top />
     </div>
 @endif
 
 <header
+    data-studio-root="header"
     class="storefront-section shadow-gray sticky top-0 z-10 bg-white shadow-xs max-lg:shadow-none"
     data-section-spacing="{{ $appearance['section_spacing'] ?? 'default' }}"
     data-section-weight="{{ $appearance['section_weight'] ?? 'default' }}"

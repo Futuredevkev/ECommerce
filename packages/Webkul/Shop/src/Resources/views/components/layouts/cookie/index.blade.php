@@ -19,6 +19,7 @@
 
             @if (core()->getConfigData('general.gdpr.cookie.enabled'))
                 <div
+                    data-studio-root="cookie"
                     class="js-cookie-consent fixed z-50 box-border hidden min-h-5 overflow-hidden rounded-sm bg-black/90 p-7 font-sans text-white"
                     @style($cookiePanel)
                     :class="getPositionClasses(position)"

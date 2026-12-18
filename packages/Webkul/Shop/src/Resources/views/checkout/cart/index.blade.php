@@ -496,7 +496,12 @@
                 },
 
                 mounted() {
-                    this.getCart();
+                    @if (isset($previewCart))
+                        this.cart = @js($previewCart);
+                        this.isLoading = false;
+                    @else
+                        this.getCart();
+                    @endif
                 },
 
                 computed: {

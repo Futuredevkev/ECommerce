@@ -1,4 +1,4 @@
-<x-shop::layouts>
+<x-shop::layouts storefront-area="account">
     <!-- Page Title -->
     <x-slot:title>
         @lang('shop::app.components.layouts.cookie.consent.your-cookie-consent-preferences')

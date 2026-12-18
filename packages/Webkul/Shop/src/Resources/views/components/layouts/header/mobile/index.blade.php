@@ -8,7 +8,7 @@
     $showWishlist = (bool) core()->getConfigData('customer.settings.wishlist.wishlist_option');
 @endphp
 
-<div class="flex flex-wrap gap-4 px-4 pt-6 pb-4 shadow-xs 1180:hidden">
+<div data-studio-root="mobile" class="flex flex-wrap gap-4 px-4 pt-6 pb-4 shadow-xs 1180:hidden">
     <x-shop::layouts.header.announcement device="mobile" />
 
     <div class="flex items-center justify-between w-full">

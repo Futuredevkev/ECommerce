@@ -2,6 +2,7 @@
 
 use Webkul\Shop\Http\Middleware\PreviewStorefrontPage;
 use Webkul\Theme\Studio;
+use Webkul\Theme\StudioTarget;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\postJson;
@@ -69,8 +70,69 @@ it('scopes current and saved media to the owning layout', function () {
 });
 
 // ============================================================
+// Native Elements
+// ============================================================
+
+it('compiles a specific visual address and discards malformed addresses or unsafe declarations', function () {
+    $layer = [
+        'id' => 'name',
+        'type' => 'element',
+        'address' => 'page/div:1/form:2/input:3',
+        'base' => ['color' => '#135790', 'hidden' => 1, 'order' => -10, 'height' => 0, 'opacity' => 0],
+        'mobile' => ['font-size' => 200],
+    ];
+
+    expect(StudioTarget::selector($layer['address']))->toBe('[data-studio-root="page"] > div:nth-of-type(1) > form:nth-of-type(2) > input:nth-of-type(3)')
+        ->and(StudioTarget::selector('section-18.card-22/span:1'))->toBe('[data-studio-root="section-18"] [data-studio-root="card-22"] > span:nth-of-type(1)')
+        ->and(StudioTarget::selector('page.header'))->toBeNull()
+        ->and(Studio::clean([$layer])[0]['base'])->toBe(['color' => '#135790'])
+        ->and(Studio::css([$layer]))->toContain('font-size:48px!important')
+        ->and(Studio::css([$layer]))->not->toContain('display:none');
+
+    foreach ([null, [], 'head', 'page/style:1', 'header/input:0', 'footer/div:1,body', 'card-2/div:1</style>', 'page'.str_repeat('/div:1', 49)] as $address) {
+        expect(Studio::clean([array_replace($layer, compact('address'))]))->toBeEmpty();
+    }
+});
+
+it('cascades global, family and page layers without crossing catalog boundaries', function () {
+    $layers = Studio::clean([
+        ['id' => 'item', 'type' => 'product-total', 'path' => '/pizza', 'mobile' => ['order' => -1]],
+        ['id' => 'family', 'type' => 'product-name', 'path' => '@product', 'desktop' => ['order' => 2]],
+        ['id' => 'all', 'type' => 'header'],
+        ['id' => 'invalid', 'type' => 'header', 'path' => '@invalid'],
+    ]);
+
+    expect(StudioTarget::layers($layers, 'product', '/pizza')->pluck('id')->all())->toBe(['all', 'family', 'item'])
+        ->and(StudioTarget::layers($layers, 'product', '/coffee')->pluck('id')->all())->toBe(['all', 'family'])
+        ->and(StudioTarget::layers($layers, 'category', '/food')->pluck('id')->all())->toBe(['all'])
+        ->and(Studio::css($layers))->toContain('order:-1!important', 'order:2!important');
+});
+
+it('keeps only supported product collection filters', function () {
+    $layers = Studio::clean([
+        ['id' => 'a', 'type' => 'products', 'category' => '42', 'filter' => 'featured', 'limit' => 12],
+        ['id' => 'b', 'type' => 'carousel', 'category' => '-5', 'filter' => 'channel_id', 'limit' => 999],
+    ]);
+
+    expect($layers[0])->toMatchArray(['category' => 42, 'filter' => 'featured', 'limit' => 12])
+        ->and($layers[1])->toMatchArray(['category' => 0, 'filter' => '', 'limit' => 0]);
+});
+
+// ============================================================
 // Protected Screen Previews
 // ============================================================
+
+it('lists each protected preview and the error page once in the page picker', function () {
+    $this->loginAsAdmin();
+
+    $html = get(route('admin.appearance.sections.index', ['code' => 'default']))
+        ->assertOk()
+        ->getContent();
+
+    foreach (['appearance-preview/not-found', 'appearance-preview/maintenance', ...array_keys(PreviewStorefrontPage::SCREENS)] as $screen) {
+        expect(substr_count($html, '<option value="/'.$screen.'">'))->toBe(1);
+    }
+});
 
 it('keeps simulated screens behind the appearance permission', function () {
     $url = route('shop.appearance.preview_screen', ['screen' => 'customer/account/orders']);

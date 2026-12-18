@@ -46,6 +46,12 @@
 
 @pushOnce('styles')
     <style>
+        .studio-jump { display:none }
+        @media (max-width:1023px) {
+            .studio-inspecting { max-height:78dvh !important }
+            .studio-jump { display:inline-block; color:#2563eb; font-size:13px; padding:6px 4px; margin-inline-start:auto }
+        }
+        .studio fieldset, .studio label { min-width:0; overflow-wrap:anywhere }
         .studio summary { cursor:pointer; font-weight:600; padding:10px 0 }
         .studio details { border-bottom:1px solid #94a3b844; padding-bottom:10px; margin-bottom:8px }
         .studio button { min-height:32px; border-radius:6px; border:1px solid #94a3b855; padding:4px 8px }
@@ -142,7 +148,7 @@
             <div class="mt-4 flex min-h-0 min-w-0 flex-1">
                 <div class="flex min-h-0 min-w-0 flex-1 gap-4 max-lg:flex-col">
                     <!-- Section List -->
-                    <div class="box-shadow flex w-85 shrink-0 flex-col overflow-hidden rounded-sm bg-white dark:bg-gray-900 max-lg:max-h-[48vh] max-lg:w-full">
+                    <div ref="controlsPane" :class="{'studio-inspecting':studioOpen && !!layer}" class="box-shadow flex w-85 shrink-0 flex-col overflow-hidden rounded-sm bg-white dark:bg-gray-900 max-lg:max-h-[48vh] max-lg:w-full">
                         <div class="flex shrink-0 items-center gap-2 border-b p-4 dark:border-gray-800">
                             <p class="text-base font-semibold text-gray-800 dark:text-white">
                                 @lang('admin::app.components.layouts.sidebar.sections')
@@ -169,6 +175,10 @@
                                     </svg>
                                 </button>
                             @endif
+
+                            <button v-if="studioOpen" type="button" class="studio-jump" @click="$refs.previewPane.scrollIntoView({block:'center'})">
+                                @lang('admin::app.appearance.sections.index.preview-btn') ↓
+                            </button>
 
                             <span
                                 class="label-pending ltr:ml-auto rtl:mr-auto"
@@ -325,7 +335,8 @@
                         ref="previewPane"
                     >
                         <div class="flex shrink-0 items-center justify-between gap-2 border-b p-4 dark:border-gray-800">
-                            <p class="text-sm font-medium text-gray-600 dark:text-gray-300">
+                            <button v-if="studioOpen" type="button" class="studio-jump" style="margin-inline-start:0" @click="$refs.controlsPane.scrollIntoView({block:'center'})">↑ @{{ layer ? labels.properties : labels.elements }}</button>
+                            <p :class="{'max-lg:hidden':studioOpen}" class="text-sm font-medium text-gray-600 dark:text-gray-300">
                                 @lang('admin::app.appearance.sections.index.preview-btn')
                             </p>
 
@@ -339,7 +350,7 @@
                                         : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-950'"
                                     v-for="option in devices"
                                     :key="option.key"
-                                    @click="device = option.key; studioWidth = null"
+                                    @click="device = option.key; studioWidth = null; if (studioOpen && breakpoint !== 'base') breakpoint = device === 'mobile' ? 'mobile' : 'desktop'"
                                     v-text="option.label"
                                 ></button>
 
@@ -353,39 +364,23 @@
                         </div>
 
                         <form class="flex flex-wrap items-end gap-2 border-b border-gray-200 px-4 py-2 dark:border-gray-800" @submit.prevent="previewPage">
-                            <label class="grid min-w-44 flex-1 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
-                                @lang('admin::storefront.page-path')
-
-                                <input
-                                    type="text"
-                                    v-model="pagePath"
-                                    placeholder="/"
-                                    class="w-full rounded border border-gray-200 px-2 py-1 text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
-                                />
-                            </label>
-
+                            <label for="studio-page" class="text-xs font-medium" v-text="labels['edit-page']"></label>
                             <select
+                                id="studio-page" ref="studioPage"
                                 :value="pagePath"
-                                :aria-label="@js(trans('admin::storefront.preview'))"
+                                style="flex:1 1 13rem;max-width:100%;min-width:0"
+                                :aria-label="labels['edit-page']"
                                 class="rounded border border-gray-200 px-2 py-1.5 text-xs font-medium text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
                                 @change="pagePath = $event.target.value; previewPage()"
                             >
-                                <option value="">@lang('admin::storefront.area-home')</option>
-                                @foreach (['search', 'compare', 'contact-us', 'checkout/cart', 'customer/login', 'customer/register', 'customer/forgot-password', ...array_keys(\Webkul\Shop\Http\Middleware\PreviewStorefrontPage::SCREENS)] as $path)
-                                    <option value="/{{ $path }}">/{{ $path }}</option>
-                                @endforeach
-                                @foreach ($cmsPaths as $slug)
-                                    <option v-pre value="/page/{{ $slug }}">/page/{{ $slug }}</option>
-                                @endforeach
-                                <option value="/customer/account">@lang('shop::app.layouts.my-account')</option>
-                                <option value="/customer/account/addresses">@lang('shop::app.customers.account.addresses.index.title')</option>
-                                <option value="/customer/account/addresses/empty">@lang('shop::app.customers.account.addresses.index.title') (@lang('shop::app.customers.account.addresses.index.empty-address'))</option>
-                                <option value="/customer/account/addresses/create">@lang('shop::app.customers.account.addresses.create.add-address')</option>
-                                <option value="/customer/account/addresses/edit">@lang('shop::app.customers.account.addresses.edit.edit')</option>
-                                <option value="/withdraw">@lang('shop::app.eu-withdrawal.lookup.page-title')</option>
-                                <option value="/checkout/onepage/success">@lang('shop::app.checkout.success.thanks')</option>
-                                <option value="/appearance-preview/not-found">@lang('shop::app.errors.404.title')</option>
-                                <option value="/appearance-preview/maintenance">@lang('shop::app.errors.503.title')</option>
+                                <option value="/">@lang('admin::storefront.area-home')</option>
+                                <optgroup v-if="previewCategories.length" label="@lang('admin::storefront.area-category')">
+                                    <option v-for="category in previewCategories" :value="'/' + category.slug" v-text="category.name"></option>
+                                </optgroup>
+                                <optgroup v-if="previewProducts.length" label="@lang('admin::storefront.area-product')">
+                                    <option v-for="product in previewProducts" :value="'/' + product.url_key" v-text="product.name"></option>
+                                </optgroup>
+                                @include('admin::components.appearance.sections.preview-pages')
                                 <optgroup label="@lang('admin::app.marketing.communications.templates.email-template')">
                                     @foreach (\Webkul\Theme\Sections\Brand::MAIL_TEMPLATES as $templateCode => $subject)
                                         <option value="/appearance-preview/email/{{ $templateCode }}">{{ \Webkul\Theme\Sections\Brand::mailTemplateLabel($templateCode) }}</option>
@@ -393,17 +388,30 @@
                                 </optgroup>
                             </select>
 
-                            <button type="submit" class="secondary-button">
-                                @lang('admin::storefront.preview')
-                            </button>
+                            <details class="min-w-0">
+                                <summary class="cursor-pointer py-2 text-xs text-blue-700 dark:text-blue-400">@lang('admin::storefront.search-options') · @lang('admin::storefront.area-product')</summary>
+                                <div class="flex flex-wrap items-end gap-2 pb-2">
+                                    <label class="grid min-w-44 flex-1 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+                                        @lang('admin::storefront.page-path')
 
-                            <button
-                                type="button"
-                                class="secondary-button"
-                                @click="pagePath = '/appearance-preview/not-found'; previewPage()"
-                            >
-                                @lang('shop::app.errors.404.title')
-                            </button>
+                                        <input
+                                            type="text"
+                                            v-model="pagePath"
+                                            list="studio-catalog"
+                                            @focus="searchCatalog"
+                                            @input="searchCatalog"
+                                            placeholder="/"
+                                            class="w-full rounded border border-gray-200 px-2 py-1 text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
+                                        />
+                                    </label>
+
+                                    <datalist id="studio-catalog">
+                                        <option v-for="category in previewCategories" :value="'/' + category.slug" v-text="category.name"></option>
+                                        <option v-for="product in previewProducts" :value="'/' + product.url_key" v-text="product.name"></option>
+                                    </datalist>
+                                    <button type="submit" class="secondary-button">@lang('admin::storefront.preview')</button>
+                                </div>
+                            </details>
                         </form>
 
                         <div
@@ -419,6 +427,8 @@
                                     ref="preview"
                                     title="@lang('admin::storefront.preview')"
                                     :key="frameUrl"
+                                    :aria-busy="previewLoading"
+                                    :inert="studioOpen && previewLoading"
                                     :src="frameUrl"
                                     :style="frameStyle"
                                     @load="onPreviewLoad"
@@ -611,7 +621,8 @@
                 window.removeEventListener('message', this.onPreviewMessage);
 
                 this.stageObserver?.disconnect();
-
+                this.studioAbort?.abort();
+                clearTimeout(this.searchTimer);
                 clearTimeout(this.draftTimer);
             },
 
@@ -648,6 +659,7 @@
                     pagePath: '/',
 
                     pagePreviewUrl: '',
+                    previewLoading: true,
 
                     drawerWidth: 480,
 
@@ -1018,6 +1030,7 @@
 
                     this.previewRetries = 0;
                     this.bindStudio();
+                    this.previewLoading = false;
 
                     this.focusInPreview(this.isPanelOpen ? this.activeId : null);
                 },
@@ -1382,6 +1395,8 @@
                  * Re-render the preview frame.
                  */
                 reloadPreview() {
+                    this.previewLoading = true;
+
                     try {
                         this.$refs.preview?.contentWindow?.location.reload();
                     } catch (error) {
@@ -1397,6 +1412,7 @@
 
                     if (! path) {
                         const changed = this.pagePreviewUrl !== '';
+                        this.previewLoading = true;
                         this.pagePreviewUrl = '';
 
                         if (! changed) {
@@ -1418,6 +1434,7 @@
                     url.pathname = base + (screens.includes(path) ? 'appearance-preview/screen/' : '') + path;
                     url.searchParams.set('design_preview', '1');
                     const changed = this.pagePreviewUrl !== url.href;
+                    this.previewLoading = true;
                     this.pagePreviewUrl = url.href;
 
                     if (! changed) {

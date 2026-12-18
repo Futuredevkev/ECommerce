@@ -27,6 +27,8 @@ class PreviewStorefrontPage
         'customer/account/withdrawals' => 'customers.account.eu-withdrawals.confirmation',
         'withdraw/create' => 'eu-withdrawals.form',
         'withdraw/confirmation' => 'eu-withdrawals.confirmation',
+        'checkout/cart/items' => 'checkout.cart.index',
+        'checkout/cart/modifiers' => 'food::shop.edit',
         'checkout/onepage' => 'checkout.onepage.index',
         'customer/account/profile' => 'customers.account.profile.index',
         'customer/account/profile/edit' => 'customers.account.profile.edit',
@@ -40,12 +42,22 @@ class PreviewStorefrontPage
     ];
 
     /**
+     * Share the live page scope between populated and empty preview states.
+     */
+    public const PREVIEW_PATHS = [
+        'checkout/cart/items' => 'checkout/cart',
+        'customer/account/addresses/empty' => 'customer/account/addresses',
+    ];
+
+    /**
      * Match customer-specific URLs to a reusable screen without storing identifiers or tokens.
      */
     public static function path(): string
     {
         return match (request()->route()?->getName()) {
-            'shop.appearance.preview_screen' => request()->route('screen'),
+            'shop.appearance.preview_screen' => self::PREVIEW_PATHS[request()->route('screen')] ?? request()->route('screen'),
+            'shop.appearance.preview_addresses_empty' => self::PREVIEW_PATHS[request()->decodedPath()],
+            'shop.checkout.food_modifiers.edit' => 'checkout/cart/modifiers',
             'shop.customers.reset_password.create' => 'customer/reset-password',
             'shop.customers.account.orders.view' => 'customer/account/orders/view',
             'shop.customers.account.addresses.edit' => 'customer/account/addresses/edit',

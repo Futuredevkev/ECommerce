@@ -17,6 +17,9 @@
         id="{{ $anchor }}"
     @endif
     class="storefront-section scroll-mt-24"
+    @if ($section->exists)
+        data-studio-root="section-{{ $section->id }}"
+    @endif
     data-section-type="{{ $section->type }}"
     data-section-weight="{{ $appearance['section_weight'] }}"
     data-section-spacing="{{ $appearance['section_spacing'] }}"

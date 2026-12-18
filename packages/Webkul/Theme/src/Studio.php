@@ -5,6 +5,11 @@ namespace Webkul\Theme;
 class Studio
 {
     /**
+     * Maximum editable layers per locale and layout.
+     */
+    public const LIMIT = 1200;
+
+    /**
      * Components accepted in a composition.
      */
     public const TYPES = ['box', 'columns', 'text', 'image', 'button', 'video', 'products', 'carousel', 'space', 'icon'];
@@ -13,6 +18,7 @@ class Studio
      * Stable storefront targets, independent of the chosen theme preset.
      */
     public const TARGETS = [
+        'element' => '[data-studio-root]',
         'header' => 'header.storefront-section',
         'menu' => 'header nav',
         'footer' => 'footer',
@@ -27,6 +33,15 @@ class Studio
         'title' => '[data-card-title]',
         'price' => '.storefront-card-price',
         'product-price' => '[data-storefront-area=product] .storefront-price:not(.storefront-card-price)',
+        'product-name' => '[data-product-detail=title]',
+        'product-description' => '[data-product-detail=description]',
+        'product-total' => '[data-product-detail=price]',
+        'links' => '#main a',
+        'labels' => '#main label',
+        'paragraphs' => '#main p',
+        'headings' => '#main :is(h2,h3,h4,h5,h6)',
+        'tables' => '#main table',
+        'options' => '#main [data-option]',
         'fields' => '#main :is(input,select,textarea)',
         'actions' => '#main button',
     ];
@@ -64,12 +79,20 @@ class Studio
         $keys = array_merge($keys, match ($type) {
             'grid' => ['columns', 'gap'],
             'photo', 'banner-image' => ['height', 'object-fit'],
+            'product-name', 'product-description', 'product-total' => ['order', 'margin-block'],
             'title', 'price' => ['order', 'margin-block'],
             'banner', 'card', 'footer', 'menu' => ['padding', 'margin-block', 'hover', 'animation'],
             default => [],
         });
 
-        return array_intersect_key(self::PROPERTIES, array_flip($keys));
+        $allowed = array_intersect_key(self::PROPERTIES, array_flip($keys));
+
+        if ($type === 'element') {
+            $allowed['font-size'] = [12, 48];
+            $allowed['border-width'] = [0, 4];
+        }
+
+        return $allowed;
     }
 
     /**
@@ -79,7 +102,7 @@ class Studio
     {
         $layers = $parents = [];
 
-        foreach (array_slice(is_array($input) ? $input : [], 0, 120) as $row) {
+        foreach (array_slice(is_array($input) ? $input : [], 0, self::LIMIT) as $row) {
             if (! is_array($row)) {
                 continue;
             }
@@ -97,11 +120,20 @@ class Studio
                 continue;
             }
 
+            $address = $type === 'element' ? ($row['address'] ?? null) : null;
+
+            if ($type === 'element' && ! StudioTarget::selector($address)) {
+                continue;
+            }
+
             $path = $row['path'] ?? '*';
 
             if (
                 ! is_string($path)
-                || ! preg_match('~^(?:\*|/[\pL\pN\pM/_-]{0,254})$~uD', $path)
+                || (
+                    ! preg_match('~^(?:\*|/[\pL\pN\pM/_-]{0,254})$~uD', $path)
+                    && ! in_array($path, array_map(fn ($area) => '@'.$area, StudioTarget::FAMILIES), true)
+                )
             ) {
                 continue;
             }
@@ -134,6 +166,7 @@ class Studio
             $layers[$id] = [
                 'id' => $id,
                 'type' => $type,
+                'address' => $address,
                 'path' => $parent ? $layers[$parent]['path'] : $path,
                 'parent' => $parent,
                 'after' => (bool) ($row['after'] ?? false),
@@ -141,6 +174,16 @@ class Studio
                 'text' => is_string($text) ? mb_substr($text, 0, 2000) : '',
                 'url' => $url,
             ];
+
+            if (in_array($type, ['products', 'carousel'], true)) {
+                $layers[$id]['category'] = filter_var($row['category'] ?? 0, FILTER_VALIDATE_INT, [
+                    'options' => ['min_range' => 1, 'max_range' => 2147483647],
+                ]) ?: 0;
+                $layers[$id]['filter'] = in_array($row['filter'] ?? null, ['new', 'featured'], true) ? $row['filter'] : '';
+                $layers[$id]['limit'] = filter_var($row['limit'] ?? 0, FILTER_VALIDATE_INT, [
+                    'options' => ['min_range' => 1, 'max_range' => 100],
+                ]) ?: 0;
+            }
 
             foreach (['base', 'desktop', 'mobile'] as $device) {
                 $styles = $row[$device] ?? [];
@@ -177,7 +220,7 @@ class Studio
     public static function versions(mixed $input, ?string $directory = null): array
     {
         $versions = [];
-        $remaining = 480;
+        $remaining = self::LIMIT * 2;
 
         foreach (array_slice(is_array($input) ? $input : [], 0, 12) as $row) {
             if (
@@ -205,11 +248,23 @@ class Studio
         $css = '';
 
         foreach (self::clean($layers) as $layer) {
-            $selector = self::TARGETS[$layer['type']] ?? '[data-layer="'.$layer['id'].'"]';
+            $selector = StudioTarget::selector($layer['address']) ?? self::TARGETS[$layer['type']] ?? '[data-layer="'.$layer['id'].'"]';
+
+            if ($layer['type'] === 'element') {
+                $selector = '#app :is('.$selector.')';
+            }
 
             foreach (['desktop' => 'min-width:768px', 'mobile' => 'width < 768px'] as $device => $query) {
                 $styles = array_replace($layer['base'], $layer[$device]);
+                if (! $styles) {
+                    continue;
+                }
+
                 $rules = $extra = $motion = '';
+
+                if (isset($styles['order']) && str_starts_with($layer['type'], 'product-')) {
+                    $extra = '[data-product-details]{display:flex!important;flex-direction:column}[data-product-detail]{display:block!important;min-width:0}';
+                }
 
                 foreach ($styles as $key => $value) {
                     if ($key === 'columns' && in_array($layer['type'], ['products', 'carousel'], true)) {

@@ -47,10 +47,18 @@
 
                 @case ('products')
                 @case ('carousel')
+                    @php
+                        $filters = array_filter(['category_id' => $layer['category'], 'limit' => $layer['limit']]);
+
+                        if ($layer['filter']) {
+                            $filters[$layer['filter']] = 1;
+                        }
+                    @endphp
+
                     <x-shop::products.carousel
                         :title="$layer['text']"
                         :presentation="['layout' => $layer['type'] === 'products' ? 'grid' : 'slider', 'desktop' => 4, 'mobile' => 2]"
-                        :src="route('shop.api.products.index', \Webkul\Shop\Http\Middleware\PreviewStorefrontPage::catalogQuery())"
+                        :src="route('shop.api.products.index', $filters + \Webkul\Shop\Http\Middleware\PreviewStorefrontPage::catalogQuery())"
                     />
                     @break
             @endswitch

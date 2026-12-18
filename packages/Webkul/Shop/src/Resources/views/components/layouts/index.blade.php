@@ -31,7 +31,8 @@
         'maintenance' => '/appearance-preview/maintenance',
         default => request()->routeIs('shop.appearance.preview') ? '/' : '/'.trim($designPath, '/'),
     };
-    $studio = collect($nativeLayout['studio'] ?? [])->whereIn('path', ['*', $studioPath])->sortBy(fn ($layer) => $layer['path'] !== '*');
+    $studio = \Webkul\Theme\StudioTarget::layers($nativeLayout['studio'] ?? [], $storefrontArea, $studioPath);
+    $addressable = $sectionRepository->isPreviewing() || $studio->contains('type', 'element');
     $studioGroups = $studio->reject(fn ($layer) => isset(\Webkul\Theme\Studio::TARGETS[$layer['type']]))->groupBy('parent');
     $areaAppearance = $nativeLayout[$storefrontArea.'_appearance'] ?? [];
     $areaBlocks = collect($pageBlocks->get($storefrontArea, []));
@@ -241,9 +242,15 @@
                         @include('shop::home.sections.placement', ['blocks' => $regionAreaBlocks])
                     @elseif ($nativeSlots[$block]?->isNotEmpty())
                         @if ($pageDesignPreview)
-                            <div inert>{{ $nativeSlots[$block] }}</div>
+                            <div inert>
+                        @endif
+                        @if ($addressable)
+                            <div style="display:contents" data-studio-root="{{ $block }}">{{ $nativeSlots[$block] }}</div>
                         @else
                             {{ $nativeSlots[$block] }}
+                        @endif
+                        @if ($pageDesignPreview)
+                            </div>
                         @endif
                     @endif
                 @endforeach
@@ -254,7 +261,11 @@
 
                 @include('shop::home.studio', ['after' => true])
 
-                {{ $storefrontAfter ?? '' }}
+                @if ($addressable && isset($storefrontAfter))
+                    <div style="display:contents" data-studio-root="after">{{ $storefrontAfter }}</div>
+                @else
+                    {{ $storefrontAfter ?? '' }}
+                @endif
             </main>
 
             {!! view_render_event('bagisto.shop.layout.content.after') !!}

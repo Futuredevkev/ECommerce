@@ -18,6 +18,7 @@
 @endphp
 
 <footer
+    data-studio-root="footer"
     class="mt-9 bg-lightOrange max-sm:mt-10"
     @if ($section && $sectionRepository->isPreviewing())
         data-section-id="{{ $section->id }}"
