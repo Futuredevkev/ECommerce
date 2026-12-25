@@ -47,6 +47,7 @@ return [
         'route' => [
             'admin.sales.orders.create',
             'admin.sales.orders.store',
+            'admin.sales.orders.dish_choices',
             'admin.sales.orders.reorder',
             'admin.sales.cart.index',
             'admin.sales.cart.store',

@@ -35,7 +35,7 @@
                                 <li>
                                     <strong>{{ (int) $item->qty_ordered }} × {{ $item->name }}</strong>
 
-                                    @foreach ($item->additional['attributes'] ?? [] as $attribute)
+                                    @foreach (app(\Webkul\Food\Modifiers::class)->kitchenAttributes($item->additional ?? []) as $attribute)
                                         <p class="text-sm text-gray-600 dark:text-gray-300">{{ $attribute['attribute_name'] }}: {{ is_array($attribute['option_label']) ? implode(', ', $attribute['option_label']) : $attribute['option_label'] }}</p>
                                     @endforeach
                                 </li>

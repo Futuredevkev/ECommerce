@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => '您的餐品已做好，可以来取了。',
     'status-ready-delivery' => '您的餐品已做好，即将送出。',
     'mixed-cart' => '您的购物车中有餐品，因此所有商品会在您为餐品选择的时间一起交付。如需单独配送其他商品，请另行下单。',
+    'translations' => '其他语言的名称',
+    'translations-help' => '留空则使用主要名称。',
+    'import-dish-only' => '只有菜品可以设置加料或菜单时间。',
+    'import-extras' => '没有唯一名为“:name”的加料组。',
+    'import-hours' => '请按 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00 的格式填写时间，星期一为 1。',
 ];

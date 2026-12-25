@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'El vostre menjar és a punt. Ja el podeu recollir.',
     'status-ready-delivery' => 'El vostre menjar és a punt de sortir.',
     'mixed-cart' => 'El cistell inclou menjar, de manera que tot es lliura junt a l\'hora que trieu. Per rebre els altres productes per separat, compreu-los en una altra comanda.',
+    'translations' => 'Noms en altres idiomes',
+    'translations-help' => 'Deixeu un idioma buit per fer servir el nom principal.',
+    'import-dish-only' => 'Només un plat pot tenir extres o horari de menú.',
+    'import-extras' => 'No hi ha un únic grup d\'extres anomenat ":name".',
+    'import-hours' => 'Escriu els horaris com 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00, amb dilluns com a 1.',
 ];

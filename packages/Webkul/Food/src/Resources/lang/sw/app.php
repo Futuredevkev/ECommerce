@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'Chakula chako kiko tayari. Unaweza kukichukua.',
     'status-ready-delivery' => 'Chakula chako kiko tayari na kinakaribia kuondoka.',
     'mixed-cart' => 'Kikapu chako kina chakula, kwa hiyo kila kitu kitakabidhiwa pamoja kwa wakati utakaochagua. Ili kupokea bidhaa nyingine kando, zinunue katika oda nyingine.',
+    'translations' => 'Majina kwa lugha nyingine',
+    'translations-help' => 'Acha lugha wazi ili kutumia jina kuu.',
+    'import-dish-only' => 'Ni chakula tu kinachoweza kuwa na nyongeza au saa za menyu.',
+    'import-extras' => 'Hakuna kundi moja la nyongeza linaloitwa ":name".',
+    'import-hours' => 'Andika saa kama 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00, Jumatatu ikiwa 1.',
 ];

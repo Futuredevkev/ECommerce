@@ -218,6 +218,11 @@ class Importer extends AbstractImporter
     protected bool $indexingRequired = true;
 
     /**
+     * Cached columns registered by other packages.
+     */
+    protected ?array $extraColumns = null;
+
+    /**
      * Valid csv columns.
      */
     protected array $validColumnNames = [
@@ -283,6 +288,20 @@ class Importer extends AbstractImporter
         foreach ($this->attributes as $key => $attribute) {
             $this->validColumnNames[] = $attribute->code;
         }
+
+        foreach ($this->extraColumns() as $columns) {
+            array_push($this->validColumnNames, ...$columns->names());
+        }
+    }
+
+    /**
+     * The columns other packages registered for the product import.
+     *
+     * @return ExtraColumns[]
+     */
+    protected function extraColumns(): array
+    {
+        return $this->extraColumns ??= array_map(fn (string $columns) => app($columns), config('product_import_columns', []));
     }
 
     /**
@@ -550,6 +569,12 @@ class Importer extends AbstractImporter
         }
 
         $this->validateImages($rowData, $rowNumber);
+
+        foreach ($this->extraColumns() as $columns) {
+            foreach ($columns->errors($rowData) as $column => $message) {
+                $this->skipRow($rowNumber, self::ERROR_CODE_INVALID_ATTRIBUTE, $column, $message);
+            }
+        }
 
         return ! $this->errorHelper->isRowInvalid($rowNumber);
     }
@@ -871,6 +896,8 @@ class Importer extends AbstractImporter
 
         $this->saveLinks($links);
 
+        $this->saveExtraColumns($batch->data);
+
         /**
          * Update import batch summary
          */
@@ -881,6 +908,18 @@ class Importer extends AbstractImporter
         Event::dispatch('data_transfer.imports.batch.linking.after', $batch);
 
         return true;
+    }
+
+    /**
+     * Hand the imported rows, keyed by product id, to the packages that registered columns.
+     */
+    protected function saveExtraColumns(array $rows): void
+    {
+        $rows = collect($rows)->keyBy(fn (array $row) => $this->skuStorage->get($row['sku'])['id'])->all();
+
+        foreach ($this->extraColumns() as $columns) {
+            $columns->save($rows);
+        }
     }
 
     /**
@@ -1025,7 +1064,7 @@ class Importer extends AbstractImporter
 
                     break;
 
-                case self::PRODUCT_TYPE_BOOKING:
+                default:
                     $productIdsToIndex = [
                         ...$productIdsToIndex,
                         ...$productIds,

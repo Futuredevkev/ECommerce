@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'Ihr Essen ist fertig. Sie können es abholen.',
     'status-ready-delivery' => 'Ihr Essen ist fertig und wird gleich ausgeliefert.',
     'mixed-cart' => 'Ihr Warenkorb enthält eine Mahlzeit, daher wird alles zusammen zur dafür gewählten Zeit übergeben. Um die anderen Produkte getrennt zu erhalten, bestellen Sie sie separat.',
+    'translations' => 'Namen in anderen Sprachen',
+    'translations-help' => 'Lassen Sie eine Sprache leer, um den Hauptnamen zu verwenden.',
+    'import-dish-only' => 'Nur ein Gericht kann Extras oder Menüzeiten haben.',
+    'import-extras' => 'Es gibt keine eindeutige Extragruppe namens ":name".',
+    'import-hours' => 'Geben Sie die Zeiten so an: 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00, mit Montag als 1.',
 ];

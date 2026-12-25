@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'Twój posiłek jest gotowy. Możesz go odebrać.',
     'status-ready-delivery' => 'Twój posiłek jest gotowy i zaraz wyruszy.',
     'mixed-cart' => 'Koszyk zawiera posiłek, więc wszystko zostanie wydane razem w wybranym dla niego terminie. Aby otrzymać inne produkty osobno, kup je w osobnym zamówieniu.',
+    'translations' => 'Nazwy w innych językach',
+    'translations-help' => 'Zostaw język pusty, aby użyć nazwy głównej.',
+    'import-dish-only' => 'Tylko danie może mieć dodatki lub godziny menu.',
+    'import-extras' => 'Nie ma jednej grupy dodatków o nazwie ":name".',
+    'import-hours' => 'Zapisz godziny jako 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00, gdzie poniedziałek to 1.',
 ];

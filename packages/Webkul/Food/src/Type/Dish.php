@@ -206,13 +206,18 @@ class Dish extends Simple
             return $invalid;
         }
 
-        if ($snapshot != ($data['food_snapshot'] ?? [])) {
+        $attributes = array_filter(
+            $data['attributes'] ?? [],
+            fn ($key) => ! str_starts_with((string) $key, 'food-'),
+            ARRAY_FILTER_USE_KEY,
+        ) + $modifiers->attributes($snapshot);
+
+        if (
+            $snapshot != ($data['food_snapshot'] ?? [])
+            || $attributes != ($data['attributes'] ?? [])
+        ) {
             $data['food_snapshot'] = $snapshot;
-            $data['attributes'] = array_filter(
-                $data['attributes'] ?? [],
-                fn ($key) => ! str_starts_with((string) $key, 'food-'),
-                ARRAY_FILTER_USE_KEY,
-            ) + $modifiers->attributes($snapshot);
+            $data['attributes'] = $attributes;
 
             $item->additional = $data;
             $item->save();

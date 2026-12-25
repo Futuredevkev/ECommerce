@@ -37,7 +37,9 @@ class ModifierGroupController
         $group = $request->filled('group') ? $groups->findOrFail($request->integer('group')) : null;
         $library = $request->boolean('stock') ? null : $groups->orderBy('name')->paginate(25);
 
-        return view('food::admin.modifiers', compact('group', 'library', 'summary', 'channel', 'channels'));
+        $locales = core()->getAllLocales()->count() > 1 ? core()->getAllLocales() : collect();
+
+        return view('food::admin.modifiers', compact('group', 'library', 'summary', 'channel', 'channels', 'locales'));
     }
 
     /**
@@ -66,6 +68,8 @@ class ModifierGroupController
         $validated = $request->validate([
             'group_id' => 'nullable|integer|min:1',
             'name' => 'required|string|max:120',
+            'names' => 'sometimes|array',
+            'names.*' => 'nullable|string|max:120',
             'minimum' => 'required|integer|min:0|max:20|lte:maximum',
             'maximum' => 'required|integer|min:1|max:20',
             'skus' => 'nullable|string|max:4000',
@@ -75,6 +79,8 @@ class ModifierGroupController
             'choices' => 'required|array|min:1|max:30',
             'choices.*.id' => 'nullable|uuid|distinct',
             'choices.*.label' => 'nullable|string|max:120',
+            'choices.*.labels' => 'sometimes|array',
+            'choices.*.labels.*' => 'nullable|string|max:120',
             'choices.*.price' => 'nullable|numeric|min:0|max:99999999|decimal:0,4',
             'choices.*.active' => 'nullable|boolean',
             'choices.*.ingredient_id' => 'nullable|integer|exists:food_ingredients,id',
@@ -83,13 +89,15 @@ class ModifierGroupController
         ]);
 
         $groupId = $validated['group_id'] ?? null;
-        $existing = $groupId ? collect($groups->findOrFail($groupId)->choices)->keyBy('id') : collect();
+        $saved = $groupId ? $groups->findOrFail($groupId) : null;
+        $existing = collect($saved?->choices)->keyBy('id');
         $baseChoices = $groups->baseChoices(collect($validated['choices'])->pluck('requires_choice')->filter()->all(), $groupId);
         $choices = collect($validated['choices'])
             ->filter(fn ($choice) => filled($choice['label'] ?? null))
             ->map(fn ($choice) => [
                 'id' => $existing->has($choice['id'] ?? '') ? $choice['id'] : (string) Str::uuid(),
                 'label' => $choice['label'],
+                'labels' => $this->translations($existing->get($choice['id'] ?? '')['labels'] ?? null, $choice['labels'] ?? []),
                 'price' => (float) ($choice['price'] ?? 0),
                 'active' => (bool) ($choice['active'] ?? false),
                 'ingredient_id' => isset($choice['ingredient_id']) ? (int) $choice['ingredient_id'] : null,
@@ -111,6 +119,7 @@ class ModifierGroupController
 
         $data = [
             'name' => $validated['name'],
+            'names' => $this->translations($saved?->names, $validated['names'] ?? []) ?: null,
             'minimum' => $validated['minimum'],
             'maximum' => $validated['maximum'],
             'choices' => $choices,
@@ -177,5 +186,15 @@ class ModifierGroupController
         Event::dispatch('food.menu.update.after', $ingredient);
 
         return redirect()->route('admin.catalog.food_modifiers.index', ['stock' => 1, 'channel' => $channel->code])->with('success', trans('admin::app.catalog.products.update-success'));
+    }
+
+    /**
+     * Apply the names given for the store's locales, dropping the emptied ones and keeping any other locale's.
+     */
+    protected function translations(?array $saved, array $given): array
+    {
+        $given = array_intersect_key($given, core()->getAllLocales()->keyBy('code')->all());
+
+        return array_filter(array_merge($saved ?? [], $given), 'filled');
     }
 }

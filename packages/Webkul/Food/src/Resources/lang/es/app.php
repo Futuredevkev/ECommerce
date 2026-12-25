@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'Tu comida está lista. Ya podés retirarla.',
     'status-ready-delivery' => 'Tu comida está lista y por salir.',
     'mixed-cart' => 'Tu carrito incluye comida, así que todo se entrega junto en el horario que elijas para ella. Para recibir los otros productos por separado, cómpralos en otro pedido.',
+    'translations' => 'Nombres en otros idiomas',
+    'translations-help' => 'Deja un idioma vacío para usar el nombre principal.',
+    'import-dish-only' => 'Solo un plato puede tener extras u horario de menú.',
+    'import-extras' => 'No hay un único grupo de extras llamado ":name".',
+    'import-hours' => 'Escribe los horarios como 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00, con el lunes como 1.',
 ];

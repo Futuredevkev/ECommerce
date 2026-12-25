@@ -17,12 +17,12 @@ class ModifierGroup extends Model implements ModifierGroupContract
     /**
      * The group descriptor and reusable choice list.
      */
-    protected $fillable = ['name', 'minimum', 'maximum', 'choices'];
+    protected $fillable = ['name', 'names', 'minimum', 'maximum', 'choices'];
 
     /**
-     * Each choice holds its id, label, price and enabled state.
+     * Each choice holds its id, label, price and enabled state, and its label in other locales.
      */
-    protected $casts = ['choices' => 'array', 'minimum' => 'integer', 'maximum' => 'integer'];
+    protected $casts = ['choices' => 'array', 'names' => 'array', 'minimum' => 'integer', 'maximum' => 'integer'];
 
     /**
      * Products this group is available on.

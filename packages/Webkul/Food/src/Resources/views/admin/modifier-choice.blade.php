@@ -25,4 +25,19 @@
     </label>
 
     <v-menu-picker kind="sizes" label="@lang('food::app.size-rule')" :name="'choices[' + row.index + '][requires_choice]'" :initial="[row.choice.requires_choice]" except="{{ $group?->id }}"></v-menu-picker>
+
+    @if ($locales->isNotEmpty())
+        <details class="text-sm sm:col-span-full">
+            <summary class="cursor-pointer font-medium">@lang('food::app.translations')</summary>
+
+            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                @foreach ($locales as $locale)
+                    <label class="grid min-w-0 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+                        {{ $locale->name }}
+                        <input type="text" maxlength="120" lang="{{ str_replace('_', '-', $locale->code) }}" dir="{{ $locale->direction }}" class="min-w-0 rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" :name="'choices[' + row.index + '][labels][{{ $locale->code }}]'" :value="row.choice.labels?.['{{ $locale->code }}'] ?? ''" />
+                    </label>
+                @endforeach
+            </div>
+        </details>
+    @endif
 </div>

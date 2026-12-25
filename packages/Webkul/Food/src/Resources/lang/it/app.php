@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'Il tuo pasto è pronto. Puoi ritirarlo.',
     'status-ready-delivery' => 'Il tuo pasto è pronto e sta per partire.',
     'mixed-cart' => 'Il carrello contiene un pasto, quindi tutto viene consegnato insieme all\'orario scelto. Per ricevere gli altri prodotti separatamente, acquistali in un altro ordine.',
+    'translations' => 'Nomi in altre lingue',
+    'translations-help' => 'Lascia vuota una lingua per usare il nome principale.',
+    'import-dish-only' => 'Solo un piatto può avere extra o orari del menu.',
+    'import-extras' => 'Nessun gruppo di extra unico si chiama ":name".',
+    'import-hours' => 'Scrivi gli orari come 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00, con lunedì come 1.',
 ];

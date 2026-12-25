@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'Votre repas est prêt. Vous pouvez venir le chercher.',
     'status-ready-delivery' => 'Votre repas est prêt et va partir.',
     'mixed-cart' => 'Votre panier contient un repas : tout est donc remis ensemble à l\'heure choisie pour celui-ci. Pour recevoir les autres produits séparément, achetez-les dans une autre commande.',
+    'translations' => 'Noms dans d\'autres langues',
+    'translations-help' => 'Laissez une langue vide pour utiliser le nom principal.',
+    'import-dish-only' => 'Seul un plat peut avoir des suppléments ou des horaires de menu.',
+    'import-extras' => 'Aucun groupe de suppléments unique ne s\'appelle ":name".',
+    'import-hours' => 'Écrivez les horaires ainsi : 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00, lundi étant 1.',
 ];

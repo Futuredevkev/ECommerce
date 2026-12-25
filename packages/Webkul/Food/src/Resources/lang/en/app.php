@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'Your meal is ready. You can pick it up.',
     'status-ready-delivery' => 'Your meal is ready and about to leave.',
     'mixed-cart' => 'Your cart includes a meal, so everything is handed over together at the time you choose for it. To ship the other products separately, buy them in another order.',
+    'translations' => 'Names in other languages',
+    'translations-help' => 'Leave a language empty to use the main name.',
+    'import-dish-only' => 'Only a dish can have extras or menu hours.',
+    'import-extras' => 'No single group of extras is named ":name".',
+    'import-hours' => 'Write the hours as 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00, with Monday as 1.',
 ];

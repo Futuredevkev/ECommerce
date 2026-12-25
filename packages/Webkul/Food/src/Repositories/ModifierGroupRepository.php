@@ -197,6 +197,17 @@ class ModifierGroupRepository extends Repository
     }
 
     /**
+     * Whether an extra in these lists of choices needs a size that none of them offers.
+     */
+    public function missesBaseChoice(Collection $sets): bool
+    {
+        $choices = $sets->collapse();
+        $base = $choices->filter(fn ($choice) => empty($choice['requires_choice']))->pluck('id');
+
+        return $choices->pluck('requires_choice')->filter()->diff($base)->isNotEmpty();
+    }
+
+    /**
      * Add assignments without loading other dishes that share the group.
      */
     protected function attachDishes(int $groupId, array $productIds): void
@@ -238,10 +249,7 @@ class ModifierGroupRepository extends Repository
         }
 
         foreach ($choices as $sets) {
-            $all = collect($sets)->collapse();
-            $base = $all->filter(fn ($item) => empty($item['requires_choice']))->pluck('id');
-
-            if ($all->pluck('requires_choice')->filter()->diff($base)->isNotEmpty()) {
+            if ($this->missesBaseChoice(collect($sets))) {
                 throw ValidationException::withMessages(['dish_options' => trans('food::app.invalid-size-rule')]);
             }
         }

@@ -51,6 +51,23 @@
                 <input required maxlength="120" class="min-w-0 rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="name" value="{{ old('name', $group?->name) }}" />
             </label>
 
+            @if ($locales->isNotEmpty())
+                <details class="text-sm">
+                    <summary class="cursor-pointer font-medium">@lang('food::app.translations')</summary>
+
+                    <p class="my-2 text-xs text-gray-600 dark:text-gray-300">@lang('food::app.translations-help')</p>
+
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        @foreach ($locales as $locale)
+                            <label class="grid min-w-0 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
+                                {{ $locale->name }}
+                                <input type="text" maxlength="120" lang="{{ str_replace('_', '-', $locale->code) }}" dir="{{ $locale->direction }}" class="min-w-0 rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white" name="names[{{ $locale->code }}]" value="{{ old('names.'.$locale->code, $group?->names[$locale->code] ?? '') }}" />
+                            </label>
+                        @endforeach
+                    </div>
+                </details>
+            @endif
+
             <div class="grid gap-4 sm:grid-cols-2">
                 <label class="grid min-w-0 gap-1 text-xs font-medium text-gray-800 dark:text-gray-200">
                     {{ trans('food::app.minimum-extras') }}

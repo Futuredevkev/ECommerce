@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'Yemeğiniz hazır. Teslim alabilirsiniz.',
     'status-ready-delivery' => 'Yemeğiniz hazır ve yola çıkmak üzere.',
     'mixed-cart' => 'Sepetinizde yemek var, bu yüzden her şey yemek için seçtiğiniz saatte birlikte teslim edilir. Diğer ürünleri ayrı almak için onları başka bir siparişle satın alın.',
+    'translations' => 'Diğer dillerdeki adlar',
+    'translations-help' => 'Ana adı kullanmak için dili boş bırakın.',
+    'import-dish-only' => 'Yalnızca bir yemeğin ekstraları veya menü saatleri olabilir.',
+    'import-extras' => '":name" adlı tek bir ekstra grubu yok.',
+    'import-hours' => 'Saatleri 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00 biçiminde yazın; Pazartesi 1\'dir.',
 ];

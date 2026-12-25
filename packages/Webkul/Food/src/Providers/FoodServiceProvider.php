@@ -12,6 +12,7 @@ use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Food\Fulfillment;
 use Webkul\Food\Http\Controllers\CartModifierController;
+use Webkul\Food\Http\Controllers\DishChoicesController;
 use Webkul\Food\Http\Controllers\KitchenController;
 use Webkul\Food\Http\Controllers\MealHoldController;
 use Webkul\Food\Http\Controllers\MealStatusController;
@@ -40,6 +41,7 @@ class FoodServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../Config/product-types.php', 'product_types');
         $this->mergeConfigFrom(__DIR__.'/../Config/menu.php', 'menu.admin');
         $this->mergeConfigFrom(__DIR__.'/../Config/notification-types.php', 'notification_types');
+        $this->mergeConfigFrom(__DIR__.'/../Config/product-import-columns.php', 'product_import_columns');
 
         $this->app->bind(CheckoutReservations::class, ReservedCheckout::class);
     }
@@ -67,6 +69,11 @@ class FoodServiceProvider extends ServiceProvider
             ->middleware(['web', 'admin'])
             ->whereNumber('orderId')
             ->name('admin.sales.orders.meal_status');
+
+        Route::get(config('app.admin_url').'/sales/orders/create/{cartId}/dishes/{productId}', DishChoicesController::class)
+            ->middleware(['web', 'admin'])
+            ->whereNumber('cartId')
+            ->name('admin.sales.orders.dish_choices');
 
         Route::post(config('app.admin_url').'/sales/orders/{orderId}/meal-hold', MealHoldController::class)
             ->middleware(['web', 'admin'])
@@ -147,6 +154,8 @@ class FoodServiceProvider extends ServiceProvider
                 $view->addTemplate('food::shop.status-link', compact('order'));
             }
         });
+
+        Event::listen('bagisto.admin.sales.order.create.product_options.after', fn (ViewRenderEventManager $view) => $view->addTemplate('food::admin.order-dish'));
 
         foreach (['cart.item.listing', 'onepage.shipping_methods'] as $place) {
             Event::listen("bagisto.shop.checkout.{$place}.before", function (ViewRenderEventManager $view) {

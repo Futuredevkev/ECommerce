@@ -3,6 +3,8 @@
 namespace Webkul\Food;
 
 use Illuminate\Support\Collection;
+use Webkul\Checkout\Facades\Cart;
+use Webkul\Food\Contracts\ModifierGroup;
 use Webkul\Food\Exceptions\FulfillmentUnavailable;
 use Webkul\Food\Repositories\IngredientRepository;
 use Webkul\Food\Repositories\ModifierGroupRepository;
@@ -18,13 +20,14 @@ class Modifiers
     ) {}
 
     /**
-     * Hide exhausted ingredient choices in the shopper forms.
+     * Mark the exhausted ingredient choices of a dish in the order forms, in the current channel unless
+     * another one is given.
      */
-    public function forDisplay(int $productId): Collection
+    public function forDisplay(int $productId, ?int $channelId = null): Collection
     {
         $groups = $this->groups->forDish($productId);
         $ids = $groups->pluck('choices')->flatten(1)->pluck('ingredient_id')->filter()->unique()->all();
-        $stock = $this->ingredients->stock($ids);
+        $stock = $this->ingredients->stock($ids, $channelId);
 
         $availableIds = $groups->pluck('choices')->flatten(1)
             ->filter(fn ($choice) => $choice['active']
@@ -33,7 +36,11 @@ class Modifiers
             ->pluck('id')->all();
 
         return $groups->each(function ($group) use ($stock, $availableIds) {
+            $group->name = $this->localized($group->name, $group->names);
+
             $group->choices = array_map(function ($choice) use ($stock, $availableIds) {
+                $choice['label'] = $this->localized($choice['label'], $choice['labels'] ?? null);
+
                 if ($id = $choice['ingredient_id'] ?? null) {
                     $choice['active'] = $choice['active'] && $stock->get($id, 0) >= $choice['ingredient_units'];
                 }
@@ -60,7 +67,7 @@ class Modifiers
             return;
         }
 
-        $stock = $this->ingredients->stock(array_keys($required));
+        $stock = $this->ingredients->stock(array_keys($required), Cart::getCart()?->channel_id);
 
         foreach ($required as $id => $units) {
             if ($stock->get($id, 0) < $units) {
@@ -112,22 +119,42 @@ class Modifiers
     }
 
     /**
-     * Format purchased extras through Bagisto's existing order attribute display.
+     * The attributes of a purchased item with its extras in the store's own names, for the kitchen.
      */
-    public function attributes(array $snapshot): array
+    public function kitchenAttributes(array $additional): array
+    {
+        return array_replace($additional['attributes'] ?? [], $this->attributes($additional['food_snapshot'] ?? [], false));
+    }
+
+    /**
+     * Format purchased extras through Bagisto's existing order attribute display, in the current locale
+     * unless the store's own names are asked for.
+     */
+    public function attributes(array $snapshot, bool $localized = true): array
     {
         $attributes = [];
 
         foreach ($snapshot as $group => $choices) {
             foreach ($choices as $choice) {
+                $name = $this->localized($choice['group'], $localized ? ($choice['group_names'] ?? null) : null);
+                $label = $this->localized($choice['label'], $localized ? ($choice['labels'] ?? null) : null);
+
                 $attributes['food-'.$group.'-'.$choice['id']] = [
-                    'attribute_name' => $choice['group'],
-                    'option_label' => $choice['quantity'].' × '.$choice['label'].' ('.core()->formatBasePrice($choice['price']).')',
+                    'attribute_name' => $name,
+                    'option_label' => $choice['quantity'].' × '.$label.' ('.core()->formatBasePrice($choice['price']).')',
                 ];
             }
         }
 
         return $attributes;
+    }
+
+    /**
+     * A name in the current locale, or the store's own name when it has no translation.
+     */
+    protected function localized(string $name, ?array $translations): string
+    {
+        return $translations[app()->getLocale()] ?? $name;
     }
 
     /**
@@ -158,7 +185,7 @@ class Modifiers
                 throw new FulfillmentUnavailable(trans('product::app.checkout.cart.missing-options'));
             }
 
-            $selection = $this->selectedChoices($choices, $quantities, $group->name, $activeChoices);
+            $selection = $this->selectedChoices($choices, $quantities, $group, $activeChoices);
             $quantity = array_sum(array_column($selection, 'quantity'));
 
             if ($quantity < $group->minimum || $quantity > $group->maximum) {
@@ -176,7 +203,7 @@ class Modifiers
     /**
      * Accept only whole quantities of enabled choices.
      */
-    protected function selectedChoices(Collection $choices, array $quantities, string $group, array $activeChoices): array
+    protected function selectedChoices(Collection $choices, array $quantities, ModifierGroup $group, array $activeChoices): array
     {
         $selected = [];
 
@@ -203,13 +230,13 @@ class Modifiers
             if ($quantity) {
                 $selected[] = [
                     'id' => $id,
-                    'group' => $group,
+                    'group' => $group->name,
                     'label' => $choice['label'],
                     'price' => $choice['price'],
                     'quantity' => $quantity,
                     'ingredient_id' => $choice['ingredient_id'] ?? null,
                     'ingredient_units' => $choice['ingredient_units'] ?? 0,
-                ];
+                ] + array_filter(['group_names' => $group->names, 'labels' => $choice['labels'] ?? null]);
             }
         }
 

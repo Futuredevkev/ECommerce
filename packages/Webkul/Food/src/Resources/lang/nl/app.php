@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'Uw maaltijd is klaar. U kunt hem ophalen.',
     'status-ready-delivery' => 'Uw maaltijd is klaar en gaat zo op weg.',
     'mixed-cart' => 'Je winkelwagen bevat een maaltijd, dus alles wordt samen overhandigd op het gekozen tijdstip. Bestel de andere producten apart om ze los te ontvangen.',
+    'translations' => 'Namen in andere talen',
+    'translations-help' => 'Laat een taal leeg om de hoofdnaam te gebruiken.',
+    'import-dish-only' => 'Alleen een gerecht kan extra\'s of menutijden hebben.',
+    'import-extras' => 'Er is niet precies één groep extra\'s met de naam ":name".',
+    'import-hours' => 'Schrijf de tijden als 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00, met maandag als 1.',
 ];

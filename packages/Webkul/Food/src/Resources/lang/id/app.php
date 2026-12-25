@@ -80,4 +80,9 @@ return [
     'status-ready-pickup' => 'Makanan Anda siap. Anda dapat mengambilnya.',
     'status-ready-delivery' => 'Makanan Anda siap dan segera dikirim.',
     'mixed-cart' => 'Keranjang Anda berisi makanan, jadi semuanya diserahkan bersama pada waktu yang Anda pilih. Untuk menerima produk lain secara terpisah, beli dalam pesanan lain.',
+    'translations' => 'Nama dalam bahasa lain',
+    'translations-help' => 'Kosongkan suatu bahasa untuk memakai nama utama.',
+    'import-dish-only' => 'Hanya hidangan yang dapat memiliki tambahan atau jam menu.',
+    'import-extras' => 'Tidak ada satu grup tambahan bernama ":name".',
+    'import-hours' => 'Tulis jam seperti 1-5=12:00-15:00,20:00-23:30|6=20:00-01:00, dengan Senin sebagai 1.',
 ];
