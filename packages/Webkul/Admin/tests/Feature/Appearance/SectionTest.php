@@ -496,6 +496,24 @@ it('should remove the section from the storefront when the draft is published', 
     ]);
 });
 
+it('should delete a removed section once no publication can bring it back', function () {
+    $section = Section::factory()->create();
+    $kept = Section::factory()->create(['theme_code' => $section->theme_code, 'channel_id' => $section->channel_id, 'status' => 1]);
+
+    $this->loginAsAdmin();
+
+    deleteJson(route('admin.appearance.sections.delete', $section->id))->assertOk();
+    postJson(route('admin.appearance.sections.publish', $section->theme_code))->assertOk();
+
+    expect($section->fresh())->not->toBeNull();
+
+    postJson(route('admin.appearance.sections.status', $kept->id), ['status' => false])->assertOk();
+    postJson(route('admin.appearance.sections.publish', $section->theme_code))->assertOk();
+
+    expect($section->fresh())->toBeNull()
+        ->and($kept->fresh())->not->toBeNull();
+});
+
 // ============================================================================
 // Status
 // ============================================================================

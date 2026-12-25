@@ -202,7 +202,27 @@ class SectionRepository extends Repository
 
         $published->union($retired)->each(fn ($section) => $this->purgeUnreferencedMedia($section));
 
+        $this->dropRemovedSections($channelId, $theme);
+
         return $published;
+    }
+
+    /**
+     * Delete the sections removed before the previous publication, which nothing can bring back.
+     */
+    protected function dropRemovedSections(int $channelId, string $theme): void
+    {
+        $this->model->where('channel_id', $channelId)
+            ->where('theme_code', $theme)
+            ->where('removal', 'published')
+            ->whereNull('previous_publication')
+            ->get()
+            ->reject(fn ($section) => $this->hasDraft($section))
+            ->each(function ($section) {
+                $this->purgeUnreferencedMedia($section);
+
+                $section->delete();
+            });
     }
 
     /**
