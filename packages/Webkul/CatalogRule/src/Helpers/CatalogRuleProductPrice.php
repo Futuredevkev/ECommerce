@@ -19,13 +19,13 @@ class CatalogRuleProductPrice
     ) {}
 
     /**
-     * Collect discount on cart
+     * Price the rules of one product, of the given ids or of every product.
      *
      * @param  int  $batchCount
      * @param  Product  $product
      * @return void
      */
-    public function indexRuleProductPrice($batchCount, $product = null)
+    public function indexRuleProductPrice($batchCount, $product = null, array $productIds = [])
     {
         $dates = [
             'current' => $currentDate = Carbon::now(),
@@ -37,7 +37,7 @@ class CatalogRuleProductPrice
 
         $previousKey = null;
 
-        $catalogRuleProducts = $this->catalogRuleProductHelper->getCatalogRuleProducts($product);
+        $catalogRuleProducts = $this->catalogRuleProductHelper->getCatalogRuleProducts($product, $productIds);
 
         foreach ($catalogRuleProducts as $row) {
             $productKey = $row->product_id.'-'.$row->channel_id.'-'.$row->customer_group_id;

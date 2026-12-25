@@ -175,14 +175,14 @@ class CatalogRuleProduct
     }
 
     /**
-     * Get the rule product indices with each product's price, for one product or for every product.
+     * Get the rule product indices with each product's price, for one product, for the given ids or for all.
      *
      * @param  Product|null  $product
      * @return Collection
      */
-    public function getCatalogRuleProducts($product = null)
+    public function getCatalogRuleProducts($product = null, array $productIds = [])
     {
-        $ruleProducts = $this->catalogRuleProductRepository->scopeQuery(function ($query) use ($product) {
+        $ruleProducts = $this->catalogRuleProductRepository->scopeQuery(function ($query) use ($product, $productIds) {
             $query = $query->distinct()
                 ->select('catalog_rule_products.*')
                 ->leftJoin('products', 'catalog_rule_products.product_id', '=', 'products.id')
@@ -193,6 +193,10 @@ class CatalogRuleProduct
                 ->orderBy('catalog_rule_id', 'asc');
 
             $query = $this->addAttributeToSelect('price', $query);
+
+            if ($productIds) {
+                $query->whereIn('catalog_rule_products.product_id', $productIds);
+            }
 
             if (! $product) {
                 return $query;

@@ -4,8 +4,7 @@ namespace Webkul\CatalogRule\Listeners;
 
 use Webkul\CatalogRule\Jobs\DeleteCatalogRuleIndex as DeleteCatalogRuleIndexJob;
 use Webkul\CatalogRule\Jobs\UpdateCreateCatalogRuleIndex as UpdateCreateCatalogRuleIndexJob;
-use Webkul\CatalogRule\Repositories\CatalogRuleProductPriceRepository;
-use Webkul\CatalogRule\Repositories\CatalogRuleRepository;
+use Webkul\CatalogRule\Repositories\CatalogRuleProductRepository;
 
 class CatalogRule
 {
@@ -14,12 +13,11 @@ class CatalogRule
      *
      * @return void
      */
-    public function __construct(
-        protected CatalogRuleRepository $catalogRuleRepository,
-        protected CatalogRuleProductPriceRepository $catalogRuleProductPriceRepository
-    ) {}
+    public function __construct(protected CatalogRuleProductRepository $catalogRuleProductRepository) {}
 
     /**
+     * Reindex a saved rule.
+     *
      * @param  \Webkul\CatalogRule\Contracts\CatalogRule  $catalogRule
      * @return void
      */
@@ -29,32 +27,41 @@ class CatalogRule
     }
 
     /**
+     * Reprice the products a rule applied to before it changes.
+     *
      * @param  int  $catalogRuleId
      * @return void
      */
     public function beforeUpdate($catalogRuleId)
     {
-        $catalogRule = $this->catalogRuleRepository->find($catalogRuleId);
-
-        $productIds = $catalogRule->catalog_rule_products->pluck('product_id')->unique();
-
-        $this->catalogRuleProductPriceRepository->deleteWhere(['catalog_rule_id' => $catalogRuleId]);
-
-        DeleteCatalogRuleIndexJob::dispatch($productIds->toArray());
+        $this->releaseProducts($catalogRuleId);
     }
 
     /**
+     * Reprice the products a rule applied to before it goes.
+     *
      * @param  int  $catalogRuleId
      * @return void
      */
     public function beforeDelete($catalogRuleId)
     {
-        $catalogRule = $this->catalogRuleRepository->find($catalogRuleId);
+        $this->releaseProducts($catalogRuleId);
+    }
 
-        $productIds = $catalogRule->catalog_rule_products->pluck('product_id')->unique();
+    /**
+     * Take the rule off its products and reprice them with the rules left.
+     */
+    protected function releaseProducts(int $catalogRuleId): void
+    {
+        $productIds = $this->catalogRuleProductRepository
+            ->findWhere(['catalog_rule_id' => $catalogRuleId], ['product_id'])
+            ->pluck('product_id')
+            ->unique()
+            ->values()
+            ->all();
 
-        $this->catalogRuleProductPriceRepository->deleteWhere(['catalog_rule_id' => $catalogRuleId]);
+        $this->catalogRuleProductRepository->deleteWhere(['catalog_rule_id' => $catalogRuleId]);
 
-        DeleteCatalogRuleIndexJob::dispatch($productIds->toArray());
+        DeleteCatalogRuleIndexJob::dispatch($productIds);
     }
 }
