@@ -2,12 +2,13 @@
 
 namespace Webkul\BookingProduct\Repositories;
 
-use Closure;
 use Carbon\Carbon;
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Webkul\BookingProduct\Contracts\Booking;
+use Webkul\Checkout\Contracts\CartItem;
 use Webkul\Core\Eloquent\Repository;
 
 class BookingRepository extends Repository
@@ -81,7 +82,7 @@ class BookingRepository extends Repository
      * Units of a product taken by the bookings a scope selects. A line marked `for_order` reads the latest
      * committed bookings and holds them until its transaction ends.
      *
-     * @param  \Webkul\Checkout\Contracts\CartItem|array  $line
+     * @param  CartItem|array  $line
      */
     public function bookedQuantity($line, Closure $scope): int
     {

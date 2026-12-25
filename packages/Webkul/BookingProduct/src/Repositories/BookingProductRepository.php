@@ -2,9 +2,9 @@
 
 namespace Webkul\BookingProduct\Repositories;
 
-use Illuminate\Database\Eloquent\Collection;
 use Carbon\Carbon;
 use Illuminate\Container\Container;
+use Illuminate\Database\Eloquent\Collection;
 use Webkul\BookingProduct\Contracts\BookingProduct;
 use Webkul\Core\Eloquent\Repository;
 

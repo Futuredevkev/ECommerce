@@ -3,7 +3,6 @@
 namespace Webkul\BookingProduct\Helpers;
 
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Webkul\BookingProduct\Contracts\BookingProduct;
 use Webkul\Checkout\Models\CartItem;
 use Webkul\Product\DataTypes\CartItemValidationResult;
