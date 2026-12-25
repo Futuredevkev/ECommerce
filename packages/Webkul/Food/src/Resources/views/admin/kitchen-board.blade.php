@@ -46,6 +46,8 @@
                             <p class="mt-3 rounded bg-amber-100 p-2 text-sm font-medium text-amber-950 wrap-anywhere">{!! nl2br(e($meal->order->order_note)) !!}</p>
                         @endif
 
+                        <a class="mt-3 inline-block text-sm text-blue-600 underline" href="{{ route('admin.sales.kitchen.ticket', $meal->order_id) }}" target="_blank" rel="noopener">@lang('food::app.print-ticket')</a>
+
                         @if (bouncer()->hasPermission('sales.orders.meal_status'))
                             <form class="mt-4" method="POST" action="{{ route('admin.sales.orders.meal_status', $meal->order_id) }}">
                                 @csrf

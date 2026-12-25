@@ -8,6 +8,8 @@
             @lang('food::app.kitchen')
         </p>
 
+        <a href="{{ route('admin.sales.kitchen.report', ['channel' => $channel->code]) }}" class="secondary-button">@lang('food::app.meal-report')</a>
+
         @if ($channels->count() > 1)
             <nav class="flex flex-wrap gap-2" aria-label="@lang('food::app.kitchen')">
                 @foreach ($channels as $store)

@@ -253,3 +253,57 @@ it('keeps the record of a meal when its channel is deleted', function () {
 
     $this->assertDatabaseHas('meal_reservations', ['order_id' => $order->id, 'channel_id' => null]);
 });
+
+// ============================================================================
+// Kitchen Ticket And Report
+// ============================================================================
+
+it('should print a ticket with the dishes, extras and note of a meal order', function () {
+    $order = kitchenOrder(kitchenDish());
+    $order->update(['order_note' => 'No <b>onion</b>']);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.sales.kitchen.ticket', $order->id))
+        ->assertOk()
+        ->assertSee('#'.$order->increment_id)
+        ->assertSee('Toppings: 2 × Olives')
+        ->assertSee('No <b>onion</b>');
+
+    get(route('admin.sales.kitchen.ticket', $this->createOrder()->id))->assertNotFound();
+});
+
+it('should report the demand by time, dish and extra without cancelled or unpaid meals', function () {
+    $dish = kitchenDish();
+    $order = kitchenOrder($dish);
+
+    $order->items()->first()->update(['additional' => ['food_snapshot' => [7 => [['id' => 'a', 'group' => 'Toppings', 'label' => 'Olives', 'quantity' => 2, 'price' => 1]]]]]);
+
+    kitchenOrder($dish, 'cancelled');
+    kitchenOrder($dish, 'awaiting');
+
+    $slot = app(MealReservationRepository::class)->findOneByField('order_id', $order->id)->localSlot();
+
+    $this->loginAsAdmin();
+
+    get(route('admin.sales.kitchen.report', ['start' => $slot->toDateString(), 'end' => $slot->toDateString()]))
+        ->assertOk()
+        ->assertViewHas('slots', [$slot->format('H:i') => ['orders' => 1, 'dishes' => 2]])
+        ->assertViewHas('dishes', [$order->items()->first()->name => 2])
+        ->assertViewHas('extras', ['Toppings: Olives' => 4]);
+
+    get(route('admin.sales.kitchen.report', ['start' => $slot->subDays(3)->toDateString(), 'end' => $slot->subDay()->toDateString()]))
+        ->assertOk()
+        ->assertSee(trans('food::app.report-empty'));
+
+    get(route('admin.sales.kitchen.report', ['start' => '2020-01-01', 'end' => '2027-01-01']))->assertSessionHasErrors('start');
+});
+
+it('should keep the ticket and the report to admins who may see the kitchen', function () {
+    $order = kitchenOrder(kitchenDish());
+
+    $this->loginAsAdminWithPermissions(['sales', 'sales.orders']);
+
+    get(route('admin.sales.kitchen.ticket', $order->id))->assertUnauthorized();
+    get(route('admin.sales.kitchen.report'))->assertUnauthorized();
+});

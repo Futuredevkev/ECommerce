@@ -14,7 +14,9 @@ use Webkul\Food\Fulfillment;
 use Webkul\Food\Http\Controllers\CartModifierController;
 use Webkul\Food\Http\Controllers\DishChoicesController;
 use Webkul\Food\Http\Controllers\KitchenController;
+use Webkul\Food\Http\Controllers\KitchenTicketController;
 use Webkul\Food\Http\Controllers\MealHoldController;
+use Webkul\Food\Http\Controllers\MealReportController;
 use Webkul\Food\Http\Controllers\MealStatusController;
 use Webkul\Food\Http\Controllers\MealTrackingController;
 use Webkul\Food\Http\Controllers\ModifierGroupController;
@@ -25,6 +27,7 @@ use Webkul\Food\Repositories\DishScheduleRepository;
 use Webkul\Food\Repositories\MealReservationRepository;
 use Webkul\Food\Repositories\ModifierGroupRepository;
 use Webkul\Food\ReservedCheckout;
+use Webkul\Food\SystemHealth\MealServiceCheck;
 use Webkul\Payment\Contracts\CheckoutReservations;
 use Webkul\Theme\ViewRenderEventManager;
 
@@ -54,11 +57,21 @@ class FoodServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'food');
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'food');
+        config(['system_health.checks' => config('system_health.checks', []) + ['food.service_incomplete' => MealServiceCheck::class]]);
         $this->app->booted(fn () => $router->pushMiddlewareToGroup('shop', ProtectReservedCart::class));
 
         Route::get(config('app.admin_url').'/sales/kitchen', KitchenController::class)
             ->middleware(['web', 'admin'])
             ->name('admin.sales.kitchen.index');
+
+        Route::get(config('app.admin_url').'/sales/kitchen/report', MealReportController::class)
+            ->middleware(['web', 'admin'])
+            ->name('admin.sales.kitchen.report');
+
+        Route::get(config('app.admin_url').'/sales/kitchen/{orderId}/ticket', KitchenTicketController::class)
+            ->middleware(['web', 'admin'])
+            ->whereNumber('orderId')
+            ->name('admin.sales.kitchen.ticket');
 
         Route::get('meal-status/{orderId}', MealTrackingController::class)
             ->middleware(['web', 'shop', PreventRequestsDuringMaintenance::class, 'signed:relative'])

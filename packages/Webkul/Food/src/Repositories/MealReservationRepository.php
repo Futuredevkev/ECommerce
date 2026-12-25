@@ -5,6 +5,7 @@ namespace Webkul\Food\Repositories;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\LazyCollection;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Food\Contracts\MealReservation;
 use Webkul\Food\Models\MealReservationProxy;
@@ -164,6 +165,20 @@ class MealReservationRepository extends Repository
             ->orderBy('id')
             ->limit(200)
             ->get();
+    }
+
+    /**
+     * Walk the confirmed meals of a channel whose slot falls between two moments, the last one excluded.
+     */
+    public function served(int $channelId, CarbonImmutable $from, CarbonImmutable $until): LazyCollection
+    {
+        return $this->model->newQuery()
+            ->with(['order.items', 'order.channel'])
+            ->where('channel_id', $channelId)
+            ->where('slot_at', '>=', $this->utc($from))
+            ->where('slot_at', '<', $this->utc($until))
+            ->whereNotIn('status', ['awaiting', 'cancelled'])
+            ->lazyById(200);
     }
 
     /**

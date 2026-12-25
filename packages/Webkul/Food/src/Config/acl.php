@@ -4,7 +4,7 @@ return [
     [
         'key' => 'sales.kitchen',
         'name' => 'food::app.kitchen',
-        'route' => 'admin.sales.kitchen.index',
+        'route' => ['admin.sales.kitchen.index', 'admin.sales.kitchen.ticket', 'admin.sales.kitchen.report'],
         'sort' => 10,
     ],
     [
