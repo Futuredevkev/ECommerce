@@ -123,7 +123,7 @@ Reconstruida del historial de comandos: lista archivos abiertos o editados **por
 - **Pruebas existentes modificadas porque fijaban el comportamiento incorrecto:** `LowestPriceTest` (ignorar precios viejos) y `ConsoleCommandsTest` (purga) por T-20; `PriceCacheInvalidationTest` por T-22, que ahora espera `reIndexRule`; `NotificationFeedTest` solo se aisló del nuevo control de salud.
 - Las pruebas nuevas del grupo 4 no se corrieron contra el código anterior; las del 3 sí.
 - Concurrencia real: un pedido por carrito (3 de 3) y 18 de 18 compras simultáneas.
-- Contenedores de prueba en uso: `bagisto-fix` y `bagisto-fix-db`; se eliminan al terminar. `bagisto-showcase` y `bagisto-showcase-db` son del responsable: no tocarlos.
+- Los contenedores de prueba `bagisto-fix*` se eliminaron al terminar; para volver a probar hay que crearlos otra vez. `bagisto-showcase` y `bagisto-showcase-db` son del responsable: no tocarlos.
 
 ## Hallazgos nuevos
 
