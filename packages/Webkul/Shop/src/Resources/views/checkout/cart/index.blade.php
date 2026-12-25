@@ -61,6 +61,8 @@
 
             {!! view_render_event('bagisto.shop.checkout.cart.breadcrumbs.after') !!}
 
+            <h1 class="sr-only">@lang('shop::app.checkout.cart.index.cart')</h1>
+
             @php
                 $errors = \Webkul\Checkout\Facades\Cart::getErrors();
             @endphp

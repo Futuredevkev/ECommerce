@@ -45,6 +45,8 @@
     $regionAreaBlocks = $areaBlocks->filter(fn ($section) => ! in_array($section->options['placement_position'] ?? 'default', ['before', 'after'], true))->values();
     $afterAreaBlocks = $areaBlocks->filter(fn ($section) => ($section->options['placement_position'] ?? 'default') === 'after')->values();
     $nativeSlots = ['intro' => $storefrontIntro ?? null, 'related' => $storefrontRelated ?? null, 'page' => $slot];
+    $pageMeta = $__env->yieldPushContent('meta');
+    $canonicalUrl = app(\Webkul\Shop\Helpers\CanonicalUrl::class)->current($storefrontArea);
     $pagePreviewBridge = $pageDesignPreview ? view('shop::home.preview-bridge')->render() : '';
 @endphp
 
@@ -89,6 +91,17 @@
         >
 
         @stack('meta')
+
+        @if ($canonicalUrl && ! str_contains($pageMeta, 'rel="canonical"'))
+            <link rel="canonical" href="{{ $canonicalUrl }}">
+        @endif
+
+        @if ($canonicalUrl && ! str_contains($pageMeta, 'property="og:title"'))
+            <meta property="og:type" content="website">
+            <meta property="og:site_name" content="{{ $channel->name }}">
+            <meta property="og:title" content="{{ trim(html_entity_decode((string) ($title ?? ''), ENT_QUOTES)) }}">
+            <meta property="og:url" content="{{ $canonicalUrl }}">
+        @endif
 
         <link
             rel="icon"

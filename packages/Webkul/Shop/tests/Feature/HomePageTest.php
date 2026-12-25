@@ -4,6 +4,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Webkul\Category\Models\Category;
 use Webkul\Core\Models\SubscribersList;
 use Webkul\Customer\Models\CompareItem;
 use Webkul\MagicAI\Facades\MagicAI;
@@ -306,4 +307,46 @@ it('should leave Google out of a storefront drawn with system fonts', function (
     $this->mock(Brand::class)->makePartial()->shouldReceive('current')->andReturn(['font' => 'system', 'corners' => '', 'spacing' => '']);
 
     get(route('shop.home.index'))->assertOk()->assertDontSee('fonts.googleapis.com');
+});
+
+// ============================================================================
+// Search Engines And Assistive Technology
+// ============================================================================
+
+it('should give the home page one main heading, whether or not its content brings one', function () {
+    expect(substr_count(get(route('shop.home.index'))->assertOk()->content(), '<h1'))->toBe(1);
+
+    Section::query()->update(['status' => 0]);
+
+    expect(substr_count(get(route('shop.home.index'))->assertOk()->content(), '<h1'))->toBe(1);
+});
+
+it('should name one address for a page whatever its filters', function () {
+    $category = Category::factory()->hasTranslations(1, ['locale' => app()->getLocale()])->create(['status' => 1, 'parent_id' => core()->getCurrentChannel()->root_category_id]);
+    $url = url($category->translate(app()->getLocale())->slug);
+
+    $response = get($url.'?sort=price-asc&color=1&utm_source=mail')->assertOk();
+
+    expect(substr_count($response->content(), 'rel="canonical"'))->toBe(1);
+
+    $response->assertSee('<link rel="canonical" href="'.$url.'">', false)
+        ->assertSee('<meta property="og:url" content="'.$url.'">', false)
+        ->assertSee('<h1 class="sr-only" v-pre>'.e($category->name).'</h1>', false);
+});
+
+it('should keep the search terms in the address of a results page', function () {
+    get(route('shop.search.index', ['query' => 'red shoes', 'sort' => 'name-asc']))
+        ->assertOk()
+        ->assertSee('<link rel="canonical" href="'.e(route('shop.search.index', ['query' => 'red shoes'])).'">', false);
+});
+
+it('should name no address for a page that does not exist', function () {
+    get('no-such-page')->assertNotFound()->assertDontSee('rel="canonical"', false);
+});
+
+it('should describe each sample collection differently', function () {
+    preg_match_all('/<img[^>]*alt="([^"]*)"/', Section::query()->get()->map(fn ($section) => $section->options['html'] ?? '')->implode(''), $images);
+
+    expect($images[1])->not->toBeEmpty()
+        ->and(collect($images[1])->duplicates()->all())->toBe([]);
 });

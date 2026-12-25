@@ -175,38 +175,38 @@ class SectionTableSeeder extends Seeder
 
                                 <div class="top-collection-grid container">
                                     <div class="top-collection-card">
-                                        <a href="'.$this->collectionSearchPath('electronics').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
-                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/1.webp', 'static/en/1.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('electronics').'" aria-label="'.$this->collectionName($locale, 'electronics').'">
+                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/1.webp', 'static/en/1.webp').'" class="lazy" width="396" height="396" alt="'.$this->collectionName($locale, 'electronics').'">
                                         </a>
                                     </div>
 
                                     <div class="top-collection-card">
-                                        <a href="'.$this->collectionSearchPath('mens').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
-                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/2.webp', 'static/en/2.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('mens').'" aria-label="'.$this->collectionName($locale, 'mens').'">
+                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/2.webp', 'static/en/2.webp').'" class="lazy" width="396" height="396" alt="'.$this->collectionName($locale, 'mens').'">
                                         </a>
                                     </div>
 
                                     <div class="top-collection-card">
-                                        <a href="'.$this->collectionSearchPath('womens').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
-                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/3.webp', 'static/en/3.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('womens').'" aria-label="'.$this->collectionName($locale, 'womens').'">
+                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/3.webp', 'static/en/3.webp').'" class="lazy" width="396" height="396" alt="'.$this->collectionName($locale, 'womens').'">
                                         </a>
                                     </div>
 
                                     <div class="top-collection-card">
-                                        <a href="'.$this->collectionSearchPath('formal-wear-men').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
-                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/4.webp', 'static/en/4.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('formal-wear-men').'" aria-label="'.$this->collectionName($locale, 'mens', 'formal-wear-men').'">
+                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/4.webp', 'static/en/4.webp').'" class="lazy" width="396" height="396" alt="'.$this->collectionName($locale, 'mens', 'formal-wear-men').'">
                                         </a>
                                     </div>
 
                                     <div class="top-collection-card">
-                                        <a href="'.$this->collectionSearchPath('formal-wear-female').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
-                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/5.webp', 'static/en/5.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('formal-wear-female').'" aria-label="'.$this->collectionName($locale, 'womens', 'formal-wear-female').'">
+                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/5.webp', 'static/en/5.webp').'" class="lazy" width="396" height="396" alt="'.$this->collectionName($locale, 'womens', 'formal-wear-female').'">
                                         </a>
                                     </div>
 
                                     <div class="top-collection-card">
-                                        <a href="'.$this->collectionSearchPath('wellness').'" aria-label="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
-                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/6.webp', 'static/en/6.webp').'" class="lazy" width="396" height="396" alt="'.trans('installer::app.seeders.shop.theme-customizations.top-collections.content.title', [], $locale).'">
+                                        <a href="'.$this->collectionSearchPath('wellness').'" aria-label="'.$this->collectionName($locale, 'wellness').'">
+                                            <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/5', 'static/'.$locale.'/6.webp', 'static/en/6.webp').'" class="lazy" width="396" height="396" alt="'.$this->collectionName($locale, 'wellness').'">
                                         </a>
                                     </div>
                                 </div>
@@ -253,7 +253,7 @@ class SectionTableSeeder extends Seeder
                                     <div class="collection-card-wrapper">
                                         <div class="single-collection-card">
                                             <a href="'.$this->collectionSearchPath('active-wear').'">
-                                                <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/8', 'static/'.$locale.'/8.webp', 'static/en/8.webp').'" class="lazy" width="615" height="600" alt="'.trans('installer::app.seeders.shop.theme-customizations.game-container.content.title', [], $locale).'">
+                                                <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/8', 'static/'.$locale.'/8.webp', 'static/en/8.webp').'" class="lazy" width="615" height="600" alt="'.$this->collectionName($locale, 'mens', 'active-wear').'">
                                                 
                                                 <h3 class="overlay-text">'.trans('installer::app.seeders.shop.theme-customizations.game-container.content.sub-title-1', [], $locale).'</h3> 
                                             </a>
@@ -261,7 +261,7 @@ class SectionTableSeeder extends Seeder
 
                                         <div class="single-collection-card">
                                             <a href="'.$this->collectionSearchPath('active-wear-female').'">
-                                                <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/8', 'static/'.$locale.'/9.webp', 'static/en/9.webp').'" class="lazy" width="615" height="600" alt="'.trans('installer::app.seeders.shop.theme-customizations.game-container.content.title', [], $locale).'">
+                                                <img src="" data-src="'.$this->embedFileIfExists('themes/default/sections/8', 'static/'.$locale.'/9.webp', 'static/en/9.webp').'" class="lazy" width="615" height="600" alt="'.$this->collectionName($locale, 'womens', 'active-wear-female').'">
                                                 
                                                 <h3 class="overlay-text"> '.trans('installer::app.seeders.shop.theme-customizations.game-container.content.sub-title-2', [], $locale).' </h3> 
                                             </a>
@@ -613,5 +613,17 @@ class SectionTableSeeder extends Seeder
     protected function collectionSearchPath(string $slug): string
     {
         return route('shop.search.index', ['query' => str_replace('-', ' ', $slug)], absolute: false);
+    }
+
+    /**
+     * Name the collection a link opens, after its parent when given, so no two images are described alike.
+     */
+    protected function collectionName(string $locale, string ...$slugs): string
+    {
+        $key = 'installer::app.seeders.sample-categories.category-translation';
+
+        $numbers = collect(trans($key, [], 'en'))->map(fn ($category) => $category['slug'])->flip();
+
+        return e(collect($slugs)->map(fn ($slug) => trans($key.'.'.$numbers[$slug].'.name', [], $locale))->implode(' · '));
     }
 }

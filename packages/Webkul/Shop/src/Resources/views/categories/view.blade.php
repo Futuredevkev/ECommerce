@@ -10,6 +10,12 @@
         content="{{ $category->meta_keywords }}"
     />
 
+    <meta property="og:description" content="{{ trim($category->meta_description) ?: \Illuminate\Support\Str::limit(strip_tags($category->description), 120, '') }}" />
+
+    @if ($category->banner_url ?: $category->logo_url)
+        <meta property="og:image" content="{{ $category->banner_url ?: $category->logo_url }}" />
+    @endif
+
     @if (core()->getConfigData('catalog.rich_snippets.categories.enable'))
         <script type="application/ld+json">
             {!! app(\Webkul\Product\Helpers\SEO::class)->getCategoryJsonLd($category) !!}
@@ -24,6 +30,8 @@
     </x-slot>
 
     <x-slot:storefrontIntro>
+        <h1 class="sr-only" v-pre>{{ $category->name }}</h1>
+
         {!! view_render_event('bagisto.shop.categories.view.banner_path.before') !!}
 
         <!-- Hero Image -->

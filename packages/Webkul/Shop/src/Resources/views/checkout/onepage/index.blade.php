@@ -64,6 +64,8 @@
 
         {!! view_render_event('bagisto.shop.checkout.onepage.breadcrumbs.after') !!}
 
+        <h1 class="sr-only">@lang('shop::app.checkout.onepage.index.checkout')</h1>
+
         <!-- Checkout Vue Component -->
         <v-checkout>
             <!-- Shimmer Effect -->

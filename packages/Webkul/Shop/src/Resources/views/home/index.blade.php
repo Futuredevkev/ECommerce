@@ -18,6 +18,11 @@
         name="keywords"
         content="{{ $channel->home_seo['meta_keywords'] ?? '' }}"
     />
+
+    <meta
+        property="og:description"
+        content="{{ $channel->home_seo['meta_description'] ?? '' }}"
+    />
 @endPush
 
 @push ('scripts')
@@ -33,6 +38,10 @@
     <x-slot:title>
         {{ $channel->home_seo['meta_title'] ?? '' }}
     </x-slot>
+
+    @unless ($sections->contains(fn ($section) => str_contains($section->options['html'] ?? '', '<h1')))
+        <h1 class="sr-only" v-pre>{{ ($channel->home_seo['meta_title'] ?? '') ?: $channel->name }}</h1>
+    @endunless
 
     <!-- Storefront Sections -->
     @foreach ($sections as $section)

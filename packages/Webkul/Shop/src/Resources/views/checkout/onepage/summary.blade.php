@@ -1,11 +1,11 @@
 <!-- Header -->
-<h1
+<h2
     class="text-2xl font-medium max-md:py-4 max-md:text-base"
     @style(app(\Webkul\Theme\Sections\NativeLayout::class)->elementStyle('checkout', 'summary'))
     v-pre
 >
     {{ app(\Webkul\Theme\Sections\NativeLayout::class)->commercialLabel('checkout', 'summary_title') }}
-</h1>
+</h2>
 
 <!-- Cart Items -->
 <div class="mt-10 grid border-b border-zinc-200 max-md:mt-3 max-sm:mt-0">
