@@ -32,7 +32,7 @@
     @if (! $slots)
         <p class="mt-4 rounded border border-dashed border-gray-300 p-4 text-sm text-gray-600 dark:border-gray-700 dark:text-gray-300">@lang('food::app.report-empty')</p>
     @else
-        <div class="mt-4 grid items-start gap-4 lg:grid-cols-3">
+        <div class="mt-4 grid gap-4 lg:grid-cols-3">
             <section class="box-shadow rounded bg-white p-4 text-gray-800 dark:bg-gray-900 dark:text-white">
                 <h2 class="mb-3 font-semibold">@lang('food::app.by-slot')</h2>
 

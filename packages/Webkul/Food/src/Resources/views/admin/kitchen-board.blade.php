@@ -2,11 +2,11 @@
     @foreach (array_keys(\Webkul\Food\Models\MealReservation::NEXT_STATUS) as $stage)
         @php($meals = $stages->get($stage, collect()))
 
-        <section class="min-w-0" aria-label="@lang('food::app.'.$stage)">
+        <section class="min-w-0 rounded bg-gray-200/60 p-3 dark:bg-gray-800/50" aria-label="@lang('food::app.'.$stage)">
             <h2 class="mb-3 flex items-center justify-between font-semibold text-gray-800 dark:text-white">
                 @lang('food::app.'.$stage)
 
-                <span class="rounded-full bg-gray-200 px-2.5 text-sm dark:bg-gray-800">{{ $meals->count() }}</span>
+                <span class="rounded-full bg-white px-2.5 text-sm dark:bg-gray-900">{{ $meals->count() }}</span>
             </h2>
 
             <div class="grid gap-3">
@@ -60,7 +60,7 @@
                         @endif
                     </article>
                 @empty
-                    <p class="rounded border border-dashed border-gray-300 p-4 text-sm text-gray-600 dark:border-gray-700 dark:text-gray-300">@lang('food::app.kitchen-empty')</p>
+                    <p class="rounded border border-dashed border-gray-400 p-4 text-center text-sm text-gray-600 dark:border-gray-600 dark:text-gray-300">@lang('food::app.kitchen-empty')</p>
                 @endforelse
             </div>
         </section>
