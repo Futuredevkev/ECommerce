@@ -84,6 +84,10 @@ function captureSmartButtonOrder()
     ]);
 }
 
+beforeEach(function () {
+    $this->setConfig('sales.payment_methods.paypal_smart_button.active', '1');
+});
+
 // ============================================================================
 // Nothing Is Captured For An Amount That Is Not The Cart's
 // ============================================================================
