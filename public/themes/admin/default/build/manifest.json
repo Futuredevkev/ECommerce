@@ -268,7 +268,7 @@
     "isDynamicEntry": true
   },
   "src/Resources/assets/css/app.css": {
-    "file": "assets/app-DaIEkO53.css",
+    "file": "assets/app-BnZkZwi1.css",
     "src": "src/Resources/assets/css/app.css",
     "isEntry": true
   },
@@ -521,7 +521,7 @@
     "src": "src/Resources/assets/images/unpaid-invoices.svg"
   },
   "src/Resources/assets/js/app.js": {
-    "file": "assets/app-qMvhn8jB.js",
+    "file": "assets/app-R4U0VeGK.js",
     "name": "app",
     "src": "src/Resources/assets/js/app.js",
     "isEntry": true,
@@ -585,7 +585,7 @@
     "isEntry": true
   },
   "src/Resources/assets/js/echo.js": {
-    "file": "assets/echo-DWY2wxk7.js",
+    "file": "assets/echo-BZ_U6HAR.js",
     "name": "echo",
     "src": "src/Resources/assets/js/echo.js",
     "isEntry": true,
