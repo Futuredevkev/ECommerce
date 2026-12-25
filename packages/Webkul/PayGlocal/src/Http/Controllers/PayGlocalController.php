@@ -15,6 +15,7 @@ use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\InvoiceRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\OrderTransactionRepository;
+use Webkul\Sales\Repositories\UnmatchedPaymentRepository;
 use Webkul\Sales\Transformers\OrderResource;
 use Webkul\Shop\Http\Controllers\Controller;
 
@@ -230,70 +231,85 @@ class PayGlocalController extends Controller
      */
     protected function placeOrder(int $cartId, ?string $gid, ?array $response): ?OrderContract
     {
-        return Cache::lock('payglocal.order.'.$cartId, 30)->block(10, function () use ($cartId, $gid, $response) {
-            if ($order = $this->findOrder($cartId)) {
-                return $order;
-            }
+        return app(UnmatchedPaymentRepository::class)->guard(
+            'payglocal',
+            $gid,
+            $cartId,
+            fn () => [
+                'amount' => $this->payGlocal->getCapturedAmount($response),
+                'currency' => $this->payGlocal->getCapturedCurrency($response),
+            ],
+            fn () => Cache::lock('payglocal.order.'.$cartId, 30)->block(10, fn () => $this->settleCart($cartId, $gid, $response)),
+        );
+    }
 
-            $cart = $this->cartRepository->find($cartId);
-
-            if (
-                ! $cart
-                || (
-                    ! $cart->is_active
-                    && ! $cart->is_buy_now
-                )
-            ) {
-                return null;
-            }
-
-            Cart::setCart($cart);
-
-            core()->setCurrentCurrency($cart->cart_currency_code);
-
-            Cart::collectTotals();
-
-            $cart = Cart::getCart();
-
-            if (! $cart) {
-                return null;
-            }
-
-            if (! $this->amountMatches($cart, $response)) {
-                return null;
-            }
-
-            $data = (new OrderResource($cart))->jsonSerialize();
-
-            $data['payment']['additional'] = [
-                'payglocal_gid' => $gid,
-                'payglocal_merchant_txn_id' => $this->payGlocal->getReportedMerchantTxnId($response),
-                'payglocal_status' => PayGlocalPaymentStatus::SENT_FOR_CAPTURE->value,
-            ];
-
-            $order = $this->orderRepository->create($data);
-
-            $this->orderRepository->update(['status' => Order::STATUS_PROCESSING], $order->id);
-
-            if ($order->canInvoice()) {
-                $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
-
-                $this->orderTransactionRepository->create([
-                    'transaction_id' => $gid,
-                    'status' => PayGlocalPaymentStatus::SENT_FOR_CAPTURE->value,
-                    'type' => $order->payment->method,
-                    'payment_method' => $order->payment->method,
-                    'order_id' => $order->id,
-                    'invoice_id' => $invoice->id,
-                    'amount' => $order->base_grand_total,
-                    'data' => json_encode($response),
-                ]);
-            }
-
-            Cart::deActivateCart();
-
+    /**
+     * Place the order for the cart a payment was captured for, or find the one already placed.
+     */
+    protected function settleCart(int $cartId, ?string $gid, ?array $response): ?OrderContract
+    {
+        if ($order = $this->findOrder($cartId)) {
             return $order;
-        });
+        }
+
+        $cart = $this->cartRepository->find($cartId);
+
+        if (
+            ! $cart
+            || (
+                ! $cart->is_active
+                && ! $cart->is_buy_now
+            )
+        ) {
+            return null;
+        }
+
+        Cart::setCart($cart);
+
+        core()->setCurrentCurrency($cart->cart_currency_code);
+
+        Cart::collectTotals();
+
+        $cart = Cart::getCart();
+
+        if (! $cart) {
+            return null;
+        }
+
+        if (! $this->amountMatches($cart, $response)) {
+            return null;
+        }
+
+        $data = (new OrderResource($cart))->jsonSerialize();
+
+        $data['payment']['additional'] = [
+            'payglocal_gid' => $gid,
+            'payglocal_merchant_txn_id' => $this->payGlocal->getReportedMerchantTxnId($response),
+            'payglocal_status' => PayGlocalPaymentStatus::SENT_FOR_CAPTURE->value,
+        ];
+
+        $order = $this->orderRepository->create($data);
+
+        $this->orderRepository->update(['status' => Order::STATUS_PROCESSING], $order->id);
+
+        if ($order->canInvoice()) {
+            $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
+
+            $this->orderTransactionRepository->create([
+                'transaction_id' => $gid,
+                'status' => PayGlocalPaymentStatus::SENT_FOR_CAPTURE->value,
+                'type' => $order->payment->method,
+                'payment_method' => $order->payment->method,
+                'order_id' => $order->id,
+                'invoice_id' => $invoice->id,
+                'amount' => $order->base_grand_total,
+                'data' => json_encode($response),
+            ]);
+        }
+
+        Cart::deActivateCart();
+
+        return $order;
     }
 
     /**

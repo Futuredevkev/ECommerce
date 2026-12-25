@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Opgelost: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Betaling ontvangen zonder bestelling',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Status',
                     'title' => 'Transactiegegevens',
                     'transaction-id' => 'Transactie-ID',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Door een betaalprovider bevestigde betalingen die bij geen enkele bestelling horen. Betaal ze terug via de provider of maak de bestelling aan en markeer ze daarna als opgelost.',
+                'resolve-success' => 'De betaling is gemarkeerd als opgelost.',
+                'title' => 'Betalingen zonder bestelling',
+
+                'datagrid' => [
+                    'customer-email' => 'E-mail van de klant',
+                    'resolve' => 'Markeren als opgelost',
+                    'resolved' => 'Opgelost',
                 ],
             ],
         ],

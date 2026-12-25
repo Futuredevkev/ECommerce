@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Rozwiązano: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Otrzymano płatność bez zamówienia',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Status',
                     'title' => 'Szczegóły Transakcji',
                     'transaction-id' => 'ID Transakcji',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Płatności potwierdzone przez bramkę, które nie należą do żadnego zamówienia. Zwróć je w bramce lub utwórz zamówienie, a następnie oznacz jako rozwiązane.',
+                'resolve-success' => 'Płatność oznaczono jako rozwiązaną.',
+                'title' => 'Płatności bez zamówienia',
+
+                'datagrid' => [
+                    'customer-email' => 'E-mail klienta',
+                    'resolve' => 'Oznacz jako rozwiązane',
+                    'resolved' => 'Rozwiązane',
                 ],
             ],
         ],

@@ -17,6 +17,7 @@ use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\InvoiceRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\OrderTransactionRepository;
+use Webkul\Sales\Repositories\UnmatchedPaymentRepository;
 use Webkul\Sales\Transformers\OrderResource;
 
 class RazorpayController extends Controller
@@ -299,47 +300,76 @@ class RazorpayController extends Controller
             return null;
         }
 
-        return Cache::lock('razorpay.order.'.$cartId, 30)->block(10, function () use ($cartId, $razorpayOrderId, $razorpayPaymentId, $signature) {
-            if ($transaction = $this->orderTransactionRepository->findOneWhere(['transaction_id' => $razorpayPaymentId])) {
-                $order = $this->orderRepository->find($transaction->order_id);
+        return app(UnmatchedPaymentRepository::class)->guard(
+            'razorpay',
+            $razorpayPaymentId,
+            $cartId,
+            fn () => $this->paidAmount($razorpayPaymentId),
+            fn () => Cache::lock('razorpay.order.'.$cartId, 30)->block(10, fn () => $this->settleCart($cartId, $razorpayOrderId, $razorpayPaymentId, $signature)),
+        );
+    }
 
-                return (int) $order?->cart_id === $cartId ? $order : null;
-            }
+    /**
+     * The amount and currency Razorpay took for a payment, or nothing when it did not take it.
+     */
+    protected function paidAmount(string $razorpayPaymentId): ?array
+    {
+        $payment = $this->razorpayPayment->fetchPayment($razorpayPaymentId);
 
-            if ($this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
-                return null;
-            }
+        if (! in_array($payment['status'] ?? null, self::PAID_STATUSES, true)) {
+            return null;
+        }
 
-            $cart = $this->cartRepository->find($cartId);
+        return [
+            'amount' => $payment['amount'] / 100,
+            'currency' => $payment['currency'],
+        ];
+    }
 
-            if (
-                ! $cart
-                || (
-                    ! $cart->is_active
-                    && ! $cart->is_buy_now
-                )
-            ) {
-                return null;
-            }
+    /**
+     * Place the order for the cart a payment settles, or find the one that payment already placed.
+     */
+    protected function settleCart(int $cartId, string $razorpayOrderId, string $razorpayPaymentId, ?string $signature): ?OrderContract
+    {
+        if ($transaction = $this->orderTransactionRepository->findOneWhere(['transaction_id' => $razorpayPaymentId])) {
+            $order = $this->orderRepository->find($transaction->order_id);
 
-            Cart::setCart($cart);
+            return (int) $order?->cart_id === $cartId ? $order : null;
+        }
 
-            core()->setCurrentCurrency($cart->cart_currency_code);
+        if ($this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
+            return null;
+        }
 
-            Cart::collectTotals();
+        $cart = $this->cartRepository->find($cartId);
 
-            $cart = Cart::getCart();
+        if (
+            ! $cart
+            || (
+                ! $cart->is_active
+                && ! $cart->is_buy_now
+            )
+        ) {
+            return null;
+        }
 
-            if (
-                ! $cart
-                || Cart::hasError()
-                || ! $this->paymentSettlesCart($razorpayPaymentId, $razorpayOrderId, $cart)
-            ) {
-                return null;
-            }
+        Cart::setCart($cart);
 
-            return $this->storeOrder($cart, $razorpayOrderId, $razorpayPaymentId, $signature);
-        });
+        core()->setCurrentCurrency($cart->cart_currency_code);
+
+        Cart::collectTotals();
+
+        $cart = Cart::getCart();
+
+        if (
+            ! $cart
+            || Cart::hasError()
+            || ! $this->paymentSettlesCart($razorpayPaymentId, $razorpayOrderId, $cart)
+        ) {
+            return null;
+        }
+
+        return $this->storeOrder($cart, $razorpayOrderId, $razorpayPaymentId, $signature);
     }
 
     /**

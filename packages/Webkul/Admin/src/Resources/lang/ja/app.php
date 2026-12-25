@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => '解決済み: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => '注文のない支払いを受け取りました',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'ステータス',
                     'title' => '取引の詳細',
                     'transaction-id' => '取引ID',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => '決済サービスが確認したものの、どの注文にも紐付いていない支払いです。決済サービスで返金するか注文を作成してから、解決済みにしてください。',
+                'resolve-success' => '支払いを解決済みにしました。',
+                'title' => '注文のない支払い',
+
+                'datagrid' => [
+                    'customer-email' => '顧客のメールアドレス',
+                    'resolve' => '解決済みにする',
+                    'resolved' => '解決済み',
                 ],
             ],
         ],

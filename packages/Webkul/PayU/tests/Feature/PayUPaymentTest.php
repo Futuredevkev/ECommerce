@@ -8,6 +8,7 @@ use Webkul\PayU\Payment\PayU as PayUPayment;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderTransaction;
+use Webkul\Sales\Models\UnmatchedPayment;
 
 beforeEach(function () {
     $this->setConfig([
@@ -364,4 +365,24 @@ it('should place no second order when the notification follows the customer back
         ->assertJson(['status' => 'order_placed']);
 
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
+});
+
+// ============================================================================
+// Payments Without An Order
+// ============================================================================
+
+it('should record a successful payment no order holds, and none for one an order does', function () {
+    $short = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+    payuSuccess(payuResponseFor($short, ['amount' => 1]));
+
+    $failed = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+    payuSuccess(payuResponseFor($failed, ['status' => 'failure']));
+
+    $paid = $this->createCartWithItems('payu', ['base_currency_code' => 'INR']);
+    payuSuccess(payuResponseFor($paid))->assertRedirect(route('shop.checkout.onepage.success'));
+
+    $payment = UnmatchedPayment::query()->whereIn('cart_id', [$short->id, $failed->id, $paid->id])->sole();
+
+    expect($payment->transaction_id)->toBe('PAYU_TEST_'.$short->id)
+        ->and((float) $payment->amount)->toBe(1.0);
 });

@@ -14,6 +14,7 @@ use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Repositories\InvoiceRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\OrderTransactionRepository;
+use Webkul\Sales\Repositories\UnmatchedPaymentRepository;
 use Webkul\Sales\Transformers\OrderResource;
 use Webkul\Shop\Http\Controllers\Controller;
 
@@ -199,71 +200,85 @@ class PayUController extends Controller
     {
         $cartId = (int) $response['udf1'];
 
-        return Cache::lock('payu.order.'.$cartId, 30)->block(10, function () use ($cartId, $response) {
-            if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
-                return $order;
-            }
+        return app(UnmatchedPaymentRepository::class)->guard(
+            'payu',
+            $response['txnid'] ?? null,
+            $cartId,
+            fn () => ($response['status'] ?? '') === self::PAYMENT_SUCCESS
+                ? ['amount' => (float) ($response['amount'] ?? 0), 'currency' => core()->getBaseCurrencyCode()]
+                : null,
+            fn () => Cache::lock('payu.order.'.$cartId, 30)->block(10, fn () => $this->settleCart($cartId, $response)),
+        );
+    }
 
-            $cart = $this->cartRepository->find($cartId);
-
-            if (
-                ! $cart
-                || (
-                    ! $cart->is_active
-                    && ! $cart->is_buy_now
-                )
-            ) {
-                return null;
-            }
-
-            Cart::setCart($cart);
-
-            core()->setCurrentCurrency($cart->cart_currency_code);
-
-            Cart::collectTotals();
-
-            $cart = Cart::getCart();
-
-            if (
-                ! $cart
-                || Cart::hasError()
-                || ! $this->paymentCoversCart($response, $cart)
-            ) {
-                return null;
-            }
-
-            $data = (new OrderResource($cart))->jsonSerialize();
-
-            $data['payment']['additional'] = [
-                'payu_txnid' => $response['txnid'] ?? '',
-                'payu_mihpayid' => $response['mihpayid'] ?? '',
-                'payu_mode' => $response['mode'] ?? '',
-                'payu_status' => $response['status'] ?? '',
-            ];
-
-            $order = $this->orderRepository->create($data);
-
-            $this->orderRepository->update(['status' => 'processing'], $order->id);
-
-            if ($order->canInvoice()) {
-                $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
-
-                $this->orderTransactionRepository->create([
-                    'transaction_id' => $response['txnid'] ?? '',
-                    'status' => self::PAYMENT_SUCCESS,
-                    'type' => $order->payment->method,
-                    'payment_method' => $order->payment->method,
-                    'order_id' => $order->id,
-                    'invoice_id' => $invoice->id,
-                    'amount' => $response['amount'] ?? $order->base_grand_total,
-                    'data' => json_encode($response),
-                ]);
-            }
-
-            Cart::deActivateCart();
-
+    /**
+     * Place the order for the cart a transaction paid for, or find the one already placed.
+     */
+    protected function settleCart(int $cartId, array $response): ?OrderContract
+    {
+        if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
             return $order;
-        });
+        }
+
+        $cart = $this->cartRepository->find($cartId);
+
+        if (
+            ! $cart
+            || (
+                ! $cart->is_active
+                && ! $cart->is_buy_now
+            )
+        ) {
+            return null;
+        }
+
+        Cart::setCart($cart);
+
+        core()->setCurrentCurrency($cart->cart_currency_code);
+
+        Cart::collectTotals();
+
+        $cart = Cart::getCart();
+
+        if (
+            ! $cart
+            || Cart::hasError()
+            || ! $this->paymentCoversCart($response, $cart)
+        ) {
+            return null;
+        }
+
+        $data = (new OrderResource($cart))->jsonSerialize();
+
+        $data['payment']['additional'] = [
+            'payu_txnid' => $response['txnid'] ?? '',
+            'payu_mihpayid' => $response['mihpayid'] ?? '',
+            'payu_mode' => $response['mode'] ?? '',
+            'payu_status' => $response['status'] ?? '',
+        ];
+
+        $order = $this->orderRepository->create($data);
+
+        $this->orderRepository->update(['status' => 'processing'], $order->id);
+
+        if ($order->canInvoice()) {
+            $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
+
+            $this->orderTransactionRepository->create([
+                'transaction_id' => $response['txnid'] ?? '',
+                'status' => self::PAYMENT_SUCCESS,
+                'type' => $order->payment->method,
+                'payment_method' => $order->payment->method,
+                'order_id' => $order->id,
+                'invoice_id' => $invoice->id,
+                'amount' => $response['amount'] ?? $order->base_grand_total,
+                'data' => json_encode($response),
+            ]);
+        }
+
+        Cart::deActivateCart();
+
+        return $order;
     }
 
     /**

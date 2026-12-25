@@ -99,6 +99,12 @@ return [
         'route' => 'admin.sales.eu_withdrawals.index',
         'sort' => 8,
         'icon' => '',
+    ], [
+        'key' => 'sales.unmatched_payments',
+        'name' => 'admin::app.sales.unmatched-payments.index.title',
+        'route' => 'admin.sales.unmatched_payments.index',
+        'sort' => 9,
+        'icon' => '',
     ],
 
     /**

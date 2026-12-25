@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Imetatuliwa: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Malipo yamepokelewa bila agizo',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Hali',
                     'title' => 'Maelezo ya Muamala',
                     'transaction-id' => 'ID ya Muamala ',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Malipo yaliyothibitishwa na lango la malipo ambayo hayana agizo lolote. Yarejeshe kupitia lango au unda agizo, kisha yaweke alama kuwa yametatuliwa.',
+                'resolve-success' => 'Malipo yamewekwa alama kuwa yametatuliwa.',
+                'title' => 'Malipo Yasiyo na Agizo',
+
+                'datagrid' => [
+                    'customer-email' => 'Barua Pepe ya Mteja',
+                    'resolve' => 'Weka alama kuwa imetatuliwa',
+                    'resolved' => 'Imetatuliwa',
                 ],
             ],
         ],

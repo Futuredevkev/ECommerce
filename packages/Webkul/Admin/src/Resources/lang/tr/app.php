@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Çözüldü: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Siparişi olmayan ödeme alındı',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Durum',
                     'title' => 'İşlem Detayları',
                     'transaction-id' => 'İşlem ID',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Ödeme altyapısının onayladığı ancak hiçbir siparişe ait olmayan ödemeler. Bunları ödeme altyapısından iade edin veya siparişi oluşturun, ardından çözüldü olarak işaretleyin.',
+                'resolve-success' => 'Ödeme çözüldü olarak işaretlendi.',
+                'title' => 'Siparişsiz Ödemeler',
+
+                'datagrid' => [
+                    'customer-email' => 'Müşteri E-postası',
+                    'resolve' => 'Çözüldü olarak işaretle',
+                    'resolved' => 'Çözüldü',
                 ],
             ],
         ],

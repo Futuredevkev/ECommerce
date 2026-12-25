@@ -5,6 +5,8 @@ use Webkul\Checkout\Models\Cart;
 use Webkul\Paypal\Http\Controllers\StandardController;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderTransaction;
+use Webkul\Sales\Models\UnmatchedPayment;
+use Webkul\Sales\Repositories\InvoiceRepository;
 
 use function Pest\Laravel\post;
 use function Pest\Laravel\withSession;
@@ -176,4 +178,50 @@ it('should answer an ipn for a cart that no longer exists rather than failing', 
     postPaypalIpn($payload)->assertOk();
 
     expect(Order::query()->where('cart_id', $payload['invoice'])->exists())->toBeFalse();
+});
+
+// ============================================================================
+// Payments Without An Order
+// ============================================================================
+
+it('should record a payment that does not cover the cart, and none for one that does', function () {
+    $short = $this->createCartWithItems('paypal_standard');
+
+    postPaypalIpn(paypalIpnPayload($short, ['mc_gross' => $short->grand_total - 1]))->assertOk();
+
+    $paid = $this->createCartWithItems('paypal_standard');
+
+    postPaypalIpn(paypalIpnPayload($paid))->assertOk();
+
+    $payment = UnmatchedPayment::query()->where('cart_id', $short->id)->sole();
+
+    expect($payment->transaction_id)->toBe('TESTTXN'.$short->id)
+        ->and((float) $payment->amount)->toBePrice($short->grand_total - 1)
+        ->and(UnmatchedPayment::query()->where('cart_id', $paid->id)->exists())->toBeFalse();
+});
+
+it('should record nothing when the merchant invoiced the order before the ipn arrived', function () {
+    $cart = $this->createCartWithItems('paypal_standard');
+
+    withSession([StandardController::INTENT_KEY => $cart->id])->get(route('paypal.standard.success'));
+
+    $order = Order::query()->where('cart_id', $cart->id)->sole();
+
+    app(InvoiceRepository::class)->create([
+        'order_id' => $order->id,
+        'invoice' => ['items' => $order->items->pluck('qty_to_invoice', 'id')->all()],
+    ]);
+
+    postPaypalIpn(paypalIpnPayload($cart))->assertOk();
+
+    expect(UnmatchedPayment::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+});
+
+it('should record a second payment for an order another payment already settled', function () {
+    $cart = $this->createCartWithItems('paypal_standard');
+
+    postPaypalIpn(paypalIpnPayload($cart))->assertOk();
+    postPaypalIpn(paypalIpnPayload($cart, ['txn_id' => 'SECOND'.$cart->id]))->assertOk();
+
+    expect(UnmatchedPayment::query()->where('cart_id', $cart->id)->sole()->transaction_id)->toBe('SECOND'.$cart->id);
 });

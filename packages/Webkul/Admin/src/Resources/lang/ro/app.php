@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Rezolvat: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Plată primită fără comandă',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Status',
                     'title' => 'Transaction Details',
                     'transaction-id' => 'Transaction ID ',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Plăți confirmate de un procesator care nu aparțin niciunei comenzi. Rambursați-le din procesator sau creați comanda, apoi marcați-le ca rezolvate.',
+                'resolve-success' => 'Plata a fost marcată ca rezolvată.',
+                'title' => 'Plăți fără comandă',
+
+                'datagrid' => [
+                    'customer-email' => 'E-mailul clientului',
+                    'resolve' => 'Marchează ca rezolvată',
+                    'resolved' => 'Rezolvată',
                 ],
             ],
         ],

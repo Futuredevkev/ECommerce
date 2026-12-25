@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Teratasi: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Pembayaran diterima tanpa pesanan',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Status',
                     'title' => 'Detail Transaksi',
                     'transaction-id' => 'ID Transaksi',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Pembayaran yang dikonfirmasi gateway tetapi tidak dimiliki pesanan mana pun. Kembalikan dana dari gateway atau buat pesanannya, lalu tandai sebagai selesai.',
+                'resolve-success' => 'Pembayaran telah ditandai selesai.',
+                'title' => 'Pembayaran Tanpa Pesanan',
+
+                'datagrid' => [
+                    'customer-email' => 'Email Pelanggan',
+                    'resolve' => 'Tandai selesai',
+                    'resolved' => 'Selesai',
                 ],
             ],
         ],

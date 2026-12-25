@@ -2,6 +2,8 @@
 
 use Webkul\Checkout\Facades\Cart;
 use Webkul\PhonePe\Payment\PhonePe;
+use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\UnmatchedPayment;
 
 beforeEach(function () {
     $this->setConfig([
@@ -88,3 +90,40 @@ it('should redirect to the cart when PhonePe will not start the payment', functi
 
     $response->assertSessionHas('error');
 });
+
+// ============================================================================
+// Payments Without An Order
+// ============================================================================
+
+it('should record a completed payment only when no order holds it', function (string $route, int $extra, ?string $reference, int $recorded) {
+    $cart = $this->createCartWithItems('phonepe', ['base_currency_code' => 'INR']);
+
+    $amount = (int) round($cart->base_grand_total * 100) + $extra;
+
+    $this->mock(PhonePe::class)->makePartial()->shouldReceive('checkPaymentStatus')->andReturn([
+        'data' => [
+            'state' => 'COMPLETED',
+            'amount' => $amount,
+            'metaInfo' => ['udf1' => $cart->id],
+            'paymentDetails' => [['transactionId' => $reference]],
+        ],
+        'raw' => [],
+    ]);
+
+    $route === 'webhook'
+        ? $this->postJson(route('phonepe.webhook'), ['payload' => ['merchantOrderId' => 'MO-'.$cart->id, 'state' => 'COMPLETED']])->assertOk()
+        : $this->get(route('phonepe.callback', ['merchantOrderId' => 'MO-'.$cart->id]))->assertRedirect();
+
+    $payments = UnmatchedPayment::query()->where('cart_id', $cart->id)->get();
+
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1 - $recorded)
+        ->and($payments)->toHaveCount($recorded)
+        ->and($payments->every(fn ($payment) => $payment->transaction_id === ($reference ?? 'MO-'.$cart->id)
+            && abs($payment->amount - $amount / 100) < 0.01))->toBeTrue();
+})->with([
+    'matching webhook' => ['webhook', 0, 'T-1', 0],
+    'matching callback' => ['callback', 0, 'T-1', 0],
+    'matching without a reference' => ['webhook', 0, null, 0],
+    'differing webhook' => ['webhook', 500, 'T-1', 1],
+    'differing callback' => ['callback', 500, null, 1],
+]);

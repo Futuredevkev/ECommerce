@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'נפתר: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'התקבל תשלום ללא הזמנה',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'סטטוס',
                     'title' => 'פרטי התשלום',
                     'transaction-id' => 'מזהה עסקה',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'תשלומים שאושרו על ידי שער התשלום ואינם שייכים לאף הזמנה. החזירו אותם דרך השער או צרו את ההזמנה, ואז סמנו אותם כטופלו.',
+                'resolve-success' => 'התשלום סומן כטופל.',
+                'title' => 'תשלומים ללא הזמנה',
+
+                'datagrid' => [
+                    'customer-email' => 'אימייל הלקוח',
+                    'resolve' => 'סימון כטופל',
+                    'resolved' => 'טופל',
                 ],
             ],
         ],

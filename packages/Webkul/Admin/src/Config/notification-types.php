@@ -20,6 +20,7 @@ use Webkul\Admin\Notifications\Types\ReviewCreated;
 use Webkul\Admin\Notifications\Types\SchedulerStopped;
 use Webkul\Admin\Notifications\Types\SearchUnreachable;
 use Webkul\Admin\Notifications\Types\StorageUnreachable;
+use Webkul\Admin\Notifications\Types\UnmatchedPayment;
 
 return [
     /*
@@ -53,6 +54,14 @@ return [
         'class' => OrderRefunded::class,
         'permission' => 'sales.refunds',
         'events' => ['sales.refund.save.after'],
+    ],
+
+    'payment.unmatched' => [
+        'audience' => AdminNotifications::AUDIENCE,
+        'group' => 'orders',
+        'class' => UnmatchedPayment::class,
+        'permission' => 'sales.unmatched_payments',
+        'events' => ['sales.unmatched_payment.create.after'],
     ],
 
     'customer.registered' => [

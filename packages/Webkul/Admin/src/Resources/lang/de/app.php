@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Behoben: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Zahlung ohne Bestellung eingegangen',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Status',
                     'title' => 'Transaktionsdetails',
                     'transaction-id' => 'Transaktions-ID',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Vom Zahlungsanbieter bestätigte Zahlungen, die zu keiner Bestellung gehören. Erstatten Sie sie beim Anbieter oder legen Sie die Bestellung an und markieren Sie sie dann als erledigt.',
+                'resolve-success' => 'Die Zahlung wurde als erledigt markiert.',
+                'title' => 'Zahlungen ohne Bestellung',
+
+                'datagrid' => [
+                    'customer-email' => 'E-Mail des Kunden',
+                    'resolve' => 'Als erledigt markieren',
+                    'resolved' => 'Erledigt',
                 ],
             ],
         ],

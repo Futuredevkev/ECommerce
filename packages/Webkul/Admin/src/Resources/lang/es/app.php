@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Resuelto: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Pago recibido sin pedido',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Estado',
                     'title' => 'Detalles de la Transacción',
                     'transaction-id' => 'ID de Transacción',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Pagos confirmados por una pasarela que no pertenecen a ningún pedido. Reembolsalos desde la pasarela o creá el pedido y luego marcalos como resueltos.',
+                'resolve-success' => 'El pago se marcó como resuelto.',
+                'title' => 'Pagos sin pedido',
+
+                'datagrid' => [
+                    'customer-email' => 'Correo del cliente',
+                    'resolve' => 'Marcar como resuelto',
+                    'resolved' => 'Resuelto',
                 ],
             ],
         ],

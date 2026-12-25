@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Risolto: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Pagamento ricevuto senza ordine',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Stato',
                     'title' => 'Dettagli Transazione',
                     'transaction-id' => 'ID Transazione ',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Pagamenti confermati da un gateway che non appartengono a nessun ordine. Rimborsali dal gateway o crea l\'ordine, poi segnali come risolti.',
+                'resolve-success' => 'Il pagamento è stato segnato come risolto.',
+                'title' => 'Pagamenti senza ordine',
+
+                'datagrid' => [
+                    'customer-email' => 'Email del cliente',
+                    'resolve' => 'Segna come risolto',
+                    'resolved' => 'Risolto',
                 ],
             ],
         ],

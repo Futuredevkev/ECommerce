@@ -7,6 +7,7 @@ use Webkul\Razorpay\Payment\RazorpayPayment;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderTransaction;
+use Webkul\Sales\Models\UnmatchedPayment;
 
 /**
  * A Razorpay API double that is its own order and payment resource: creating an order records its amount
@@ -574,3 +575,20 @@ it('should place the order when the payment matches the amount the Razorpay orde
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeTrue()
         ->and($razorpayApi->orderAmount)->toBe((int) round($price * 100));
 })->with([19.99, 156.45, 1169.10, 250.00]);
+
+// ============================================================================
+// Payments Without An Order
+// ============================================================================
+
+it('should record a captured payment only when no order holds it', function (int $extra, int $recorded) {
+    $cart = $this->createCartWithItems('razorpay', ['base_currency_code' => 'INR']);
+
+    $amount = (int) round($cart->base_grand_total * 100) + $extra;
+
+    razorpayWebhook(razorpayPaymentFor($cart, ['amount' => $amount]), razorpayOrderFor($cart, ['amount' => $amount]))->assertOk();
+
+    $payments = UnmatchedPayment::query()->where('cart_id', $cart->id)->get();
+
+    expect($payments)->toHaveCount($recorded)
+        ->and($payments->every(fn ($payment) => abs($payment->amount - $amount / 100) < 0.01))->toBeTrue();
+})->with(['matching' => [0, 0], 'differing' => [1000, 1]]);

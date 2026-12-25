@@ -16,6 +16,7 @@ use Webkul\Sales\Models\Refund;
 use Webkul\Sales\Models\RefundItem;
 use Webkul\Sales\Models\Shipment;
 use Webkul\Sales\Models\ShipmentItem;
+use Webkul\Sales\Models\UnmatchedPayment;
 
 class ModuleServiceProvider extends CoreModuleServiceProvider
 {
@@ -38,5 +39,6 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
         RefundItem::class,
         Shipment::class,
         ShipmentItem::class,
+        UnmatchedPayment::class,
     ];
 }

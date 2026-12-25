@@ -9,6 +9,7 @@ use Webkul\PayGlocal\Payment\PayGlocal;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderTransaction;
+use Webkul\Sales\Models\UnmatchedPayment;
 
 /**
  * The claims PayGlocal signs into the `x-gl-token` it posts back, in the shape it really sends:
@@ -475,3 +476,24 @@ it('should refuse to place the order when the cart currency no longer matches wh
 
     expect(Order::query()->where('cart_id', $cart->id)->first())->toBeNull();
 });
+
+// ============================================================================
+// Payments Without An Order
+// ============================================================================
+
+it('should record a captured payment only when no order holds it', function (float $extra, int $recorded) {
+    $cart = $this->createCartWithItems('payglocal');
+
+    $captured = $cart->base_grand_total + $extra;
+
+    mockPayGlocalCallbackToken(payGlocalCallbackClaims($cart));
+
+    mockPayGlocalConfirmedStatus($cart, ['Amount' => (string) $captured]);
+
+    $this->postJson(route('payglocal.webhook'), ['x-gl-token' => 'token'])->assertOk();
+
+    $payments = UnmatchedPayment::query()->where('cart_id', $cart->id)->get();
+
+    expect($payments)->toHaveCount($recorded)
+        ->and($payments->every(fn ($payment) => abs($payment->amount - $captured) < 0.01))->toBeTrue();
+})->with(['matching' => [0, 0], 'differing' => [100, 1]]);

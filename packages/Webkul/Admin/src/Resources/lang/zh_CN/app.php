@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => '已解决：:title',
             ],
+
+            'unmatched-payment' => [
+                'title' => '收到没有订单的付款',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => '状态',
                     'title' => '交易详情',
                     'transaction-id' => '交易 ID',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => '支付网关已确认但不属于任何订单的付款。请从网关退款或创建订单，然后标记为已解决。',
+                'resolve-success' => '该付款已标记为已解决。',
+                'title' => '无订单付款',
+
+                'datagrid' => [
+                    'customer-email' => '客户邮箱',
+                    'resolve' => '标记为已解决',
+                    'resolved' => '已解决',
                 ],
             ],
         ],

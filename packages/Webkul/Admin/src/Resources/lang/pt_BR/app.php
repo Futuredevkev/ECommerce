@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Resolvido: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Pagamento recebido sem pedido',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Status',
                     'title' => 'Detalhes da Transação',
                     'transaction-id' => 'ID da Transação',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Pagamentos confirmados por um gateway que não pertencem a nenhum pedido. Reembolse-os pelo gateway ou crie o pedido e depois marque-os como resolvidos.',
+                'resolve-success' => 'O pagamento foi marcado como resolvido.',
+                'title' => 'Pagamentos sem pedido',
+
+                'datagrid' => [
+                    'customer-email' => 'E-mail do cliente',
+                    'resolve' => 'Marcar como resolvido',
+                    'resolved' => 'Resolvido',
                 ],
             ],
         ],

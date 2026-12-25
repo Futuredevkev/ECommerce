@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Résolu : :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Paiement reçu sans commande',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Statut',
                     'title' => 'Détails de la Transaction',
                     'transaction-id' => 'Identifiant de la Transaction',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Paiements confirmés par une passerelle qui ne correspondent à aucune commande. Remboursez-les depuis la passerelle ou créez la commande, puis marquez-les comme résolus.',
+                'resolve-success' => 'Le paiement a été marqué comme résolu.',
+                'title' => 'Paiements sans commande',
+
+                'datagrid' => [
+                    'customer-email' => 'E-mail du client',
+                    'resolve' => 'Marquer comme résolu',
+                    'resolved' => 'Résolu',
                 ],
             ],
         ],

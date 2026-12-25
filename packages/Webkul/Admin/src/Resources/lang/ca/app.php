@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Resolt: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Pagament rebut sense comanda',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Estat',
                     'title' => 'Detalls de la Transacció',
                     'transaction-id' => 'ID de Transacció',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Pagaments confirmats per una passarel·la que no pertanyen a cap comanda. Reemborseu-los des de la passarel·la o creeu la comanda i després marqueu-los com a resolts.',
+                'resolve-success' => 'El pagament s\'ha marcat com a resolt.',
+                'title' => 'Pagaments sense comanda',
+
+                'datagrid' => [
+                    'customer-email' => 'Correu del client',
+                    'resolve' => 'Marca com a resolt',
+                    'resolved' => 'Resolt',
                 ],
             ],
         ],

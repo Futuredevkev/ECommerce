@@ -11,6 +11,7 @@ use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\InvoiceRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\OrderTransactionRepository;
+use Webkul\Sales\Repositories\UnmatchedPaymentRepository;
 use Webkul\Sales\Transformers\OrderResource;
 
 class SmartButtonController extends Controller
@@ -73,9 +74,21 @@ class SmartButtonController extends Controller
                 return $this->redirectToCart();
             }
 
-            $this->smartButton->captureOrder(request()->input('orderData.orderID'));
+            $orderId = request()->input('orderData.orderID');
 
-            return $this->saveOrder();
+            $cart = Cart::getCart();
+
+            $paid = ['amount' => $this->payableTotal($cart), 'currency' => $cart->cart_currency_code];
+
+            $this->smartButton->captureOrder($orderId);
+
+            return app(UnmatchedPaymentRepository::class)->guard(
+                'paypal_smart_button',
+                $orderId,
+                $cart->id,
+                fn () => $paid,
+                fn () => $this->saveOrder(),
+            );
         } catch (\Exception $e) {
             return $this->errorResponse($e);
         }

@@ -14,6 +14,7 @@ use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\InvoiceRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\OrderTransactionRepository;
+use Webkul\Sales\Repositories\UnmatchedPaymentRepository;
 use Webkul\Sales\Transformers\OrderResource;
 
 class Ipn
@@ -163,22 +164,52 @@ class Ipn
             return IpnStatus::CART_NOT_IDENTIFIED;
         }
 
-        $lock = Cache::lock('paypal.standard.order.'.$cartId, self::LOCK_SECONDS);
+        return app(UnmatchedPaymentRepository::class)->guard(
+            'paypal_standard',
+            $this->post['txn_id'] ?? null,
+            $cartId,
+            fn () => $this->unmatchedAmount(),
+            fn () => Cache::lock('paypal.standard.order.'.$cartId, self::LOCK_SECONDS)
+                ->block(self::LOCK_WAIT_SECONDS, fn () => $this->settleCart($cartId)),
+        );
+    }
 
-        return $lock->block(self::LOCK_WAIT_SECONDS, function () use ($cartId) {
-            $this->order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])
-                ?: $this->placeOrder($cartId);
+    /**
+     * The amount and currency left without an order, or nothing when the merchant already invoiced it by hand.
+     */
+    protected function unmatchedAmount(): ?array
+    {
+        if (
+            $this->order
+            && $this->paymentCovers($this->order->grand_total, $this->order->order_currency_code)
+            && ! $this->orderTransactionRepository->findOneWhere(['order_id' => $this->order->id])
+        ) {
+            return null;
+        }
 
-            if (! $this->order) {
-                return IpnStatus::ORDER_NOT_PLACED;
-            }
+        return [
+            'amount' => (float) ($this->post['mc_gross'] ?? 0),
+            'currency' => $this->post['mc_currency'] ?? null,
+        ];
+    }
 
-            if (! $this->paymentCovers($this->order->grand_total, $this->order->order_currency_code)) {
-                return IpnStatus::AMOUNT_MISMATCH;
-            }
+    /**
+     * Settle the cart's order, placing it first when the buyer never came back.
+     */
+    protected function settleCart(int $cartId): IpnStatus
+    {
+        $this->order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])
+            ?: $this->placeOrder($cartId);
 
-            return $this->processOrder();
-        });
+        if (! $this->order) {
+            return IpnStatus::ORDER_NOT_PLACED;
+        }
+
+        if (! $this->paymentCovers($this->order->grand_total, $this->order->order_currency_code)) {
+            return IpnStatus::AMOUNT_MISMATCH;
+        }
+
+        return $this->processOrder();
     }
 
     /**

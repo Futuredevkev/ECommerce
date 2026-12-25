@@ -310,6 +310,16 @@ return [
         'route' => 'admin.sales.eu_withdrawals.resend_confirmation',
         'sort' => 4,
     ], [
+        'key' => 'sales.unmatched_payments',
+        'name' => 'admin::app.sales.unmatched-payments.index.title',
+        'route' => 'admin.sales.unmatched_payments.index',
+        'sort' => 12,
+    ], [
+        'key' => 'sales.unmatched_payments.resolve',
+        'name' => 'admin::app.sales.unmatched-payments.index.datagrid.resolve',
+        'route' => 'admin.sales.unmatched_payments.resolve',
+        'sort' => 1,
+    ], [
         'key' => 'sales.bookings',
         'name' => 'admin::app.components.layouts.sidebar.booking-product',
         'route' => [

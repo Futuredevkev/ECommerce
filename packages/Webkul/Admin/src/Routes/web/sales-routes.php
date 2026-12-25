@@ -15,6 +15,7 @@ use Webkul\Admin\Http\Controllers\Sales\RMA\RulesController;
 use Webkul\Admin\Http\Controllers\Sales\RMA\StatusController;
 use Webkul\Admin\Http\Controllers\Sales\ShipmentController;
 use Webkul\Admin\Http\Controllers\Sales\TransactionController;
+use Webkul\Admin\Http\Controllers\Sales\UnmatchedPaymentController;
 
 /**
  * Sales routes.
@@ -91,6 +92,15 @@ Route::prefix('sales')->group(function () {
         Route::post('create', 'store')->name('admin.sales.transactions.store');
 
         Route::get('view/{id}', 'view')->name('admin.sales.transactions.view');
+    });
+
+    /**
+     * Unmatched payments routes.
+     */
+    Route::controller(UnmatchedPaymentController::class)->prefix('unmatched-payments')->group(function () {
+        Route::get('', 'index')->name('admin.sales.unmatched_payments.index');
+
+        Route::post('{id}/resolve', 'resolve')->name('admin.sales.unmatched_payments.resolve');
     });
 
     /**

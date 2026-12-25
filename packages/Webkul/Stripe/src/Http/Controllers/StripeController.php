@@ -18,6 +18,7 @@ use Webkul\Sales\Repositories\OrderCommentRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\OrderTransactionRepository;
 use Webkul\Sales\Repositories\RefundRepository;
+use Webkul\Sales\Repositories\UnmatchedPaymentRepository;
 use Webkul\Sales\Transformers\OrderResource;
 use Webkul\Shop\Http\Controllers\Controller;
 use Webkul\Stripe\Payment\MealCheckout;
@@ -259,77 +260,89 @@ class StripeController extends Controller
             return null;
         }
 
-        return Cache::lock('stripe.order.'.$cartId, 30)->block(10, function () use ($cartId, $session) {
-            if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
-                $payment = $order->payment;
+        return app(UnmatchedPaymentRepository::class)->guard(
+            'stripe',
+            $session->payment_intent,
+            $cartId,
+            fn () => $this->stripe->paidAmount($session),
+            fn () => Cache::lock('stripe.order.'.$cartId, 30)->block(10, fn () => $this->settleCart($cartId, $session)),
+        );
+    }
 
-                return $payment?->method === 'stripe'
-                    && ($payment->additional['stripe_session_id'] ?? null) === $session->id
-                    && ($payment->additional['stripe_payment_intent_id'] ?? null) === $session->payment_intent
-                    ? $order
-                    : null;
-            }
+    /**
+     * Place the order for the cart a session paid for, or find the one the session already placed.
+     */
+    protected function settleCart(int $cartId, object $session): ?OrderContract
+    {
+        if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
+            $payment = $order->payment;
 
-            $cart = $this->cartRepository->find($cartId);
+            return $payment?->method === 'stripe'
+                && ($payment->additional['stripe_session_id'] ?? null) === $session->id
+                && ($payment->additional['stripe_payment_intent_id'] ?? null) === $session->payment_intent
+                ? $order
+                : null;
+        }
 
-            if (
-                ! $cart
-                || (
-                    ! $cart->is_active
-                    && ! $cart->is_buy_now
-                )
-            ) {
-                return null;
-            }
+        $cart = $this->cartRepository->find($cartId);
 
-            Cart::setCart($cart);
+        if (
+            ! $cart
+            || (
+                ! $cart->is_active
+                && ! $cart->is_buy_now
+            )
+        ) {
+            return null;
+        }
 
-            core()->setCurrentCurrency($cart->cart_currency_code);
+        Cart::setCart($cart);
 
-            Cart::collectTotals();
+        core()->setCurrentCurrency($cart->cart_currency_code);
 
-            $cart = Cart::getCart();
+        Cart::collectTotals();
 
-            if (
-                ! $cart
-                || $cart->payment?->method !== 'stripe'
-                || ! $this->stripe->matchesCart($cart, $session)
-                || ! $this->cartStillTotals($cart, $session)
-            ) {
-                return null;
-            }
+        $cart = Cart::getCart();
 
-            $data = (new OrderResource($cart))->jsonSerialize();
+        if (
+            ! $cart
+            || $cart->payment?->method !== 'stripe'
+            || ! $this->stripe->matchesCart($cart, $session)
+            || ! $this->cartStillTotals($cart, $session)
+        ) {
+            return null;
+        }
 
-            $data['payment']['additional'] = $paymentData = [
-                'stripe_session_id' => $session->id,
-                'stripe_payment_intent_id' => $session->payment_intent,
-                'stripe_payment_status' => $session->payment_status,
-            ];
+        $data = (new OrderResource($cart))->jsonSerialize();
 
-            $order = $this->orderRepository->create($data);
+        $data['payment']['additional'] = $paymentData = [
+            'stripe_session_id' => $session->id,
+            'stripe_payment_intent_id' => $session->payment_intent,
+            'stripe_payment_status' => $session->payment_status,
+        ];
 
-            $this->orderRepository->update(['status' => Order::STATUS_PROCESSING], $order->id);
+        $order = $this->orderRepository->create($data);
 
-            if ($order->canInvoice()) {
-                $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
+        $this->orderRepository->update(['status' => Order::STATUS_PROCESSING], $order->id);
 
-                $this->orderTransactionRepository->create([
-                    'transaction_id' => $session->payment_intent,
-                    'status' => $session->payment_status,
-                    'type' => $order->payment->method,
-                    'payment_method' => $order->payment->method,
-                    'order_id' => $order->id,
-                    'invoice_id' => $invoice->id,
-                    'amount' => $order->base_grand_total,
-                    'data' => json_encode($paymentData),
-                ]);
-            }
+        if ($order->canInvoice()) {
+            $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
 
-            Cart::deActivateCart();
+            $this->orderTransactionRepository->create([
+                'transaction_id' => $session->payment_intent,
+                'status' => $session->payment_status,
+                'type' => $order->payment->method,
+                'payment_method' => $order->payment->method,
+                'order_id' => $order->id,
+                'invoice_id' => $invoice->id,
+                'amount' => $order->base_grand_total,
+                'data' => json_encode($paymentData),
+            ]);
+        }
 
-            return $order;
-        });
+        Cart::deActivateCart();
+
+        return $order;
     }
 
     /**
@@ -354,6 +367,10 @@ class StripeController extends Controller
         $order = $this->resolveOrder($charge->payment_intent);
 
         if (! $order) {
+            if ($charge->refunded) {
+                app(UnmatchedPaymentRepository::class)->resolve('stripe', (string) $charge->payment_intent);
+            }
+
             return 'order_not_found';
         }
 

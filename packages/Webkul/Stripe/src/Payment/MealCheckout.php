@@ -17,6 +17,7 @@ use Webkul\Sales\Models\Order as OrderModel;
 use Webkul\Sales\Repositories\InvoiceRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Repositories\OrderTransactionRepository;
+use Webkul\Sales\Repositories\UnmatchedPaymentRepository;
 use Webkul\Shop\Http\Controllers\API\OnepageController;
 
 class MealCheckout
@@ -135,46 +136,13 @@ class MealCheckout
             return null;
         }
 
-        return $this->checkout->confirm($orderId, (string) ($session->metadata->food_channel ?? ''), 'stripe', $session->id, function (Order $order) use ($session) {
-            if (
-                $session->currency !== $order->payment->additional['checkout_currency']
-                || $session->amount_total !== $order->payment->additional['checkout_amount']
-                || ($session->payment_status === 'paid' && ! $session->payment_intent)
-                || ($session->payment_status === 'no_payment_required' && $session->amount_total !== 0)
-            ) {
-                throw new DomainException('The Stripe payment differs from the reserved order.');
-            }
-
-            $order->status = OrderModel::STATUS_PROCESSING;
-            $order->save();
-            $paymentData = [
-                'stripe_session_id' => $session->id,
-                'stripe_payment_intent_id' => $session->payment_intent,
-                'stripe_payment_status' => $session->payment_status,
-            ];
-            $order->payment->additional += $paymentData;
-            $order->payment->save();
-
-            $invoice = $this->invoices->create([
-                'order_id' => $order->id,
-                'invoice' => ['items' => $order->items->pluck('qty_to_invoice', 'id')->all()],
-            ]);
-
-            if ($session->payment_intent) {
-                $this->transactions->create([
-                    'transaction_id' => $session->payment_intent,
-                    'status' => $session->payment_status,
-                    'type' => 'stripe',
-                    'payment_method' => 'stripe',
-                    'order_id' => $order->id,
-                    'invoice_id' => $invoice->id,
-                    'amount' => $order->base_grand_total,
-                    'data' => json_encode($paymentData),
-                ]);
-            }
-
-            return true;
-        });
+        return app(UnmatchedPaymentRepository::class)->guard(
+            'stripe',
+            $session->payment_intent ?? null,
+            $this->orders->find($orderId)?->cart_id,
+            fn () => $this->stripe->paidAmount($session),
+            fn () => $this->confirm($orderId, $session),
+        );
     }
 
     /**
@@ -222,6 +190,53 @@ class MealCheckout
                     report($exception);
                 }
             }
+        });
+    }
+
+    /**
+     * Record the payment on the reserved order and hand it to fulfillment.
+     */
+    protected function confirm(int $orderId, object $session): ?Order
+    {
+        return $this->checkout->confirm($orderId, (string) ($session->metadata->food_channel ?? ''), 'stripe', $session->id, function (Order $order) use ($session) {
+            if (
+                $session->currency !== $order->payment->additional['checkout_currency']
+                || $session->amount_total !== $order->payment->additional['checkout_amount']
+                || ($session->payment_status === 'paid' && ! $session->payment_intent)
+                || ($session->payment_status === 'no_payment_required' && $session->amount_total !== 0)
+            ) {
+                throw new DomainException('The Stripe payment differs from the reserved order.');
+            }
+
+            $order->status = OrderModel::STATUS_PROCESSING;
+            $order->save();
+            $paymentData = [
+                'stripe_session_id' => $session->id,
+                'stripe_payment_intent_id' => $session->payment_intent,
+                'stripe_payment_status' => $session->payment_status,
+            ];
+            $order->payment->additional += $paymentData;
+            $order->payment->save();
+
+            $invoice = $this->invoices->create([
+                'order_id' => $order->id,
+                'invoice' => ['items' => $order->items->pluck('qty_to_invoice', 'id')->all()],
+            ]);
+
+            if ($session->payment_intent) {
+                $this->transactions->create([
+                    'transaction_id' => $session->payment_intent,
+                    'status' => $session->payment_status,
+                    'type' => 'stripe',
+                    'payment_method' => 'stripe',
+                    'order_id' => $order->id,
+                    'invoice_id' => $invoice->id,
+                    'amount' => $order->base_grand_total,
+                    'data' => json_encode($paymentData),
+                ]);
+            }
+
+            return true;
         });
     }
 

@@ -1,9 +1,11 @@
 <?php
 
+use Illuminate\Support\Facades\Event;
 use Webkul\Core\Helpers\CacheGeneration;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Paypal\Payment\SmartButton;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\UnmatchedPayment;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\postJson;
@@ -226,3 +228,24 @@ it('should not create or capture a PayPal order while the smart button is disabl
 
     expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
 });
+
+// ============================================================================
+// Payments Without An Order
+// ============================================================================
+
+it('should record a captured payment whose order could not be saved, and none for one that was', function (bool $saves) {
+    $cart = $this->createCartWithItems('paypal_smart_button');
+
+    fakeSmartButton(paypalOrder($cart), captures: true);
+
+    if (! $saves) {
+        Event::listen('checkout.order.save.before', fn () => throw new Exception('The order could not be saved.'));
+    }
+
+    captureSmartButtonOrder()->assertStatus($saves ? 200 : 400);
+
+    $payments = UnmatchedPayment::query()->where('cart_id', $cart->id)->get();
+
+    expect($payments)->toHaveCount($saves ? 0 : 1)
+        ->and($saves || (float) $payments->first()->amount === round((float) $cart->grand_total, 4))->toBeTrue();
+})->with(['saved' => true, 'not saved' => false]);

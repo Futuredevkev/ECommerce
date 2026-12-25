@@ -189,6 +189,10 @@ return [
             'system' => [
                 'resolved-title' => 'Resolved: :title',
             ],
+
+            'unmatched-payment' => [
+                'title' => 'Payment received without an order',
+            ],
         ],
     ],
 
@@ -950,6 +954,20 @@ return [
                     'status' => 'Status',
                     'title' => 'Transaction Details',
                     'transaction-id' => 'Transaction ID ',
+                ],
+            ],
+        ],
+
+        'unmatched-payments' => [
+            'index' => [
+                'description' => 'Payments a gateway confirmed that no order holds. Refund them from the gateway or create the order, then mark them as resolved.',
+                'resolve-success' => 'The payment was marked as resolved.',
+                'title' => 'Unmatched Payments',
+
+                'datagrid' => [
+                    'customer-email' => 'Customer Email',
+                    'resolve' => 'Mark as resolved',
+                    'resolved' => 'Resolved',
                 ],
             ],
         ],
