@@ -148,6 +148,14 @@ class FoodServiceProvider extends ServiceProvider
             }
         });
 
+        foreach (['cart.item.listing', 'onepage.shipping_methods'] as $place) {
+            Event::listen("bagisto.shop.checkout.{$place}.before", function (ViewRenderEventManager $view) {
+                if (app(Fulfillment::class)->mixesCatalog(core()->getCurrentChannelCode())) {
+                    $view->addTemplate('food::shop.mixed-cart');
+                }
+            });
+        }
+
         Event::listen('core.channel.create.after', fn (Channel $channel) => app(MealReservationRepository::class)->openAgenda($channel->id));
 
         Event::listen('core.channel.profiles.changed', function (Channel $channel, array $previous) {

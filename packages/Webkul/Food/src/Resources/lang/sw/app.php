@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Chakula chako kinaandaliwa.',
     'status-ready-pickup' => 'Chakula chako kiko tayari. Unaweza kukichukua.',
     'status-ready-delivery' => 'Chakula chako kiko tayari na kinakaribia kuondoka.',
+    'mixed-cart' => 'Kikapu chako kina chakula, kwa hiyo kila kitu kitakabidhiwa pamoja kwa wakati utakaochagua. Ili kupokea bidhaa nyingine kando, zinunue katika oda nyingine.',
 ];

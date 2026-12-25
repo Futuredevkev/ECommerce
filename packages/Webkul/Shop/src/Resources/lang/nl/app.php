@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => 'Verzendmethode',
+                'unavailable' => 'Geen enkele verzendmethode dekt dit adres. Controleer het adres of wijzig je winkelwagen.',
             ],
 
             'summary' => [

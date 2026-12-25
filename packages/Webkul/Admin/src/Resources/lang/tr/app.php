@@ -5117,6 +5117,21 @@ return [
                             'title' => 'Tip',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => 'Ücret ekle',
+                        'max-weight' => 'En fazla ağırlık',
+                        'min-subtotal' => 'En az ara toplam',
+                        'page-title' => 'Bölge, Ağırlık ve Tutara Göre Ücretler',
+                        'rates' => 'Ücretler',
+                        'rates-info' => 'Siparişle eşleşen ilk satır uygulanır. Tüm ülkeler veya posta kodları için * kullanın, sınır koymamak için ağırlığı boş bırakın. Eşleşme yoksa yöntem sunulmaz.',
+                        'title-info' => 'Varış yeri, ağırlık ve sipariş ara toplamına göre ücret alır.',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => 'Mağazadan Teslim',
+                        'title-info' => 'Müşteriler siparişlerini mağazadan ücretsiz alabilir. Açıklamaya adresi ve çalışma saatlerini yazın.',
+                    ],
                 ],
 
                 'payment-methods' => [

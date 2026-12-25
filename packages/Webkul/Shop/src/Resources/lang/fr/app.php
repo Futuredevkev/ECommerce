@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => 'Méthode d\'expédition',
+                'unavailable' => 'Aucun mode de livraison ne couvre cette adresse. Vérifiez l\'adresse ou modifiez votre panier.',
             ],
 
             'summary' => [

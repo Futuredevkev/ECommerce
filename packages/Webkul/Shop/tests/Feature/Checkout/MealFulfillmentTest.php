@@ -574,3 +574,37 @@ it('counts holds and orders by UTC slot and channel while ignoring cancellations
     expect($reservations->occupancy($channel, $slot, $slot)->all())->toBe([$slot->timestamp => 2])
         ->and($reservations->occupancy($channel, $slot, $slot->addMinutes(15))->get($slot->addMinutes(15)->timestamp))->toBe(1);
 });
+
+// ============================================================================
+// Mixed Carts
+// ============================================================================
+
+it('explains the shared delivery of a mixed cart only where the store ships its other products apart', function (string $mixed) {
+    $this->setConfig('sales.carriers.meal.active', '1');
+    $this->setConfig('sales.carriers.meal.mixed', $mixed);
+
+    postJson(route('shop.api.checkout.cart.store'), ['product_id' => stockedDish(15)->id, 'quantity' => 1])->assertOk();
+
+    foreach (['shop.checkout.cart.index', 'shop.checkout.onepage.index'] as $page) {
+        $response = get(route($page))->assertOk();
+
+        $mixed
+            ? $response->assertSee(trans('food::app.mixed-cart'))
+            : $response->assertDontSee(trans('food::app.mixed-cart'));
+    }
+})->with(['1', '0']);
+
+it('offers no shipping method, with a message, to a mixed cart outside the delivery zone', function () {
+    $this->setConfig('sales.carriers.meal.active', '1');
+    $this->setConfig('sales.carriers.meal.mixed', '1');
+    $this->setConfig('sales.carriers.meal.pickup', '0');
+
+    postJson(route('shop.api.checkout.cart.store'), ['product_id' => stockedDish(15)->id, 'quantity' => 1])->assertOk();
+    postJson(route('shop.api.checkout.cart.store'), ['product_id' => $this->createSimpleProduct()->id, 'quantity' => 1])->assertOk();
+
+    postJson(route('shop.checkout.onepage.addresses.store'), [
+        'billing' => array_merge($this->storefrontAddress(), ['use_for_shipping' => true]),
+    ])->assertOk()->assertJsonPath('data.shippingMethods', []);
+
+    get(route('shop.checkout.onepage.index'))->assertSee(trans('shop::app.checkout.onepage.shipping.unavailable'));
+});

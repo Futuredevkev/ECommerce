@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\URL;
 use Webkul\Core\Contracts\Channel;
 use Webkul\Food\Repositories\MealReservationRepository;
 use Webkul\Sales\Contracts\Order;
+use Webkul\Shipping\PostcodeList;
 
 class Fulfillment
 {
@@ -71,6 +72,15 @@ class Fulfillment
     {
         return $this->enabled($channel)
             && (! $this->setting($channel, 'mixed') || collect($items)->contains('type', 'dish'));
+    }
+
+    /**
+     * Whether the channel ships its other products apart, except when they share a basket with food.
+     */
+    public function mixesCatalog(string $channel): bool
+    {
+        return $this->enabled($channel)
+            && $this->setting($channel, 'mixed');
     }
 
     /**
@@ -331,7 +341,7 @@ class Fulfillment
     protected function deliveryRate(string $channel, array $address): array
     {
         $country = strtoupper((string) ($address['country'] ?? ''));
-        $postcode = preg_replace('/\s+/', '', strtoupper((string) ($address['postcode'] ?? '')));
+        $postcode = PostcodeList::normalize((string) ($address['postcode'] ?? ''));
 
         if ($country === '' || $postcode === '') {
             return [null, null];
@@ -346,43 +356,19 @@ class Fulfillment
 
             [$zoneCountry, $patterns, $fee, $minimum] = $row;
 
-            if (strtoupper($zoneCountry) === $country && $this->matchesPostcode($patterns, $postcode)) {
+            if (strtoupper($zoneCountry) === $country && PostcodeList::matches($patterns, $postcode)) {
                 return [$fee, $minimum];
             }
         }
 
         if (
             $country === strtoupper(trim((string) $this->setting($channel, 'country')))
-            && $this->matchesPostcode((string) $this->setting($channel, 'postcodes'), $postcode)
+            && PostcodeList::matches((string) $this->setting($channel, 'postcodes'), $postcode)
         ) {
             return [$this->setting($channel, 'delivery_fee'), $this->setting($channel, 'delivery_minimum')];
         }
 
         return [null, null];
-    }
-
-    /**
-     * Match one postcode to exact values and prefixes ending in a wildcard.
-     */
-    protected function matchesPostcode(string $configured, string $postcode): bool
-    {
-        $patterns = preg_split('/[\s,]+/', strtoupper($configured), -1, PREG_SPLIT_NO_EMPTY);
-
-        foreach ($patterns as $pattern) {
-            if ($pattern === $postcode) {
-                return true;
-            }
-
-            if (
-                strlen($pattern) > 1
-                && str_ends_with($pattern, '*')
-                && str_starts_with($postcode, substr($pattern, 0, -1))
-            ) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**

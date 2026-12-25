@@ -5117,6 +5117,21 @@ return [
                             'title' => '类型',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => '添加费率',
+                        'max-weight' => '重量上限',
+                        'min-subtotal' => '小计下限',
+                        'page-title' => '按地区、重量和金额计费',
+                        'rates' => '费率',
+                        'rates-info' => '按第一条与订单匹配的费率收费。用 * 表示任意国家或邮编，重量留空表示不限。没有匹配时不提供此方式。',
+                        'title-info' => '根据目的地、重量和订单小计收费。',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => '到店自取',
+                        'title-info' => '顾客可免费到店取货。请在描述中填写地址和营业时间。',
+                    ],
                 ],
 
                 'payment-methods' => [

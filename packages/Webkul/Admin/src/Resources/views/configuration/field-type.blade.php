@@ -155,17 +155,17 @@
             </template>
 
             <!-- Textarea Input -->
-            <template v-if="field.type == 'textarea' && field.is_visible && name === 'sales[carriers][meal][delivery_zones]'">
+            <template v-if="field.type == 'textarea' && field.is_visible && zoneColumns">
                 <div class="grid gap-3">
                     <input type="hidden" :name="name" :value="zones.map(zone => zone.join(';')).join('\n')" />
-                    <div v-for="(zone, index) in zones" :key="index" class="grid min-w-0 grid-cols-2 items-end gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-700 lg:grid-cols-[1fr_2fr_1fr_1fr_auto]">
-                        <label v-for="(heading, col) in headings" class="grid min-w-0 gap-1 text-xs text-gray-700 dark:text-gray-200">
-                            @{{ heading }}
-                            <input required v-model.trim="zone[col]" :type="col < 2 ? 'text' : 'number'" :pattern="col === 0 ? '[a-zA-Z]{2}' : col === 1 ? '[a-zA-Z0-9*, \\-]+' : undefined" :maxlength="col === 0 ? 2 : 500" step="0.0001" min="0" max="99999999" :placeholder="['UY', '11*, 11200', '0', '0'][col]" class="min-w-0 rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-950" />
+                    <div v-for="(zone, index) in zones" :key="index" class="flex min-w-0 flex-wrap items-end gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                        <label v-for="(column, col) in zoneColumns" class="grid min-w-32 flex-1 gap-1 text-xs text-gray-700 dark:text-gray-200">
+                            @{{ column.heading }}
+                            <input v-model.trim="zone[col]" :required="! column.optional" :type="column.pattern ? 'text' : 'number'" :pattern="column.pattern" :maxlength="column.maxlength" step="0.0001" min="0" max="99999999" :placeholder="column.placeholder" class="w-full min-w-0 rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
                         </label>
                         <button type="button" class="secondary-button" :aria-label="removeZone + ' ' + (index + 1)" @click="zones.splice(index, 1)">×</button>
                     </div>
-                    <button type="button" class="secondary-button justify-self-start" @click="zones.push(['', '', '0', '0'])">+ @lang('food::app.add-zone')</button>
+                    <button type="button" class="secondary-button justify-self-start" @click="zones.push(zoneColumns.map(column => column.initial))">+ @{{ addZone }}</button>
                 </div>
             </template>
             <template v-else-if="field.type == 'textarea' && field.is_visible && name === 'sales[carriers][meal][weekly_hours]'">
@@ -424,11 +424,14 @@
             ],
 
             data() {
+                const zoneColumns = this.tableColumns();
+
                 return {
+                    zoneColumns,
                     field: JSON.parse(this.fieldData),
                     week: @js(collect(range(0, 6))->map(fn ($offset) => now()->startOfWeek(1)->addDays($offset)->locale(app()->getLocale())->isoFormat('ddd'))),
                     weekdays: this.name === 'sales[carriers][meal][days]' ? (this.value || '').split(/,\s*/).filter(Boolean) : [],
-                    zones: this.name === 'sales[carriers][meal][delivery_zones]' && this.value
+                    zones: zoneColumns && this.value
                         ? this.value.split(/\r?\n/).filter(Boolean).map(line => line.split(';'))
                         : [],
                     hours: this.name === 'sales[carriers][meal][weekly_hours]' && this.value
@@ -437,7 +440,9 @@
                     dates: this.name === 'sales[carriers][meal][special_dates]' && this.value
                         ? this.value.split(/\r?\n/).filter(Boolean).map(line => line.split(';'))
                         : [],
-                    headings: @js([trans('food::app.country'), trans('food::app.postcodes'), trans('food::app.delivery-fee'), trans('food::app.delivery-minimum')]),
+                    addZone: this.name === 'sales[carriers][meal][delivery_zones]'
+                        ? @js(trans('food::app.add-zone'))
+                        : @js(trans('admin::app.configuration.index.sales.shipping-methods.table-rate-shipping.add-rate')),
                     removeZone: @js(trans('admin::app.acl.delete')),
 
                     selectOptionsPlaceholder: @json(trans('admin::app.configuration.index.select-options')),
@@ -535,6 +540,29 @@
             },
 
             methods: {
+                /**
+                 * The columns of a field that is edited as a table of zones, or null for any other field.
+                 */
+                tableColumns() {
+                    const postcodes = { pattern: '[a-zA-Z0-9*, \\-]+', maxlength: 500, placeholder: '11*, 11200', initial: '' };
+
+                    return {
+                        'sales[carriers][meal][delivery_zones]': [
+                            { heading: @js(trans('food::app.country')), pattern: '[a-zA-Z]{2}', maxlength: 2, placeholder: 'UY', initial: '' },
+                            { ...postcodes, heading: @js(trans('food::app.postcodes')) },
+                            { heading: @js(trans('food::app.delivery-fee')), placeholder: '0', initial: '0' },
+                            { heading: @js(trans('food::app.delivery-minimum')), placeholder: '0', initial: '0' },
+                        ],
+                        'sales[carriers][tablerate][rates]': [
+                            { heading: @js(trans('admin::app.configuration.index.sales.shipping-setting.origin.country')), pattern: '[a-zA-Z]{2}|[*]', maxlength: 2, placeholder: 'UY', initial: '*' },
+                            { ...postcodes, heading: @js(trans('admin::app.configuration.index.sales.shipping-setting.origin.zip')), initial: '*' },
+                            { heading: @js(trans('admin::app.configuration.index.sales.shipping-methods.table-rate-shipping.max-weight')), optional: true, initial: '' },
+                            { heading: @js(trans('admin::app.configuration.index.sales.shipping-methods.table-rate-shipping.min-subtotal')), placeholder: '0', initial: '0' },
+                            { heading: @js(trans('admin::app.configuration.index.sales.shipping-methods.flat-rate-shipping.rate')), placeholder: '0', initial: '' },
+                        ],
+                    }[this.name] ?? null;
+                },
+
                 /**
                  * A country's states for the state field, led by the wildcard that matches all of them.
                  */

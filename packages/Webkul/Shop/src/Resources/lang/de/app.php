@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => 'Versandart',
+                'unavailable' => 'Keine Versandart deckt diese Adresse ab. Prüfen Sie die Adresse oder ändern Sie den Warenkorb.',
             ],
 
             'summary' => [

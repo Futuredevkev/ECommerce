@@ -5117,6 +5117,21 @@ return [
                             'title' => 'Jenis',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => 'Tambah tarif',
+                        'max-weight' => 'Hingga berat',
+                        'min-subtotal' => 'Mulai subtotal',
+                        'page-title' => 'Tarif per Zona, Berat, dan Jumlah',
+                        'rates' => 'Tarif',
+                        'rates-info' => 'Baris pertama yang cocok dengan pesanan akan dikenakan. Gunakan * untuk semua negara atau kode pos dan kosongkan berat agar tanpa batas. Jika tidak ada yang cocok, metode ini tidak ditawarkan.',
+                        'title-info' => 'Mengenakan biaya menurut tujuan, berat, dan subtotal pesanan.',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => 'Ambil di Toko',
+                        'title-info' => 'Pelanggan dapat mengambil pesanan di toko tanpa biaya. Tulis alamat dan jam buka di deskripsi.',
+                    ],
                 ],
 
                 'payment-methods' => [

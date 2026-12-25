@@ -4,6 +4,10 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Added two shipping methods, both off by default: Rates by Zone, Weight and Amount, a table of prices by destination, weight and subtotal, and Store Pickup.
+
+- Checkout now says so when no shipping method covers the address, and explains why a cart that mixes a meal with other products is handed over together.
+
 - Added Sales > Kitchen, a board that lists meal orders by stage and slot with their dishes, extras and order note, and hands them over. Customers are emailed when a meal is prepared and ready, and follow it from a signed link.
 
 - A meal channel can now open in several ranges a day, past midnight and on special dates, in its own time zone, and limit each slot by dishes as well as by orders.

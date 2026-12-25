@@ -5117,6 +5117,21 @@ return [
                             'title' => 'Type',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => 'Add rate',
+                        'max-weight' => 'Up to weight',
+                        'min-subtotal' => 'From subtotal',
+                        'page-title' => 'Rates by Zone, Weight and Amount',
+                        'rates' => 'Rates',
+                        'rates-info' => 'The first row that matches the order is charged. Use * for any country or postcode, and leave the weight empty for no limit. No match, no offer.',
+                        'title-info' => 'Charges by destination, weight and order subtotal.',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => 'Store Pickup',
+                        'title-info' => 'Lets customers collect their order at the store for free. Write the address and opening hours in the description.',
+                    ],
                 ],
 
                 'payment-methods' => [

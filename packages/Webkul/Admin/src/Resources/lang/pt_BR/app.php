@@ -5117,6 +5117,21 @@ return [
                             'title' => 'Tipo',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => 'Adicionar tarifa',
+                        'max-weight' => 'Até este peso',
+                        'min-subtotal' => 'A partir deste subtotal',
+                        'page-title' => 'Tarifas por zona, peso e valor',
+                        'rates' => 'Tarifas',
+                        'rates-info' => 'É cobrada a primeira linha que corresponde ao pedido. Use * para qualquer país ou CEP e deixe o peso vazio para não limitar. Se nenhuma corresponder, o método não é oferecido.',
+                        'title-info' => 'Cobra conforme o destino, o peso e o subtotal do pedido.',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => 'Retirada na loja',
+                        'title-info' => 'Permite retirar o pedido na loja sem custo. Escreva o endereço e o horário na descrição.',
+                    ],
                 ],
 
                 'payment-methods' => [

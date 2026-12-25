@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => 'Njia ya Usafirishaji',
+                'unavailable' => 'Hakuna njia ya usafirishaji inayofika anwani hii. Kagua anwani au ubadilishe kikapu chako.',
             ],
 
             'summary' => [

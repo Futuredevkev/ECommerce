@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Uw maaltijd wordt bereid.',
     'status-ready-pickup' => 'Uw maaltijd is klaar. U kunt hem ophalen.',
     'status-ready-delivery' => 'Uw maaltijd is klaar en gaat zo op weg.',
+    'mixed-cart' => 'Je winkelwagen bevat een maaltijd, dus alles wordt samen overhandigd op het gekozen tijdstip. Bestel de andere producten apart om ze los te ontvangen.',
 ];

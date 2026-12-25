@@ -90,6 +90,15 @@ En **Diseño de páginas → Mantenimiento**, ajustá el título, el estilo, una
 4. Habilitá efectivo, transferencia o Stripe Checkout en los métodos de pago del canal. Efectivo y transferencia confirman el pedido y reservan los recursos en una misma operación.
 5. Activá la nota del pedido en **Configuración → Ventas → Finalizar compra → Carrito** para recibir instrucciones del cliente.
 
+### Envíos de los otros productos
+
+En **Configuración → Ventas → Métodos de envío** hay dos métodos más, apagados hasta que los actives:
+
+- **Tarifas por zona, peso e importe** cobra la primera fila que coincide con el pedido, así que poné las más específicas arriba. Usá `*` para cualquier país o código postal. El peso se compara con el cargado en los productos y el precio va en la moneda base. Si ninguna fila coincide, el método no se ofrece.
+- **Retiro en la tienda** no cobra envío. Escribí la dirección y el horario en la descripción.
+
+Un carrito con comida y otros productos se entrega junto, en la franja de la comida. La tienda lo avisa en el carrito y en el checkout.
+
 ### Horarios, cupos y avisos
 
 - **Horarios por día** acepta más de un rango por día y cierres después de medianoche. Si lo cargás, reemplaza la apertura, el cierre y los días generales.

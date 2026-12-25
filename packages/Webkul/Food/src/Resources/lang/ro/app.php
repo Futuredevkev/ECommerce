@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Masa dvs. este în pregătire.',
     'status-ready-pickup' => 'Masa dvs. este gata. O puteți ridica.',
     'status-ready-delivery' => 'Masa dvs. este gata și urmează să plece.',
+    'mixed-cart' => 'Coșul include o masă, așa că totul se predă împreună la ora aleasă pentru aceasta. Pentru a primi celelalte produse separat, cumpărați-le în altă comandă.',
 ];

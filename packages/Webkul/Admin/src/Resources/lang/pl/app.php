@@ -5117,6 +5117,21 @@ return [
                             'title' => 'Typ',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => 'Dodaj stawkę',
+                        'max-weight' => 'Do wagi',
+                        'min-subtotal' => 'Od sumy częściowej',
+                        'page-title' => 'Stawki według strefy, wagi i kwoty',
+                        'rates' => 'Stawki',
+                        'rates-info' => 'Stosowany jest pierwszy wiersz pasujący do zamówienia. Użyj * dla dowolnego kraju lub kodu pocztowego, a wagę zostaw pustą, aby jej nie ograniczać. Jeśli żaden nie pasuje, metoda nie jest oferowana.',
+                        'title-info' => 'Nalicza opłatę według miejsca dostawy, wagi i sumy częściowej zamówienia.',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => 'Odbiór w sklepie',
+                        'title-info' => 'Pozwala odebrać zamówienie w sklepie bez opłat. Podaj adres i godziny otwarcia w opisie.',
+                    ],
                 ],
 
                 'payment-methods' => [

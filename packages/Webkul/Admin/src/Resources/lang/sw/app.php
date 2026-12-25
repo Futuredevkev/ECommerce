@@ -5117,6 +5117,21 @@ return [
                             'title' => 'Aina',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => 'Ongeza kiwango',
+                        'max-weight' => 'Hadi uzito',
+                        'min-subtotal' => 'Kuanzia jumla ndogo',
+                        'page-title' => 'Viwango kwa Eneo, Uzito na Kiasi',
+                        'rates' => 'Viwango',
+                        'rates-info' => 'Safu ya kwanza inayolingana na oda ndiyo hutozwa. Tumia * kwa nchi au msimbo wowote wa posta na uache uzito wazi ili usiwe na kikomo. Isipolingana yoyote, njia hii haionyeshwi.',
+                        'title-info' => 'Hutoza kulingana na mahali, uzito na jumla ndogo ya oda.',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => 'Kuchukua Dukani',
+                        'title-info' => 'Huwaruhusu wateja kuchukua oda dukani bila malipo. Andika anwani na saa za kufungua kwenye maelezo.',
+                    ],
                 ],
 
                 'payment-methods' => [

@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Makanan Anda sedang disiapkan.',
     'status-ready-pickup' => 'Makanan Anda siap. Anda dapat mengambilnya.',
     'status-ready-delivery' => 'Makanan Anda siap dan segera dikirim.',
+    'mixed-cart' => 'Keranjang Anda berisi makanan, jadi semuanya diserahkan bersama pada waktu yang Anda pilih. Untuk menerima produk lain secara terpisah, beli dalam pesanan lain.',
 ];

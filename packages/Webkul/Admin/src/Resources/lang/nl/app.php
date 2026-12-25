@@ -5117,6 +5117,21 @@ return [
                             'title' => 'Type',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => 'Tarief toevoegen',
+                        'max-weight' => 'Tot gewicht',
+                        'min-subtotal' => 'Vanaf subtotaal',
+                        'page-title' => 'Tarieven per zone, gewicht en bedrag',
+                        'rates' => 'Tarieven',
+                        'rates-info' => 'De eerste rij die bij de bestelling past, wordt berekend. Gebruik * voor elk land of elke postcode en laat het gewicht leeg voor geen limiet. Past er geen rij, dan wordt de methode niet aangeboden.',
+                        'title-info' => 'Berekent op basis van bestemming, gewicht en subtotaal van de bestelling.',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => 'Afhalen in de winkel',
+                        'title-info' => 'Klanten kunnen hun bestelling gratis in de winkel afhalen. Vermeld adres en openingstijden in de beschrijving.',
+                    ],
                 ],
 
                 'payment-methods' => [

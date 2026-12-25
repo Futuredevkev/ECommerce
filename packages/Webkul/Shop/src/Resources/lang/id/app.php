@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => 'Metode Pengiriman',
+                'unavailable' => 'Tidak ada metode pengiriman yang menjangkau alamat ini. Periksa alamat atau ubah keranjang Anda.',
             ],
 
             'summary' => [

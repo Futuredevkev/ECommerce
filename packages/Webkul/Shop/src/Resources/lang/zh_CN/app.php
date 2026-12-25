@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => '送货方式',
+                'unavailable' => '没有配送方式覆盖此地址。请检查地址或更改购物车。',
             ],
 
             'summary' => [

@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Votre repas est en préparation.',
     'status-ready-pickup' => 'Votre repas est prêt. Vous pouvez venir le chercher.',
     'status-ready-delivery' => 'Votre repas est prêt et va partir.',
+    'mixed-cart' => 'Votre panier contient un repas : tout est donc remis ensemble à l\'heure choisie pour celui-ci. Pour recevoir les autres produits séparément, achetez-les dans une autre commande.',
 ];

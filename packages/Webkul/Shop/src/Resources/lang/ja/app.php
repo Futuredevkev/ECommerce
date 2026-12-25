@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => '配送方法',
+                'unavailable' => 'この住所に対応する配送方法がありません。住所を確認するか、カートを変更してください。',
             ],
 
             'summary' => [

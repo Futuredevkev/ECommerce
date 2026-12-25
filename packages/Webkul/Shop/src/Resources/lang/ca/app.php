@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => 'Mètode d\'Enviament',
+                'unavailable' => 'Cap mètode d\'enviament no arriba a aquesta adreça. Reviseu l\'adreça o canvieu el cistell.',
             ],
 
             'summary' => [

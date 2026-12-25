@@ -36,6 +36,14 @@
 
                     <!-- Accordion Blade Component Content -->
                     <x-slot:content class="mt-8 p-0! max-md:mt-0 max-md:rounded-t-none max-md:border max-md:border-t-0 max-md:p-4!">
+                        <p
+                            class="text-base max-md:text-sm"
+                            role="status"
+                            v-if="! Object.keys(methods).length"
+                        >
+                            @lang('shop::app.checkout.onepage.shipping.unavailable')
+                        </p>
+
                         <div class="flex flex-wrap gap-8 max-md:gap-4 max-sm:gap-2.5">
                             <template v-for="method in methods">
                                 {!! view_render_event('bagisto.shop.checkout.onepage.shipping_method.before') !!}

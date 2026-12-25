@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Ihr Essen wird zubereitet.',
     'status-ready-pickup' => 'Ihr Essen ist fertig. Sie können es abholen.',
     'status-ready-delivery' => 'Ihr Essen ist fertig und wird gleich ausgeliefert.',
+    'mixed-cart' => 'Ihr Warenkorb enthält eine Mahlzeit, daher wird alles zusammen zur dafür gewählten Zeit übergeben. Um die anderen Produkte getrennt zu erhalten, bestellen Sie sie separat.',
 ];

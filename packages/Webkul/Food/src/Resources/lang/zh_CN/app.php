@@ -79,4 +79,5 @@ return [
     'status-preparing' => '您的餐品正在制作中。',
     'status-ready-pickup' => '您的餐品已做好，可以来取了。',
     'status-ready-delivery' => '您的餐品已做好，即将送出。',
+    'mixed-cart' => '您的购物车中有餐品，因此所有商品会在您为餐品选择的时间一起交付。如需单独配送其他商品，请另行下单。',
 ];

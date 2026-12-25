@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Twój posiłek jest przygotowywany.',
     'status-ready-pickup' => 'Twój posiłek jest gotowy. Możesz go odebrać.',
     'status-ready-delivery' => 'Twój posiłek jest gotowy i zaraz wyruszy.',
+    'mixed-cart' => 'Koszyk zawiera posiłek, więc wszystko zostanie wydane razem w wybranym dla niego terminie. Aby otrzymać inne produkty osobno, kup je w osobnym zamówieniu.',
 ];

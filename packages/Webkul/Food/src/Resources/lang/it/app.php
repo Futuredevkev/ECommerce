@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Stiamo preparando il tuo pasto.',
     'status-ready-pickup' => 'Il tuo pasto è pronto. Puoi ritirarlo.',
     'status-ready-delivery' => 'Il tuo pasto è pronto e sta per partire.',
+    'mixed-cart' => 'Il carrello contiene un pasto, quindi tutto viene consegnato insieme all\'orario scelto. Per ricevere gli altri prodotti separatamente, acquistali in un altro ordine.',
 ];

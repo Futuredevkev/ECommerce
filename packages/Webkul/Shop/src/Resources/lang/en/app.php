@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => 'Shipping Method',
+                'unavailable' => 'No shipping method covers this address. Check the address or change your cart.',
             ],
 
             'summary' => [

@@ -8,6 +8,8 @@ use Webkul\Core\Models\Currency;
 use Webkul\Core\Models\CurrencyExchangeRate;
 use Webkul\Shipping\Carriers\FlatRate;
 use Webkul\Shipping\Carriers\Free;
+use Webkul\Shipping\Carriers\StorePickup;
+use Webkul\Shipping\Carriers\TableRate;
 use Webkul\Shipping\Facades\Shipping;
 
 /**
@@ -153,6 +155,83 @@ it('should offer no free shipping while the carrier is switched off', function (
     ]);
 
     expect((new Free)->calculate())->toBeFalse();
+});
+
+// ============================================================================
+// Rates By Zone, Weight And Amount
+// ============================================================================
+
+it('should charge the first row that covers the address, the weight and the subtotal', function (string $country, string $postcode, float $weight, float $subtotal, ?float $price) {
+    configureCarrier('tablerate', [
+        'active' => '1',
+        'title' => 'Courier',
+        'rates' => "UY;11*, 20000;;100;0\nUY;11*, 20000;5;0;4.5\nUY;11*;;0;30\nUY;*;5;0;9\n*;*;1;0;50",
+    ]);
+
+    $cart = currentCartHolding([
+        [$this->createSimpleProduct(), 1],
+        [$this->createVirtualProduct(), 1],
+    ]);
+
+    $cart->shipping_address->update(['country' => $country, 'postcode' => $postcode]);
+
+    $cart->items->firstWhere('type', 'simple')->update(['total_weight' => $weight, 'base_total' => $subtotal]);
+    $cart->items->firstWhere('type', 'virtual')->update(['total_weight' => 900, 'base_total' => 900]);
+
+    Cart::setCart($cart->fresh());
+
+    $rate = (new TableRate)->calculate();
+
+    if ($price === null) {
+        expect($rate)->toBeFalse();
+
+        return;
+    }
+
+    expect($rate)
+        ->method->toBe('tablerate_tablerate')
+        ->method_title->toBe('Courier')
+        ->and((float) $rate->base_price)->toBePrice($price);
+})->with([
+    'a light order in the zone' => ['UY', '11 200', 5, 10, 4.5],
+    'a heavy order in the zone' => ['UY', '11200', 5.1, 10, 30],
+    'an order above the free amount' => ['UY', '20000', 40, 100, 0],
+    'the rest of the country' => ['UY', '60000', 5, 10, 9],
+    'no row for that weight' => ['UY', '60000', 6, 10, null],
+    'any other country' => ['AR', '1425', 1, 10, 50],
+    'an address without a postcode' => ['AE', '', 1, 10, 50],
+]);
+
+it('should offer no rate by zone while the carrier is switched off or its table is empty', function (array $settings) {
+    configureCarrier('tablerate', $settings);
+
+    currentCartHolding([
+        [$this->createSimpleProduct(), 1],
+    ]);
+
+    expect((new TableRate)->calculate())->toBeFalse();
+})->with([
+    'switched off' => [['active' => '0', 'rates' => '*;*;;0;5']],
+    'empty table' => [['active' => '1', 'rates' => '']],
+    'broken row' => [['active' => '1', 'rates' => '*;*;0;5']],
+]);
+
+// ============================================================================
+// Store Pickup
+// ============================================================================
+
+it('should offer no store pickup until the store switches it on', function () {
+    expect((new StorePickup)->calculate())->toBeFalse();
+});
+
+it('should let the shopper collect the order for nothing', function () {
+    configureCarrier('pickup', ['active' => '1', 'title' => 'Main street', 'description' => 'Monday to Friday']);
+
+    expect((new StorePickup)->calculate())
+        ->method->toBe('pickup_pickup')
+        ->method_title->toBe('Main street')
+        ->method_description->toBe('Monday to Friday')
+        ->and((float) (new StorePickup)->calculate()->base_price)->toBePrice(0);
 });
 
 // ============================================================================

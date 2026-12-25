@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Estem preparant el vostre menjar.',
     'status-ready-pickup' => 'El vostre menjar és a punt. Ja el podeu recollir.',
     'status-ready-delivery' => 'El vostre menjar és a punt de sortir.',
+    'mixed-cart' => 'El cistell inclou menjar, de manera que tot es lliura junt a l\'hora que trieu. Per rebre els altres productes per separat, compreu-los en una altra comanda.',
 ];

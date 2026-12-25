@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Sua refeição está sendo preparada.',
     'status-ready-pickup' => 'Sua refeição está pronta. Você já pode retirá-la.',
     'status-ready-delivery' => 'Sua refeição está pronta e prestes a sair.',
+    'mixed-cart' => 'Seu carrinho inclui uma refeição, então tudo é entregue junto no horário escolhido para ela. Para receber os outros produtos separadamente, compre-os em outro pedido.',
 ];

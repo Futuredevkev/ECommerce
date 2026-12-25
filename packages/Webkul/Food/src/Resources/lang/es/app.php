@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Estamos preparando tu comida.',
     'status-ready-pickup' => 'Tu comida está lista. Ya podés retirarla.',
     'status-ready-delivery' => 'Tu comida está lista y por salir.',
+    'mixed-cart' => 'Tu carrito incluye comida, así que todo se entrega junto en el horario que elijas para ella. Para recibir los otros productos por separado, cómpralos en otro pedido.',
 ];

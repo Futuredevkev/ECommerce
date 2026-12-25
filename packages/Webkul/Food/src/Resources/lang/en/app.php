@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Your meal is being prepared.',
     'status-ready-pickup' => 'Your meal is ready. You can pick it up.',
     'status-ready-delivery' => 'Your meal is ready and about to leave.',
+    'mixed-cart' => 'Your cart includes a meal, so everything is handed over together at the time you choose for it. To ship the other products separately, buy them in another order.',
 ];

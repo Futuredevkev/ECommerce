@@ -44,7 +44,7 @@ return [
         'key' => 'sales.carriers.meal',
         'name' => 'food::app.title',
         'info' => 'food::app.settings',
-        'sort' => 3,
+        'sort' => 5,
         'fields' => array_map(
             fn (string $field, string $type) => [
                 'name' => $field,

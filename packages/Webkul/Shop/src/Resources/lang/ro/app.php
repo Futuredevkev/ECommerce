@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => 'Metodă de expediere',
+                'unavailable' => 'Nicio metodă de livrare nu acoperă această adresă. Verificați adresa sau modificați coșul.',
             ],
 
             'summary' => [

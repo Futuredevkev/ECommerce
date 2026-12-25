@@ -5117,6 +5117,21 @@ return [
                             'title' => 'Type',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => 'Adaugă tarif',
+                        'max-weight' => 'Până la greutatea',
+                        'min-subtotal' => 'De la subtotalul',
+                        'page-title' => 'Tarife pe zonă, greutate și sumă',
+                        'rates' => 'Tarife',
+                        'rates-info' => 'Se aplică primul rând care corespunde comenzii. Folosiți * pentru orice țară sau cod poștal și lăsați greutatea goală pentru a nu o limita. Dacă niciunul nu corespunde, metoda nu este oferită.',
+                        'title-info' => 'Taxează în funcție de destinație, greutate și subtotalul comenzii.',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => 'Ridicare din magazin',
+                        'title-info' => 'Permite ridicarea comenzii din magazin fără cost. Scrieți adresa și programul în descriere.',
+                    ],
                 ],
 
                 'payment-methods' => [

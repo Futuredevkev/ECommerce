@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => 'Método de Envío',
+                'unavailable' => 'Ningún método de envío llega a esta dirección. Revisa la dirección o cambia el carrito.',
             ],
 
             'summary' => [

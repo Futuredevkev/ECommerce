@@ -79,4 +79,5 @@ return [
     'status-preparing' => 'Yemeğiniz hazırlanıyor.',
     'status-ready-pickup' => 'Yemeğiniz hazır. Teslim alabilirsiniz.',
     'status-ready-delivery' => 'Yemeğiniz hazır ve yola çıkmak üzere.',
+    'mixed-cart' => 'Sepetinizde yemek var, bu yüzden her şey yemek için seçtiğiniz saatte birlikte teslim edilir. Diğer ürünleri ayrı almak için onları başka bir siparişle satın alın.',
 ];

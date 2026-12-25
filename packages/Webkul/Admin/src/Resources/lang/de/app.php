@@ -5117,6 +5117,21 @@ return [
                             'title' => 'Typ',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => 'Tarif hinzufügen',
+                        'max-weight' => 'Bis Gewicht',
+                        'min-subtotal' => 'Ab Zwischensumme',
+                        'page-title' => 'Tarife nach Zone, Gewicht und Betrag',
+                        'rates' => 'Tarife',
+                        'rates-info' => 'Es gilt die erste passende Zeile. * steht für jedes Land oder jede Postleitzahl, ein leeres Gewicht für unbegrenzt. Passt keine Zeile, wird die Methode nicht angeboten.',
+                        'title-info' => 'Berechnet nach Ziel, Gewicht und Zwischensumme der Bestellung.',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => 'Abholung im Geschäft',
+                        'title-info' => 'Kunden können ihre Bestellung kostenlos im Geschäft abholen. Geben Sie Adresse und Öffnungszeiten in der Beschreibung an.',
+                    ],
                 ],
 
                 'payment-methods' => [

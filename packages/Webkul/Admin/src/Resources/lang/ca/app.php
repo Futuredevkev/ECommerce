@@ -5117,6 +5117,21 @@ return [
                             'title' => 'Tipus',
                         ],
                     ],
+
+                    'table-rate-shipping' => [
+                        'add-rate' => 'Afegeix una tarifa',
+                        'max-weight' => 'Fins a aquest pes',
+                        'min-subtotal' => 'Des d\'aquest subtotal',
+                        'page-title' => 'Tarifes per zona, pes i import',
+                        'rates' => 'Tarifes',
+                        'rates-info' => 'Es cobra la primera fila que coincideix amb la comanda. Feu servir * per a qualsevol país o codi postal i deixeu el pes buit per no limitar-lo. Si cap no coincideix, el mètode no s\'ofereix.',
+                        'title-info' => 'Cobra segons la destinació, el pes i el subtotal de la comanda.',
+                    ],
+
+                    'store-pickup' => [
+                        'page-title' => 'Recollida a la botiga',
+                        'title-info' => 'Permet recollir la comanda a la botiga sense cost. Escriviu l\'adreça i l\'horari a la descripció.',
+                    ],
                 ],
 
                 'payment-methods' => [

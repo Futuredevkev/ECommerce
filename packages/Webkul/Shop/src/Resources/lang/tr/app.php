@@ -1242,6 +1242,7 @@ return [
 
             'shipping' => [
                 'shipping-method' => 'Kargo Yöntemi',
+                'unavailable' => 'Hiçbir kargo yöntemi bu adresi kapsamıyor. Adresi kontrol edin veya sepetinizi değiştirin.',
             ],
 
             'summary' => [
