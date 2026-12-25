@@ -8,6 +8,7 @@
     @case('text')
     @case('email')
     @case('number')
+    @case('tel')
         <v-field
             v-slot="{ field, errors }"
             {{ $attributes->only(['name', ':name', 'value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}

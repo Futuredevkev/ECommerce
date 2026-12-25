@@ -77,6 +77,7 @@
                     <x-shop::form.control-group.control
                         type="text"
                         name="company_name"
+                        autocomplete="organization"
                         :value="old('company_name') ?? $address->company_name"
                         :label="trans('shop::app.customers.account.addresses.edit.company-name')"
                         :placeholder="trans('shop::app.customers.account.addresses.edit.company-name')"
@@ -96,6 +97,7 @@
                     <x-shop::form.control-group.control
                         type="text"
                         name="first_name"
+                        autocomplete="given-name"
                         rules="required"
                         :value="old('first_name') ?? $address->first_name"
                         :label="trans('shop::app.customers.account.addresses.edit.first-name')"
@@ -116,6 +118,7 @@
                     <x-shop::form.control-group.control
                         type="text"
                         name="last_name"
+                        autocomplete="family-name"
                         rules="required"
                         :value="old('last_name') ?? $address->last_name"
                         :label="trans('shop::app.customers.account.addresses.edit.last-name')"
@@ -136,6 +139,7 @@
                     <x-shop::form.control-group.control
                         type="email"
                         name="email"
+                        autocomplete="email"
                         rules="required|email"
                         :value="old('email') ?? $address->email"
                         :label="trans('Email')"
@@ -185,6 +189,7 @@
                     <x-shop::form.control-group.control
                         type="text"
                         name="address[]"
+                        autocomplete="address-line1"
                         :value="collect(old('address'))->first() ?? $addresses[0]"
                         rules="required|address"
                         :label="$firstLineTitle"
@@ -224,6 +229,7 @@
                     <x-shop::form.control-group.control
                         type="select"
                         name="country"
+                        autocomplete="country"
                         rules="{{ \Webkul\Customer\Facades\AddressSettings::isCountryRequired() ? 'required' : '' }}"
                         v-model="addressData.country"
                         :aria-label="trans('shop::app.customers.account.addresses.edit.country')"
@@ -254,6 +260,7 @@
                         <x-shop::form.control-group.control
                             type="select"
                             name="state"
+                            autocomplete="address-level1"
                             id="state"
                             rules="{{ \Webkul\Customer\Facades\AddressSettings::isStateRequired() ? 'required' : '' }}"
                             v-model="addressData.state"
@@ -273,6 +280,7 @@
                         <x-shop::form.control-group.control
                             type="text"
                             name="state"
+                            autocomplete="address-level1"
                             rules="{{ \Webkul\Customer\Facades\AddressSettings::isStateRequired() ? 'required' : '' }}"
                             :value="old('state') ?? $address->state"
                             v-model="addressData.state"
@@ -294,6 +302,7 @@
                     <x-shop::form.control-group.control
                         type="text"
                         name="city"
+                        autocomplete="address-level2"
                         rules="required"
                         :value="old('city') ?? $address->city"
                         :label="trans('shop::app.customers.account.addresses.edit.city')"
@@ -313,6 +322,7 @@
                     <x-shop::form.control-group.control
                         type="text"
                         name="postcode"
+                        autocomplete="postal-code"
                         rules="{{ \Webkul\Customer\Facades\AddressSettings::isPostCodeRequired() ? 'required' : '' }}|postcode"
                         :value="old('postcode') ?? $address->postcode"
                         :label="trans('shop::app.customers.account.addresses.edit.post-code')"
@@ -330,8 +340,9 @@
                     </x-shop::form.control-group.label>
 
                     <x-shop::form.control-group.control
-                        type="text"
+                        type="tel"
                         name="phone"
+                        autocomplete="tel"
                         rules="required|phone"
                         :value="old('phone') ?? $address->phone"
                         :label="trans('shop::app.customers.account.addresses.edit.phone')"

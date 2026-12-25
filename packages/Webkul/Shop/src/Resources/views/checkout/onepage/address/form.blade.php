@@ -27,6 +27,7 @@
                         :label="trans('shop::app.checkout.onepage.address.first-name')"
                         :placeholder="trans('shop::app.checkout.onepage.address.first-name')"
                         ::id="controlName + '_first_name'"
+                        ::autocomplete="controlName + ' given-name'"
                     />
 
                     <x-shop::form.control-group.error ::name="controlName + '.first_name'" />
@@ -48,6 +49,7 @@
                         :label="trans('shop::app.checkout.onepage.address.last-name')"
                         :placeholder="trans('shop::app.checkout.onepage.address.last-name')"
                         ::id="controlName + '_last_name'"
+                        ::autocomplete="controlName + ' family-name'"
                     />
 
                     <x-shop::form.control-group.error ::name="controlName + '.last_name'" />
@@ -70,6 +72,7 @@
                     :label="trans('shop::app.checkout.onepage.address.email')"
                     placeholder="email@example.com"
                     ::id="controlName + '_email'"
+                    ::autocomplete="controlName + ' email'"
                 />
 
                 <x-shop::form.control-group.error ::name="controlName + '.email'" />
@@ -99,6 +102,7 @@
                     :label="$firstLineTitle"
                     :placeholder="$firstLineTitle"
                     ::id="controlName + '_address_0'"
+                    ::autocomplete="controlName + ' address-line1'"
                 />
 
                 <x-shop::form.control-group.error
@@ -115,6 +119,7 @@
                         :label="trans('shop::app.checkout.onepage.address.street-address-line', ['line' => $i + 1])"
                         :placeholder="trans('shop::app.checkout.onepage.address.street-address-line', ['line' => $i + 1])"
                         ::id="controlName + '_address_{{ $i }}'"
+                        ::autocomplete="controlName + ' address-line{{ min($i + 1, 3) }}'"
                     />
 
                     <x-shop::form.control-group.error
@@ -128,8 +133,8 @@
 
             <div class="grid grid-cols-2 gap-x-5 max-md:grid-cols-1">
                 <!-- Country -->
-                <x-shop::form.control-group class="mb-4!" ::for="controlName + '_country'">
-                    <x-shop::form.control-group.label class="{{ \Webkul\Customer\Facades\AddressSettings::isCountryRequired() ? 'required' : '' }} mt-0!">
+                <x-shop::form.control-group class="mb-4!">
+                    <x-shop::form.control-group.label class="{{ \Webkul\Customer\Facades\AddressSettings::isCountryRequired() ? 'required' : '' }} mt-0!" ::for="controlName + '_country'">
                         @lang('shop::app.checkout.onepage.address.country')
                     </x-shop::form.control-group.label>
 
@@ -142,6 +147,7 @@
                         :label="trans('shop::app.checkout.onepage.address.country')"
                         :placeholder="trans('shop::app.checkout.onepage.address.country')"
                         ::id="controlName + '_country'"
+                        ::autocomplete="controlName + ' country'"
                         @change="selectedState = ''"
                     >
                         <option value="">
@@ -178,6 +184,7 @@
                                 :label="trans('shop::app.checkout.onepage.address.state')"
                                 :placeholder="trans('shop::app.checkout.onepage.address.state')"
                                 ::id="controlName + '_state'"
+                                ::autocomplete="controlName + ' address-level1'"
                             >
                                 <option value="">
                                     @lang('shop::app.checkout.onepage.address.select-state')
@@ -202,6 +209,7 @@
                                 :label="trans('shop::app.checkout.onepage.address.state')"
                                 :placeholder="trans('shop::app.checkout.onepage.address.state')"
                                 ::id="controlName + '_state'"
+                                ::autocomplete="controlName + ' address-level1'"
                             />
                         </template>
                     </template>
@@ -227,6 +235,7 @@
                         :label="trans('shop::app.checkout.onepage.address.city')"
                         :placeholder="trans('shop::app.checkout.onepage.address.city')"
                         ::id="controlName + '_city'"
+                        ::autocomplete="controlName + ' address-level2'"
                     />
 
                     <x-shop::form.control-group.error ::name="controlName + '.city'" />
@@ -248,6 +257,7 @@
                         :label="trans('shop::app.checkout.onepage.address.postcode')"
                         :placeholder="trans('shop::app.checkout.onepage.address.postcode')"
                         ::id="controlName + '_postcode'"
+                        ::autocomplete="controlName + ' postal-code'"
                     />
 
                     <x-shop::form.control-group.error ::name="controlName + '.postcode'" />
@@ -263,13 +273,14 @@
                 </x-shop::form.control-group.label>
 
                 <x-shop::form.control-group.control
-                    type="text"
+                    type="tel"
                     ::name="controlName + '.phone'"
                     ::value="address.phone"
                     rules="required|phone"
                     :label="trans('shop::app.checkout.onepage.address.phone')"
                     :placeholder="trans('shop::app.checkout.onepage.address.phone')"
                     ::id="controlName + '_phone'"
+                    ::autocomplete="controlName + ' tel'"
                 />
 
                 <x-shop::form.control-group.error ::name="controlName + '.phone'" />
@@ -289,6 +300,7 @@
                     ::value="address.company_name"
                     :placeholder="trans('shop::app.checkout.onepage.address.company-name')"
                     ::id="controlName + '_company_name'"
+                    ::autocomplete="controlName + ' organization'"
                 />
             </x-shop::form.control-group>
 
