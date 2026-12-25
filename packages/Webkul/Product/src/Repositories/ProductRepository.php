@@ -280,7 +280,6 @@ class ProductRepository extends Repository
 
             $qb = $query
                 ->select('products.*')
-                ->leftJoin('products as variants', DB::raw('COALESCE('.$prefix.'variants.parent_id, '.$prefix.'variants.id)'), '=', 'products.id')
                 ->leftJoin('product_price_indices', function ($join) {
                     $customerGroup = $this->customerRepository->getCurrentGroup();
 
@@ -588,7 +587,8 @@ class ProductRepository extends Repository
     }
 
     /**
-     * Narrow the search by the remaining filterable attributes, matching a product or any of its variants.
+     * Narrow the search by the remaining filterable attributes, matching a product or any of its variants,
+     * which are joined only here because doing it for every listing reads the whole catalog.
      */
     protected function applyCustomAttributeFilters($qb, array $params, $filterableAttributes, string $prefix): void
     {
@@ -602,6 +602,8 @@ class ProductRepository extends Repository
         });
 
         if ($attributes->isNotEmpty()) {
+            $qb->leftJoin('products as variants', DB::raw('COALESCE('.$prefix.'variants.parent_id, '.$prefix.'variants.id)'), '=', 'products.id');
+
             $qb->where(function ($filterQuery) use ($qb, $params, $attributes, $prefix) {
                 $aliases = [
                     'products' => 'product_attribute_values',
