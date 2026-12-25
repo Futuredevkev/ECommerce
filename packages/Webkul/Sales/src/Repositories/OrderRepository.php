@@ -6,6 +6,7 @@ use Illuminate\Container\Container;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Product\Repositories\ProductCustomizableOptionRepository;
@@ -54,7 +55,7 @@ class OrderRepository extends Repository
             Event::dispatch('checkout.order.save.before', [$data]);
             $data['status'] = $status;
 
-            $order = $this->model->create(array_merge($data, ['increment_id' => $this->generateIncrementId()]));
+            $order = $this->createNumberedOrder($data);
 
             $order->payment()->create($data['payment']);
 
@@ -434,5 +435,23 @@ class OrderRepository extends Repository
         return $orderOrId instanceof Order
             ? $orderOrId
             : $this->findOrFail($orderOrId);
+    }
+
+    /**
+     * Save the order and number it from its own id, leaving a store's own generator to number it as it did.
+     */
+    protected function createNumberedOrder(array $data): OrderContract
+    {
+        $sequencer = app(OrderSequencer::class);
+
+        if ($sequencer->hasCustomGenerator()) {
+            return $this->model->create(array_merge($data, ['increment_id' => $this->generateIncrementId()]));
+        }
+
+        $order = $this->model->create(array_merge($data, ['increment_id' => (string) Str::uuid()]));
+
+        $order->update(['increment_id' => $sequencer->generateFor($order->id)]);
+
+        return $order;
     }
 }

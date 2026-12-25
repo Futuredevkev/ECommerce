@@ -92,13 +92,30 @@ class Sequencer implements SequencerContract
      */
     public function resolveGeneratorClass()
     {
-        if (
-            $this->generatorClass !== ''
-            && class_exists($this->generatorClass)
-            && in_array(SequencerContract::class, class_implements($this->generatorClass), true)
-        ) {
+        if ($this->hasCustomGenerator()) {
             return app($this->generatorClass)->generate();
         }
+
+        return $this->generate();
+    }
+
+    /**
+     * Whether the store configured a generator of its own to number the records with.
+     */
+    public function hasCustomGenerator(): bool
+    {
+        return ! empty($this->generatorClass)
+            && class_exists($this->generatorClass)
+            && in_array(SequencerContract::class, class_implements($this->generatorClass), true)
+            && ! $this instanceof $this->generatorClass;
+    }
+
+    /**
+     * Number a saved record from its own id, which the database never hands to two records at once.
+     */
+    public function generateFor(int $id): string
+    {
+        $this->lastId = $id - 1;
 
         return $this->generate();
     }

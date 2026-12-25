@@ -59,8 +59,10 @@ class InvoiceRepository extends Repository
                 $state = 'paid';
             }
 
+            $sequencer = app(InvoiceSequencer::class);
+
             $invoice = $this->model->create([
-                'increment_id' => $this->generateIncrementId(),
+                'increment_id' => $sequencer->hasCustomGenerator() ? $this->generateIncrementId() : null,
                 'order_id' => $order->id,
                 'total_qty' => $totalQty,
                 'state' => $state,
@@ -69,6 +71,10 @@ class InvoiceRepository extends Repository
                 'order_currency_code' => $order->order_currency_code,
                 'order_address_id' => $order->billing_address->id,
             ]);
+
+            if (! $sequencer->hasCustomGenerator()) {
+                $invoice->update(['increment_id' => $sequencer->generateFor($invoice->id)]);
+            }
 
             foreach ($data['invoice']['items'] as $itemId => $qty) {
                 if (! $qty) {
