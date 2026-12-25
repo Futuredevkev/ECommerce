@@ -27,11 +27,12 @@
                                 @unless ($choice['active'])
                                     ({{ trans('admin::app.catalog.products.index.datagrid.out-of-stock') }})
                                 @endunless
+
+                                @if ($choice['requires_choice'] ?? null)
+                                    <small class="block" data-dependency>@lang('food::app.select-size')</small>
+                                @endif
                             </span>
 
-                            @if ($choice['requires_choice'] ?? null)
-                                <small data-dependency>@lang('food::app.select-size')</small>
-                            @endif
                             @if (! $single && ($group->maximum === 1 || ! empty($choice['removable'])))
                                 <input type="checkbox" class="size-5 shrink-0" @checked(! empty($selected[$group->id][$choice['id']])) @disabled(! $choice['active']) />
                             @endif
