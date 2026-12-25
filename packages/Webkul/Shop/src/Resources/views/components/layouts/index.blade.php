@@ -18,6 +18,11 @@
     ]);
     $bodyFont = isset($brandFontFiles['StorefrontBody']) ? 'StorefrontBody, '.($bodyFont ?? 'sans-serif') : $bodyFont;
     $headingFont = isset($brandFontFiles['StorefrontHeading']) ? 'StorefrontHeading, '.($headingFont ?? 'serif') : $headingFont;
+    $googleFonts = array_intersect_key([
+        'Poppins' => 'Poppins:wght@400;500;600;700;800',
+        'DM Serif Display' => 'DM+Serif+Display',
+    ], array_flip($brandOptions->googleFonts()));
+    $googleFontsUrl = $googleFonts ? 'https://fonts.googleapis.com/css2?family='.implode('&family=', $googleFonts).'&display=swap' : null;
     $accentInk = $palette ? \Webkul\Theme\SectionAppearance::foreground($palette[0]) : null;
     $shellAccent = $accentInk === '#ffffff' ? $palette[0] : '#060c3b';
     $sectionRepository = app(\Webkul\Theme\Repositories\SectionRepository::class);
@@ -93,36 +98,38 @@
 
         @bagistoVite(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'])
 
-        <link
-            rel="preconnect"
-            href="https://fonts.googleapis.com"
-            crossorigin
-        />
+        @if ($googleFontsUrl)
+            <link
+                rel="preconnect"
+                href="https://fonts.googleapis.com"
+                crossorigin
+            />
 
-        <link
-            rel="preconnect"
-            href="https://fonts.gstatic.com"
-            crossorigin
-        />
+            <link
+                rel="preconnect"
+                href="https://fonts.gstatic.com"
+                crossorigin
+            />
 
-        <link
-            rel="preload" as="style"
-            href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap"
-        />
+            <link
+                rel="preload" as="style"
+                href="{{ $googleFontsUrl }}"
+            />
 
-        <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap"
-            media="print"
-            onload="this.media='all'"
-        />
-
-        <noscript>
             <link
                 rel="stylesheet"
-                href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap"
+                href="{{ $googleFontsUrl }}"
+                media="print"
+                onload="this.media='all'"
             />
-        </noscript>
+
+            <noscript>
+                <link
+                    rel="stylesheet"
+                    href="{{ $googleFontsUrl }}"
+                />
+            </noscript>
+        @endif
 
         @if ($brandFontFiles)
             <style>

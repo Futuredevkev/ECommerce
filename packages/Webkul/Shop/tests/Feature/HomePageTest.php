@@ -9,6 +9,8 @@ use Webkul\Customer\Models\CompareItem;
 use Webkul\MagicAI\Facades\MagicAI;
 use Webkul\Product\Repositories\SearchRepository;
 use Webkul\Shop\Mail\Customer\SubscriptionNotification;
+use Webkul\Theme\Models\Section;
+use Webkul\Theme\Sections\Brand;
 
 use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\get;
@@ -258,4 +260,50 @@ it('should remove all products from the compare list', function () {
     deleteJson(route('shop.api.compare.destroy_all'))
         ->assertOk()
         ->assertJsonPath('data.message', trans('shop::app.compare.remove-all-success'));
+});
+
+// ============================================================================
+// Fonts
+// ============================================================================
+
+it('should ask Google only for the fonts the storefront uses', function (array $brand, array $requested) {
+    Section::query()->update(['status' => 0]);
+
+    request()->attributes->set(Brand::class, $brand);
+
+    expect(app(Brand::class)->googleFonts())->toBe($requested);
+})->with([
+    'no brand' => [[], ['Poppins', 'DM Serif Display']],
+    'system fonts' => [['font' => 'system'], []],
+    'serif body' => [['font' => 'serif'], ['DM Serif Display']],
+    'own files' => [['body_font_file' => 'a.woff2', 'heading_font_file' => 'b.woff2'], []],
+    'one Google font' => [['font' => 'georgia', 'heading_font' => 'poppins'], ['Poppins']],
+]);
+
+it('should still ask Google for a font a single section uses', function () {
+    Section::query()->update(['status' => 0]);
+
+    $channel = core()->getCurrentChannel();
+
+    $section = Section::factory()->create([
+        'channel_id' => $channel->id,
+        'theme_code' => $channel->theme,
+        'type' => 'static_content',
+        'status' => 1,
+    ]);
+
+    $section->translateOrNew(app()->getLocale())->options = ['html' => '<p>Hello</p>', 'font' => 'poppins'];
+    $section->save();
+
+    request()->attributes->set(Brand::class, ['font' => 'system']);
+
+    expect(app(Brand::class)->googleFonts())->toBe(['Poppins']);
+});
+
+it('should leave Google out of a storefront drawn with system fonts', function () {
+    Section::query()->update(['status' => 0]);
+
+    $this->mock(Brand::class)->makePartial()->shouldReceive('current')->andReturn(['font' => 'system', 'corners' => '', 'spacing' => '']);
+
+    get(route('shop.home.index'))->assertOk()->assertDontSee('fonts.googleapis.com');
 });

@@ -52,6 +52,14 @@ class Brand extends SectionType
     ];
 
     /**
+     * The families Google Fonts serves, by the key the font fields store.
+     */
+    public const GOOGLE_FONTS = [
+        'poppins' => 'Poppins',
+        'dm-serif' => 'DM Serif Display',
+    ];
+
+    /**
      * Code the section is stored under.
      */
     protected string $code = 'brand';
@@ -194,6 +202,43 @@ class Brand extends SectionType
     }
 
     /**
+     * The Google Fonts families the storefront draws text with, so a store that chose others asks for none.
+     */
+    public function googleFonts(): array
+    {
+        if (app(SectionRepository::class)->isPreviewing()) {
+            return array_values(self::GOOGLE_FONTS);
+        }
+
+        $brand = $this->current();
+
+        $defaults = match ($brand['font'] ?? '') {
+            'system' => ['', ''],
+            'serif' => ['', 'dm-serif'],
+            default => ['poppins', 'dm-serif'],
+        };
+
+        $chosen = [];
+
+        foreach (['font' => 'body_font_file', 'heading_font' => 'heading_font_file'] as $key => $file) {
+            $default = array_shift($defaults);
+
+            if (blank($brand[$file] ?? null)) {
+                $chosen[] = isset(SectionAppearance::FONTS[$brand[$key] ?? '']) ? $brand[$key] : $default;
+            }
+        }
+
+        $content = $this->authoredContent();
+
+        return collect(self::GOOGLE_FONTS)
+            ->filter(fn ($family, $key) => in_array($key, $chosen, true)
+                || str_contains($content, '"'.$key.'"')
+                || str_contains($content, $family))
+            ->values()
+            ->all();
+    }
+
+    /**
      * Resolve the published logo or the fallback configured on the channel.
      */
     public function logo(): string
@@ -229,6 +274,21 @@ class Brand extends SectionType
             ($brand['primary'] ?? '') ?: ($preset[0] ?? '#060c3b'),
             ($brand['background'] ?? '') ?: ($preset[1] ?? '#ffffff'),
         ];
+    }
+
+    /**
+     * Everything the merchant wrote for the current storefront, bar the brand itself, where a font may be named.
+     */
+    protected function authoredContent(): string
+    {
+        $channel = core()->getCurrentChannel();
+
+        return app(SectionRepository::class)
+            ->getRenderable($channel->id, $channel->theme ?: config('themes.shop-default'))
+            ->where('type', '!=', $this->code)
+            ->map(fn ($section) => json_encode($section->options))
+            ->push(core()->getConfigData('general.content.custom_scripts.custom_css'))
+            ->implode(' ');
     }
 
     /**
