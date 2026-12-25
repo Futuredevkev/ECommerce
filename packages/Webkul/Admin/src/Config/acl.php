@@ -1360,6 +1360,8 @@ return [
             'admin.appearance.sections.status',
             'admin.appearance.sections.draft',
             'admin.appearance.sections.publish',
+            'admin.appearance.sections.schedule',
+            'admin.appearance.sections.cancel_schedule',
             'admin.appearance.sections.restore',
             'admin.appearance.sections.discard',
             'admin.appearance.sections.reorder',

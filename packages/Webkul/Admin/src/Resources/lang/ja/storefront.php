@@ -160,4 +160,12 @@ return [
     'alignment' => '配置',
     'align-left' => '左揃え',
     'align-right' => '右揃え',
+    'schedule' => '公開を予約',
+    'schedule-publish' => '下書きを公開する日時',
+    'schedule-restore' => '前のデザインに戻す日時',
+    'schedule-cancel' => '予約を取り消す',
+    'schedule-saved' => '公開を予約しました。',
+    'schedule-cancelled' => '予約を取り消しました。',
+    'schedule-invalid' => '未来の日時を選び、公開する変更を用意してください。',
+    'schedule-help' => '日時は :timezone のタイムゾーンです。下書きはその時点の内容で公開されます。手動で公開または復元すると予約は取り消されます。',
 ];

@@ -160,4 +160,12 @@ return [
     'alignment' => 'Alinhamento',
     'align-left' => 'Esquerda',
     'align-right' => 'Direita',
+    'schedule' => 'Agendar publicação',
+    'schedule-publish' => 'Publicar o rascunho em',
+    'schedule-restore' => 'Voltar ao design anterior em',
+    'schedule-cancel' => 'Cancelar agendamento',
+    'schedule-saved' => 'Publicação agendada.',
+    'schedule-cancelled' => 'Agendamento cancelado.',
+    'schedule-invalid' => 'Escolha uma data futura e tenha alterações para publicar.',
+    'schedule-help' => 'As datas usam o fuso horário :timezone. O rascunho é publicado como estiver naquele momento. Publicar ou restaurar manualmente cancela o agendamento.',
 ];

@@ -107,6 +107,26 @@ return [
                 'title' => 'Üretim ortamında hata ayıklama modu açık',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'Etkin ödeme yöntemi yok',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'Etkin kargo yöntemi yok',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'Mağaza adresi eksik',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Yemek siparişleri hazır değil',
+            ],
+
+            'setup' => [
+                'message' => 'Kurulumu tamamlayın: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'Varsayılan yönetici hesabı hâlâ yükleyicinin belgelediği parolayı kullanıyor. Şimdi değiştirin.',
                 'title' => 'Varsayılan yönetici parolası kullanılıyor',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Sistem Sağlığı',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Alışveriş yapanların en az bir etkin ödeme yöntemine ihtiyacı vardır.',
+                            'title' => 'Ödemeler',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Gönderilen ürünler için en az bir etkin kargo yöntemi gerekir.',
+                            'title' => 'Kargo',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Faturalarda, vergide ve mağazadan teslimde kullanılır.',
+                            'title' => 'İşletme adresi',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Mağazadan teslim veya teslimat bölgesi ve bunları kabul eden bir ödeme yöntemi gerekir.',
+                            'title' => 'Yemek siparişleri',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL, mağazanın sunulduğu adresle eşleşmelidir.',
                             'title' => 'Mağaza adresi',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Sipariş Notu',
                         'order-note-info' => 'Müşterilerin ödeme sırasında siparişleri için teslimat talimatları gibi bir not bırakmasına izin verin. Not siparişte gösterilir.',
                         'title' => 'Alışveriş Sepeti',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Hatırlatmayı gönder',
+                        'hours' => 'Göndermeden önce hareketsiz geçen saat',
+                        'info' => 'Abone müşterilere sepetlerinde bıraktıkları ürünler için bir kez e-posta gönderir.',
+                        'title' => 'Terk Edilmiş Sepet Hatırlatması',
                     ],
 
                     'mini-cart' => [

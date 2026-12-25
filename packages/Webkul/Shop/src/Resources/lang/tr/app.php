@@ -1416,6 +1416,12 @@ return [
                 'subject' => 'Yeni yorum eklendi',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => 'Bu ürünler hâlâ sepetinizde:',
+                'subject' => 'Sepetinizde bir şey bıraktınız',
+                'view-cart' => 'Sepeti görüntüle',
+            ],
+
             'subscribed' => [
                 'description' => 'Bültenimize hoş geldiniz! En yeni fırsatlardan ilk siz haberdar olacaksınız.',
                 'greeting' => 'Bültene Hoş Geldiniz!',

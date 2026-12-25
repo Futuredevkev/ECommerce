@@ -2,6 +2,9 @@
 
 namespace Webkul\Checkout\Repositories;
 
+use Carbon\CarbonImmutable;
+use DateTimeInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Checkout\Contracts\Cart;
 use Webkul\Core\Eloquent\Repository;
@@ -38,6 +41,39 @@ class CartRepository extends Repository
     public function isOpen(int $id): bool
     {
         return $this->model->newQuery()->whereKey($id)->where('is_active', true)->exists();
+    }
+
+    /**
+     * The carts of a channel left untouched since a moment, but not for more than a week, by customers
+     * who agreed to receive its emails and were not reminded of that cart yet.
+     */
+    public function abandoned(int $channelId, DateTimeInterface $untouchedSince): Collection
+    {
+        return $this->model->newQuery()
+            ->with(['customer', 'channel'])
+            ->where('channel_id', $channelId)
+            ->where('is_active', true)
+            ->where('is_buy_now', false)
+            ->where('items_count', '>', 0)
+            ->whereNull('reminded_at')
+            ->whereBetween('updated_at', [CarbonImmutable::instance($untouchedSince)->subWeek(), $untouchedSince])
+            ->whereHas('customer', fn ($customer) => $customer
+                ->where('status', 1)
+                ->where('is_suspended', 0)
+                ->whereHas('subscription', fn ($subscription) => $subscription->where('is_subscribed', true)->where('channel_id', $channelId)))
+            ->limit(200)
+            ->get();
+    }
+
+    /**
+     * Mark a cart as reminded, keeping its last activity, and tell whether this call was the one that did.
+     */
+    public function claimReminder(int $id): bool
+    {
+        return (bool) $this->model->newQuery()->toBase()
+            ->where('id', $id)
+            ->whereNull('reminded_at')
+            ->update(['reminded_at' => now()]);
     }
 
     /**

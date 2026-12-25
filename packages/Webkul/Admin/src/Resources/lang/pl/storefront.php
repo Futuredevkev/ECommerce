@@ -160,4 +160,12 @@ return [
     'alignment' => 'Wyrównanie',
     'align-left' => 'Do lewej',
     'align-right' => 'Do prawej',
+    'schedule' => 'Zaplanuj publikację',
+    'schedule-publish' => 'Opublikuj szkic',
+    'schedule-restore' => 'Wróć do poprzedniego projektu',
+    'schedule-cancel' => 'Anuluj planowanie',
+    'schedule-saved' => 'Publikacja zaplanowana.',
+    'schedule-cancelled' => 'Planowanie anulowane.',
+    'schedule-invalid' => 'Wybierz przyszłą datę i miej zmiany do opublikowania.',
+    'schedule-help' => 'Daty są w strefie czasowej :timezone. Szkic zostanie opublikowany w stanie z tej chwili. Ręczna publikacja lub przywrócenie anuluje planowanie.',
 ];

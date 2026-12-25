@@ -107,6 +107,26 @@ return [
                 'title' => '生产环境已开启调试模式',
             ],
 
+            'payment-method-missing' => [
+                'title' => '没有启用的支付方式',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => '没有启用的配送方式',
+            ],
+
+            'store-address-missing' => [
+                'title' => '店铺地址不完整',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => '餐饮订单尚未就绪',
+            ],
+
+            'setup' => [
+                'message' => '请完成以下渠道的设置：:channels。',
+            ],
+
             'default-password-in-use' => [
                 'message' => '默认管理员账户仍在使用安装程序文档中的密码。请立即更改。',
                 'title' => '正在使用默认管理员密码',
@@ -4673,6 +4693,26 @@ return [
                     'title' => '系统健康',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => '购物者需要至少一种已启用的支付方式。',
+                            'title' => '支付',
+                        ],
+
+                        'shipping' => [
+                            'info' => '需要配送的商品至少要有一种已启用的配送方式。',
+                            'title' => '配送',
+                        ],
+
+                        'store-address' => [
+                            'info' => '用于发票、税费和到店自取。',
+                            'title' => '经营地址',
+                        ],
+
+                        'meal-service' => [
+                            'info' => '需要自取或配送区域，以及支持它们的支付方式。',
+                            'title' => '餐饮订单',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL 必须与商店实际提供服务的地址一致。',
                             'title' => '商店地址',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => '订单备注',
                         'order-note-info' => '允许客户在结账时为订单留下备注，例如配送说明。备注会显示在订单中。',
                         'title' => '购物车',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => '发送提醒',
+                        'hours' => '发送前的无活动小时数',
+                        'info' => '向已订阅的客户发送一封邮件，提醒购物车中留下的商品。',
+                        'title' => '弃购提醒',
                     ],
 
                     'mini-cart' => [

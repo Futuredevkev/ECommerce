@@ -1416,6 +1416,12 @@ return [
                 'subject' => 'Comentariu nou adăugat',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => 'Aceste produse sunt încă în coșul tău:',
+                'subject' => 'Ai lăsat ceva în coș',
+                'view-cart' => 'Vezi coșul',
+            ],
+
             'subscribed' => [
                 'description' => 'Felicitări și bine ați venit în comunitatea noastră de newsletter! Suntem încântați să vă avem alături și să vă ținem la curent cu cele mai recente știri, tendințe și oferte exclusive.',
                 'greeting' => 'Bine ați venit la newsletter-ul nostru!',

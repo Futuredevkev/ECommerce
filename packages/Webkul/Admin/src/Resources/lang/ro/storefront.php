@@ -160,4 +160,12 @@ return [
     'alignment' => 'Aliniere',
     'align-left' => 'Stânga',
     'align-right' => 'Dreapta',
+    'schedule' => 'Programează publicarea',
+    'schedule-publish' => 'Publică ciorna la',
+    'schedule-restore' => 'Revino la designul anterior la',
+    'schedule-cancel' => 'Anulează programarea',
+    'schedule-saved' => 'Publicare programată.',
+    'schedule-cancelled' => 'Programare anulată.',
+    'schedule-invalid' => 'Alege o dată viitoare și ai modificări de publicat.',
+    'schedule-help' => 'Datele folosesc fusul orar :timezone. Ciorna se publică așa cum este în acel moment. Publicarea sau restaurarea manuală anulează programarea.',
 ];

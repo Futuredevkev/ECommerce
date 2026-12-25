@@ -160,4 +160,12 @@ return [
     'alignment' => 'Alignment',
     'align-left' => 'Left',
     'align-right' => 'Right',
+    'schedule' => 'Schedule publication',
+    'schedule-publish' => 'Publish the draft on',
+    'schedule-restore' => 'Return to the previous design on',
+    'schedule-cancel' => 'Cancel schedule',
+    'schedule-saved' => 'Publication scheduled.',
+    'schedule-cancelled' => 'Schedule cancelled.',
+    'schedule-invalid' => 'Choose a future date and have changes to publish.',
+    'schedule-help' => 'Dates use the :timezone time zone. The draft is published as it stands at that moment. Publishing or restoring by hand cancels the schedule.',
 ];

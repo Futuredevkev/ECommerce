@@ -37,6 +37,7 @@
 - [Listings Start With The Latest Products](#listings-start-with-the-latest-products)
 - [Overridden Checkout And Layout Views Miss The Search And Autofill Changes](#overridden-checkout-and-layout-views-miss-the-search-and-autofill-changes)
 - [Meal Slots Follow The Channel's Time Zone](#meal-slots-follow-the-channels-time-zone)
+- [Checkout Offers Pickup Without A Delivery Address](#checkout-offers-pickup-without-a-delivery-address)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -242,6 +243,16 @@ The company and tax id fields now follow the phone in the checkout address form.
 **Impact Probability: Low**
 
 Meal slots followed `APP_TIMEZONE`. They now follow the channel's time zone, which falls back to `APP_TIMEZONE` when none is chosen at Settings → Channels.
+
+---
+
+### Checkout Offers Pickup Without A Delivery Address
+
+**Impact Probability: Low**
+
+Where a carrier offers pickup and the store address is set, `shop::checkout.onepage.address` shows a checkbox to collect the order, and `address.guest` and `address.form` ask for the contact details only. A theme overriding those views keeps asking for the whole address. The order takes the store's address, so its tax follows the store.
+
+`Webkul\Shipping\Carriers\AbstractShipping` gained `offersPickup()` and `isPickupMethod()`, both false by default. A carrier that does not extend it has to add them.
 
 ---
 

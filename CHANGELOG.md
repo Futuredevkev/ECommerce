@@ -4,6 +4,16 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- A design can now be scheduled: Appearance > Sections publishes the draft on a chosen date and, if asked, brings the previous design back on another. It needs the scheduler running.
+
+- System Health now also lists what a store needs before opening: a payment method, a shipping method, the business address and, where meals are served, a way to hand them over and be paid.
+
+- Added an Abandoned Cart Reminder, off by default, in Configuration > Sales > Checkout. It emails a customer once about the products left in their cart, only if they subscribed to the store's emails.
+
+- The structured data of a product now says when it is out of stock, instead of always reporting it in stock.
+
+- Sales > Kitchen can now print a ticket per meal order and show a report of the demand by time, dish and extra.
+
 - Shoppers who collect their order now leave only their contact details at checkout, where the store offers pickup and its address is set in Shipping Settings.
 
 - Meals can now be added to an order from the panel with their size and extras, and extras can be named in each of the store's languages.

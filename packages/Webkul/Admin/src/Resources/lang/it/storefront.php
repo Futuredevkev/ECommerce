@@ -160,4 +160,12 @@ return [
     'alignment' => 'Allineamento',
     'align-left' => 'Sinistra',
     'align-right' => 'Destra',
+    'schedule' => 'Programma la pubblicazione',
+    'schedule-publish' => 'Pubblica la bozza il',
+    'schedule-restore' => 'Torna al design precedente il',
+    'schedule-cancel' => 'Annulla la programmazione',
+    'schedule-saved' => 'Pubblicazione programmata.',
+    'schedule-cancelled' => 'Programmazione annullata.',
+    'schedule-invalid' => 'Scegli una data futura e abbi modifiche da pubblicare.',
+    'schedule-help' => 'Le date usano il fuso orario :timezone. La bozza viene pubblicata com\'è in quel momento. Pubblicare o ripristinare a mano annulla la programmazione.',
 ];

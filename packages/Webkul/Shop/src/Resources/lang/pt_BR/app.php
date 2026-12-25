@@ -1416,6 +1416,12 @@ return [
                 'subject' => 'Novo Comentário Adicionado',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => 'Estes produtos ainda estão no seu carrinho:',
+                'subject' => 'Você deixou algo no carrinho',
+                'view-cart' => 'Ver carrinho',
+            ],
+
             'subscribed' => [
                 'description' => 'Parabéns e bem-vindo à nossa comunidade de newsletter! Estamos animados por tê-lo a bordo e mantê-lo atualizado com as últimas notícias, tendências e ofertas exclusivas.',
                 'greeting' => 'Bem-vindo à nossa newsletter!',

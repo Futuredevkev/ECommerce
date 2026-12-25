@@ -160,4 +160,12 @@ return [
     'alignment' => 'Alineació',
     'align-left' => 'Esquerra',
     'align-right' => 'Dreta',
+    'schedule' => 'Programa la publicació',
+    'schedule-publish' => 'Publica l\'esborrany el',
+    'schedule-restore' => 'Torna al disseny anterior el',
+    'schedule-cancel' => 'Cancel·la la programació',
+    'schedule-saved' => 'Publicació programada.',
+    'schedule-cancelled' => 'Programació cancel·lada.',
+    'schedule-invalid' => 'Tria una data futura i tingues canvis per publicar.',
+    'schedule-help' => 'Les dates fan servir la zona horària :timezone. L\'esborrany es publica tal com estigui en aquell moment. Publicar o restaurar a mà cancel·la la programació.',
 ];

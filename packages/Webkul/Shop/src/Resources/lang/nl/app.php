@@ -1416,6 +1416,12 @@ return [
                 'subject' => 'Nieuwe opmerking toegevoegd',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => 'Deze producten liggen nog in je winkelwagen:',
+                'subject' => 'Je hebt iets in je winkelwagen laten liggen',
+                'view-cart' => 'Winkelwagen bekijken',
+            ],
+
             'subscribed' => [
                 'description' => 'Gefeliciteerd en welkom bij onze nieuwsbriefgemeenschap! We zijn blij dat je meedoet en je op de hoogte houden van het laatste nieuws, trends en exclusieve aanbiedingen.',
                 'greeting' => 'Welkom bij onze nieuwsbrief!',

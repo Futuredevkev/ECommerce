@@ -1416,6 +1416,12 @@ return [
                 'subject' => '新增评论',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => '这些商品仍在您的购物车中：',
+                'subject' => '您的购物车中还有商品',
+                'view-cart' => '查看购物车',
+            ],
+
             'subscribed' => [
                 'description' => '祝贺您加入我们的新闻通讯社区！我们很高兴您加入我们，随时向您提供最新的新闻、趋势和独家优惠。',
                 'greeting' => '欢迎加入我们的新闻通讯！',

@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Appearance;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
@@ -13,6 +14,8 @@ use Webkul\CMS\Repositories\PageRepository;
 use Webkul\Core\Models\Channel;
 use Webkul\Shop\Http\Middleware\PreviewChannel;
 use Webkul\Theme\Contracts\Section;
+use Webkul\Theme\DesignPublisher;
+use Webkul\Theme\Repositories\DesignScheduleRepository;
 use Webkul\Theme\Repositories\SectionRepository;
 use Webkul\Theme\Sections\SectionType;
 use Webkul\Theme\SectionSchema;
@@ -29,7 +32,9 @@ class SectionController extends Controller
     public function __construct(
         public SectionRepository $sectionRepository,
         protected ThemeCatalog $themeCatalog,
-        protected SectionSchema $sectionSchema
+        protected SectionSchema $sectionSchema,
+        protected DesignPublisher $designPublisher,
+        protected DesignScheduleRepository $designScheduleRepository
     ) {}
 
     /**
@@ -67,6 +72,7 @@ class SectionController extends Controller
             'locales' => $channel->locales,
             'sections' => $this->editableSections($code, $channel->id),
             'hasPreviousDesign' => $this->sectionRepository->hasPreviousDesign($channel->id, $code),
+            'schedule' => $this->designScheduleRepository->pending($channel->id, $code),
             'sectionTypes' => $this->sectionSchema->types($code)
                 ->map(fn (SectionType $type) => $type->toArray())
                 ->values()
@@ -297,13 +303,7 @@ class SectionController extends Controller
 
         $channel = $this->customizableChannel($code);
 
-        $drafted = $this->sectionRepository->draftedSections($channel->id, $code);
-
-        $drafted->each(fn ($section) => Event::dispatch('section.update.before', $section->id));
-
-        $published = $this->sectionRepository->publishDesign($channel->id, $code);
-
-        $published->each(fn ($section) => Event::dispatch('section.update.after', $section));
+        $published = $this->designPublisher->publish($channel, $code);
 
         return new JsonResponse([
             'published' => $published->count(),
@@ -358,19 +358,60 @@ class SectionController extends Controller
 
         request()->validate(['confirmed' => 'accepted']);
 
-        Event::dispatch('section.publication.restore.before', $channel);
-
-        $restored = $this->sectionRepository->restoreDesign($channel->id, $code);
-
-        $restored->each(fn ($section) => Event::dispatch('section.update.after', $section));
-
-        Event::dispatch('section.publication.restore.after', [$channel, $restored]);
+        $this->designPublisher->restore($channel, $code);
 
         return redirect()->route('admin.appearance.sections.index', [
             'code' => $code,
             'channel' => $channel->code,
             'locale' => $this->requestedLocale($channel)->code,
         ])->with('success', trans('admin::storefront.restored'));
+    }
+
+    /**
+     * Set when the draft of a channel's design goes public and, if asked, when the current one returns.
+     * The dates are read in the channel's time zone.
+     */
+    public function schedule(string $code): RedirectResponse
+    {
+        $this->themeOrFail($code);
+
+        $channel = $this->customizableChannel($code);
+
+        $validated = request()->validate([
+            'publish_at' => 'required|date_format:Y-m-d\TH:i',
+            'restore_at' => 'nullable|date_format:Y-m-d\TH:i|after:publish_at',
+        ]);
+
+        [$publishAt, $restoreAt] = array_map(
+            fn (?string $date) => $date ? CarbonImmutable::parse($date, $channel->timezone ?: config('app.timezone'))->setTimezone(config('app.timezone')) : null,
+            [$validated['publish_at'], $validated['restore_at'] ?? null],
+        );
+
+        if (
+            $publishAt->isPast()
+            || $this->sectionRepository->draftedSections($channel->id, $code)->isEmpty()
+        ) {
+            throw ValidationException::withMessages(['publish_at' => trans('admin::storefront.schedule-invalid')]);
+        }
+
+        $this->designScheduleRepository->updateOrCreate(
+            ['channel_id' => $channel->id, 'theme_code' => $code],
+            ['publish_at' => $publishAt, 'restore_at' => $restoreAt],
+        );
+
+        return back()->with('success', trans('admin::storefront.schedule-saved'));
+    }
+
+    /**
+     * Cancel the scheduled change of a channel's design.
+     */
+    public function cancelSchedule(string $code): RedirectResponse
+    {
+        $this->themeOrFail($code);
+
+        $this->designScheduleRepository->cancel($this->customizableChannel($code)->id, $code);
+
+        return back()->with('success', trans('admin::storefront.schedule-cancelled'));
     }
 
     /**

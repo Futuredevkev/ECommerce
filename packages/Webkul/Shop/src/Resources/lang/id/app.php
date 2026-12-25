@@ -1416,6 +1416,12 @@ return [
                 'subject' => 'Komentar Baru Ditambahkan',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => 'Produk ini masih ada di keranjang Anda:',
+                'subject' => 'Ada yang tertinggal di keranjang Anda',
+                'view-cart' => 'Lihat keranjang',
+            ],
+
             'subscribed' => [
                 'description' => 'Selamat! Anda sekarang menjadi bagian dari komunitas newsletter kami. Kami senang bisa memberikan informasi terbaru, tren, dan penawaran eksklusif untuk Anda.',
                 'greeting' => 'Selamat datang di newsletter kami!',

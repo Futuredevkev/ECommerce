@@ -146,7 +146,7 @@ class SEO
             '@type' => 'Offer',
             'priceCurrency' => core()->getCurrentCurrencyCode(),
             'price' => $product->getTypeInstance()->getMinimalPrice(),
-            'availability' => 'https://schema.org/InStock',
+            'availability' => 'https://schema.org/'.($product->isSaleable() ? 'InStock' : 'OutOfStock'),
         ];
     }
 

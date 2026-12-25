@@ -107,6 +107,26 @@ return [
                 'title' => 'Hali ya utatuzi imewashwa kwenye mazingira ya uzalishaji',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'Hakuna njia ya malipo inayotumika',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'Hakuna njia ya usafirishaji inayotumika',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'Anwani ya duka haijakamilika',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Oda za chakula haziko tayari',
+            ],
+
+            'setup' => [
+                'message' => 'Kamilisha usanidi wa: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'Akaunti chaguo-msingi ya msimamizi bado ina nenosiri lililoandikwa na kisakinishi. Libadilishe sasa.',
                 'title' => 'Nenosiri chaguo-msingi la msimamizi linatumika',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Afya ya Mfumo',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Wanunuzi wanahitaji angalau njia moja ya malipo inayotumika.',
+                            'title' => 'Malipo',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Bidhaa zinazosafirishwa zinahitaji angalau njia moja ya usafirishaji inayotumika.',
+                            'title' => 'Usafirishaji',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Hutumika kwenye ankara, kodi na kuchukua dukani.',
+                            'title' => 'Anwani ya biashara',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Zinahitaji kuchukuliwa au eneo la kufikishiwa, na njia ya malipo inayozikubali.',
+                            'title' => 'Oda za chakula',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL lazima ilingane na anwani ambayo duka linahudumiwa.',
                             'title' => 'Anwani ya duka',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Maelezo ya Oda',
                         'order-note-info' => 'Ruhusu wateja kuacha maelezo kwa oda yao wakati wa kulipa, kama maelekezo ya uwasilishaji. Maelezo yanaonyeshwa kwenye oda.',
                         'title' => 'Kikapu cha Ununuzi',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Tuma kikumbusho',
+                        'hours' => 'Saa bila shughuli kabla ya kutumwa',
+                        'info' => 'Hutuma barua pepe moja kwa wateja waliojisajili kuhusu bidhaa zilizoachwa kikapuni.',
+                        'title' => 'Kikumbusho cha Kikapu Kilichoachwa',
                     ],
 
                     'mini-cart' => [

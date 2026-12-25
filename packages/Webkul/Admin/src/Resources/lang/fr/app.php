@@ -107,6 +107,26 @@ return [
                 'title' => 'Le mode débogage est activé en production',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'Aucun moyen de paiement n\'est actif',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'Aucun mode de livraison n\'est actif',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'L\'adresse du magasin est incomplète',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Les commandes de repas ne sont pas prêtes',
+            ],
+
+            'setup' => [
+                'message' => 'Terminez la configuration de : :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'Le compte administrateur par défaut utilise encore le mot de passe documenté par l\'installateur. Changez-le maintenant.',
                 'title' => 'Mot de passe administrateur par défaut utilisé',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'État du système',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Les acheteurs ont besoin d\'au moins un moyen de paiement actif.',
+                            'title' => 'Paiements',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Les produits expédiés ont besoin d\'au moins un mode de livraison actif.',
+                            'title' => 'Livraison',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Utilisée pour les factures, les taxes et le retrait en magasin.',
+                            'title' => 'Adresse de l\'entreprise',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Il faut le retrait ou une zone de livraison, et un moyen de paiement qui les accepte.',
+                            'title' => 'Commandes de repas',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL doit correspondre à l\'adresse depuis laquelle la boutique est servie.',
                             'title' => 'Adresse de la boutique',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Note de commande',
                         'order-note-info' => 'Permet aux clients de laisser une note pour leur commande lors du paiement, comme des instructions de livraison. La note s\'affiche sur la commande.',
                         'title' => 'Panier d\'achat',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Envoyer le rappel',
+                        'hours' => 'Heures sans activité avant l\'envoi',
+                        'info' => 'Envoie une seule fois un e-mail aux clients abonnés sur les produits laissés dans leur panier.',
+                        'title' => 'Rappel de panier abandonné',
                     ],
 
                     'mini-cart' => [

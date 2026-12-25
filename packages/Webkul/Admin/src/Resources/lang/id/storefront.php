@@ -160,4 +160,12 @@ return [
     'alignment' => 'Perataan',
     'align-left' => 'Kiri',
     'align-right' => 'Kanan',
+    'schedule' => 'Jadwalkan publikasi',
+    'schedule-publish' => 'Publikasikan draf pada',
+    'schedule-restore' => 'Kembali ke desain sebelumnya pada',
+    'schedule-cancel' => 'Batalkan jadwal',
+    'schedule-saved' => 'Publikasi dijadwalkan.',
+    'schedule-cancelled' => 'Jadwal dibatalkan.',
+    'schedule-invalid' => 'Pilih tanggal mendatang dan pastikan ada perubahan untuk dipublikasikan.',
+    'schedule-help' => 'Tanggal memakai zona waktu :timezone. Draf dipublikasikan sesuai keadaannya saat itu. Mempublikasikan atau memulihkan secara manual membatalkan jadwal.',
 ];

@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Support\Facades\Cache;
 use Webkul\Admin\Http\Controllers\NotificationController;
 use Webkul\Admin\Notifications\AdminNotifications;
+use Webkul\Admin\SystemHealth\SystemHealth;
 use Webkul\Customer\Models\Customer;
 use Webkul\Notification\Models\Notification;
 use Webkul\Notification\Repositories\NotificationRepository;
@@ -62,6 +64,10 @@ function adminHasRead(Notification $notification, Admin $admin): bool
         ->where('reader_id', $admin->id)
         ->exists();
 }
+
+beforeEach(function () {
+    Cache::put(SystemHealth::INSPECTED_KEY, true, 300);
+});
 
 // ============================================================================
 // The Feed

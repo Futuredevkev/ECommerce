@@ -160,4 +160,12 @@ return [
     'alignment' => 'Mpangilio',
     'align-left' => 'Kushoto',
     'align-right' => 'Kulia',
+    'schedule' => 'Panga uchapishaji',
+    'schedule-publish' => 'Chapisha rasimu tarehe',
+    'schedule-restore' => 'Rudi kwenye muundo uliopita tarehe',
+    'schedule-cancel' => 'Ghairi ratiba',
+    'schedule-saved' => 'Uchapishaji umepangwa.',
+    'schedule-cancelled' => 'Ratiba imeghairiwa.',
+    'schedule-invalid' => 'Chagua tarehe ijayo na uwe na mabadiliko ya kuchapisha.',
+    'schedule-help' => 'Tarehe hutumia saa za eneo la :timezone. Rasimu huchapishwa jinsi ilivyo wakati huo. Kuchapisha au kurejesha kwa mkono hughairi ratiba.',
 ];

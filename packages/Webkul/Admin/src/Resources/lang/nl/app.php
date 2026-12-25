@@ -107,6 +107,26 @@ return [
                 'title' => 'Debugmodus staat aan in productie',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'Er is geen betaalmethode actief',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'Er is geen verzendmethode actief',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'Het winkeladres is onvolledig',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Maaltijdbestellingen zijn niet klaar',
+            ],
+
+            'setup' => [
+                'message' => 'Rond de instellingen af van: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'Het standaardbeheerdersaccount heeft nog het wachtwoord dat het installatieprogramma documenteert. Wijzig het nu.',
                 'title' => 'Standaardbeheerderswachtwoord in gebruik',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Systeemstatus',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Klanten hebben minstens één actieve betaalmethode nodig.',
+                            'title' => 'Betalingen',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Producten die verzonden worden hebben minstens één actieve verzendmethode nodig.',
+                            'title' => 'Verzending',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Gebruikt voor facturen, belasting en afhalen in de winkel.',
+                            'title' => 'Bedrijfsadres',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Hebben afhalen of een bezorggebied nodig, en een betaalmethode die ze accepteert.',
+                            'title' => 'Maaltijdbestellingen',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL moet overeenkomen met het adres waarop de winkel wordt geserveerd.',
                             'title' => 'Winkeladres',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Bestelnotitie',
                         'order-note-info' => 'Laat klanten bij het afrekenen een notitie bij hun bestelling achterlaten, zoals bezorginstructies. De notitie wordt bij de bestelling getoond.',
                         'title' => 'Winkelwagen',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Herinnering versturen',
+                        'hours' => 'Uren zonder activiteit voor verzending',
+                        'info' => 'Stuurt geabonneerde klanten één e-mail over de producten in hun winkelwagen.',
+                        'title' => 'Herinnering verlaten winkelwagen',
                     ],
 
                     'mini-cart' => [

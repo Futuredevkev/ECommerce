@@ -160,4 +160,12 @@ return [
     'alignment' => 'Ausrichtung',
     'align-left' => 'Links',
     'align-right' => 'Rechts',
+    'schedule' => 'Veröffentlichung planen',
+    'schedule-publish' => 'Entwurf veröffentlichen am',
+    'schedule-restore' => 'Zurück zum vorherigen Design am',
+    'schedule-cancel' => 'Planung abbrechen',
+    'schedule-saved' => 'Veröffentlichung geplant.',
+    'schedule-cancelled' => 'Planung abgebrochen.',
+    'schedule-invalid' => 'Wählen Sie ein zukünftiges Datum; es müssen Änderungen zur Veröffentlichung vorliegen.',
+    'schedule-help' => 'Die Daten gelten in der Zeitzone :timezone. Der Entwurf wird in dem Stand veröffentlicht, den er dann hat. Manuelles Veröffentlichen oder Wiederherstellen hebt die Planung auf.',
 ];

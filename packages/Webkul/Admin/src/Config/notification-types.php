@@ -15,12 +15,15 @@ use Webkul\Admin\Notifications\Types\MailNotConfigured;
 use Webkul\Admin\Notifications\Types\OrderCanceled;
 use Webkul\Admin\Notifications\Types\OrderPlaced;
 use Webkul\Admin\Notifications\Types\OrderRefunded;
+use Webkul\Admin\Notifications\Types\PaymentMethodMissing;
 use Webkul\Admin\Notifications\Types\QueueWorkerStopped;
 use Webkul\Admin\Notifications\Types\ReturnRequested;
 use Webkul\Admin\Notifications\Types\ReviewCreated;
 use Webkul\Admin\Notifications\Types\SchedulerStopped;
 use Webkul\Admin\Notifications\Types\SearchUnreachable;
+use Webkul\Admin\Notifications\Types\ShippingMethodMissing;
 use Webkul\Admin\Notifications\Types\StorageUnreachable;
+use Webkul\Admin\Notifications\Types\StoreAddressMissing;
 use Webkul\Admin\Notifications\Types\UnmatchedPayment;
 
 return [
@@ -103,6 +106,27 @@ return [
         'class' => ImportCompleted::class,
         'permission' => 'settings.data_transfer.imports',
         'events' => ['data_transfer.imports.completed'],
+    ],
+
+    'system.payment_method_missing' => [
+        'audience' => AdminNotifications::AUDIENCE,
+        'group' => 'system',
+        'class' => PaymentMethodMissing::class,
+        'permission' => 'configuration',
+    ],
+
+    'system.shipping_method_missing' => [
+        'audience' => AdminNotifications::AUDIENCE,
+        'group' => 'system',
+        'class' => ShippingMethodMissing::class,
+        'permission' => 'configuration',
+    ],
+
+    'system.store_address_missing' => [
+        'audience' => AdminNotifications::AUDIENCE,
+        'group' => 'system',
+        'class' => StoreAddressMissing::class,
+        'permission' => 'configuration',
     ],
 
     'system.queue_worker_stopped' => [

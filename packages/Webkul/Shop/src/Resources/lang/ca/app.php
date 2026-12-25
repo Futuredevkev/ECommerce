@@ -1416,6 +1416,12 @@ return [
                 'subject' => 'Nou comentari afegit',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => 'Aquests productes encara són a la teva cistella:',
+                'subject' => 'Has deixat alguna cosa a la cistella',
+                'view-cart' => 'Veure la cistella',
+            ],
+
             'subscribed' => [
                 'description' => 'Felicitats i benvingut a la nostra comunitat de butlletins! Estem encantats de tenir-te a bord i mantenir-te informat amb les últimes notícies, tendències i ofertes exclusives.',
                 'greeting' => 'Benvingut al nostre butlletí!',

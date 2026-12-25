@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Checkout\Http\Middleware\ResolveBuyNowCart;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
+use Webkul\Shop\Console\Commands\RemindAbandonedCarts;
 use Webkul\Shop\Http\Middleware\AuthenticateCustomer;
 use Webkul\Shop\Http\Middleware\CacheResponse;
 use Webkul\Shop\Http\Middleware\Currency;
@@ -61,6 +63,12 @@ class ShopServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'shop');
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'shop');
+
+        $this->commands([RemindAbandonedCarts::class]);
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command(RemindAbandonedCarts::class)->hourly()->withoutOverlapping();
+        });
 
         Paginator::defaultView('shop::partials.pagination');
         Paginator::defaultSimpleView('shop::partials.pagination');

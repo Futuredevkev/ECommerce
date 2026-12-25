@@ -1416,6 +1416,12 @@ return [
                 'subject' => 'Neuer Kommentar hinzugefügt',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => 'Diese Produkte liegen noch in Ihrem Warenkorb:',
+                'subject' => 'Sie haben etwas im Warenkorb gelassen',
+                'view-cart' => 'Warenkorb ansehen',
+            ],
+
             'subscribed' => [
                 'description' => 'Herzlichen Glückwunsch und willkommen in unserer Newsletter-Community! Wir freuen uns, Sie an Bord zu haben und Sie über die neuesten Nachrichten, Trends und exklusive Angebote auf dem Laufenden zu halten.',
                 'greeting' => 'Willkommen in unserem Newsletter!',

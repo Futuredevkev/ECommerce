@@ -27,6 +27,10 @@ Route::prefix('appearance')->group(function () {
 
         Route::post('themes/{code}/sections/publish', 'publish')->name('admin.appearance.sections.publish');
 
+        Route::post('themes/{code}/sections/schedule', 'schedule')->name('admin.appearance.sections.schedule');
+
+        Route::delete('themes/{code}/sections/schedule', 'cancelSchedule')->name('admin.appearance.sections.cancel_schedule');
+
         Route::post('themes/{code}/sections/discard', 'discard')->name('admin.appearance.sections.discard');
 
         Route::post('themes/{code}/sections/templates', 'applyTemplate')->name('admin.appearance.sections.apply_template');

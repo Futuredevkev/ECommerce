@@ -107,6 +107,26 @@ return [
                 'title' => 'O modo de depuração está ativo em produção',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'Nenhum método de pagamento está ativo',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'Nenhum método de envio está ativo',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'O endereço da loja está incompleto',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Os pedidos de refeições não estão prontos',
+            ],
+
+            'setup' => [
+                'message' => 'Conclua a configuração de: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'A conta de administrador padrão ainda usa a senha documentada pelo instalador. Altere-a agora.',
                 'title' => 'Senha padrão de administrador em uso',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Saúde do sistema',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Os compradores precisam de pelo menos um método de pagamento ativo.',
+                            'title' => 'Pagamentos',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Produtos enviados precisam de pelo menos um método de envio ativo.',
+                            'title' => 'Envio',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Usado em faturas, impostos e retirada na loja.',
+                            'title' => 'Endereço da empresa',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Precisam de retirada ou área de entrega, e de um método de pagamento que os aceite.',
+                            'title' => 'Pedidos de refeições',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL deve corresponder ao endereço em que a loja é servida.',
                             'title' => 'Endereço da loja',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Observação do Pedido',
                         'order-note-info' => 'Permite que os clientes deixem uma observação para o pedido ao finalizar a compra, como instruções de entrega. A observação aparece no pedido.',
                         'title' => 'Carrinho de Compras',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Enviar o lembrete',
+                        'hours' => 'Horas sem atividade antes do envio',
+                        'info' => 'Envia um único e-mail aos clientes inscritos sobre os produtos deixados no carrinho.',
+                        'title' => 'Lembrete de carrinho abandonado',
                     ],
 
                     'mini-cart' => [

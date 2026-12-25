@@ -107,6 +107,26 @@ return [
                 'title' => 'Mode debug aktif di produksi',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'Tidak ada metode pembayaran aktif',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'Tidak ada metode pengiriman aktif',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'Alamat toko belum lengkap',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Pesanan makanan belum siap',
+            ],
+
+            'setup' => [
+                'message' => 'Selesaikan pengaturan untuk: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'Akun admin bawaan masih memakai kata sandi yang didokumentasikan penginstal. Ubah sekarang.',
                 'title' => 'Kata sandi admin bawaan masih digunakan',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Kesehatan Sistem',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Pembeli memerlukan setidaknya satu metode pembayaran aktif.',
+                            'title' => 'Pembayaran',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Produk yang dikirim memerlukan setidaknya satu metode pengiriman aktif.',
+                            'title' => 'Pengiriman',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Dipakai pada faktur, pajak, dan pengambilan di toko.',
+                            'title' => 'Alamat usaha',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Memerlukan pengambilan atau area antar, dan metode pembayaran yang menerimanya.',
+                            'title' => 'Pesanan makanan',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL harus cocok dengan alamat tempat toko dilayani.',
                             'title' => 'Alamat toko',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Catatan Pesanan',
                         'order-note-info' => 'Izinkan pelanggan meninggalkan catatan untuk pesanan mereka saat checkout, seperti petunjuk pengiriman. Catatan ditampilkan pada pesanan.',
                         'title' => 'Keranjang Belanja',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Kirim pengingat',
+                        'hours' => 'Jam tanpa aktivitas sebelum dikirim',
+                        'info' => 'Mengirim satu email kepada pelanggan yang berlangganan tentang produk yang tertinggal di keranjang.',
+                        'title' => 'Pengingat Keranjang Terbengkalai',
                     ],
 
                     'mini-cart' => [

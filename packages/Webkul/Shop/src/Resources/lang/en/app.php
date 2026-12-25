@@ -1416,6 +1416,12 @@ return [
                 'subject' => 'New comment Added',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => 'These products are still in your cart:',
+                'subject' => 'You left something in your cart',
+                'view-cart' => 'View cart',
+            ],
+
             'subscribed' => [
                 'description' => 'Congratulations and welcome to our newsletter community! We\'re excited to have you on board and keep you updated with the latest news, trends, and exclusive offers.',
                 'greeting' => 'Welcome to our newsletter!',

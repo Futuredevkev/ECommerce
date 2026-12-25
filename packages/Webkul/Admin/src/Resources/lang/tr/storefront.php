@@ -160,4 +160,12 @@ return [
     'alignment' => 'Hizalama',
     'align-left' => 'Sol',
     'align-right' => 'Sağ',
+    'schedule' => 'Yayını zamanla',
+    'schedule-publish' => 'Taslağı yayınlama tarihi',
+    'schedule-restore' => 'Önceki tasarıma dönme tarihi',
+    'schedule-cancel' => 'Zamanlamayı iptal et',
+    'schedule-saved' => 'Yayın zamanlandı.',
+    'schedule-cancelled' => 'Zamanlama iptal edildi.',
+    'schedule-invalid' => 'Gelecekte bir tarih seçin ve yayınlanacak değişiklikler bulundurun.',
+    'schedule-help' => 'Tarihler :timezone saat dilimindedir. Taslak o andaki haliyle yayınlanır. Elle yayınlamak veya geri yüklemek zamanlamayı iptal eder.',
 ];

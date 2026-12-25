@@ -1416,6 +1416,12 @@ return [
                 'subject' => 'Dodano nowy komentarz',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => 'Te produkty nadal są w Twoim koszyku:',
+                'subject' => 'Coś zostało w Twoim koszyku',
+                'view-cart' => 'Zobacz koszyk',
+            ],
+
             'subscribed' => [
                 'description' => 'Gratulacje i witamy w naszej społeczności newslettera! Jesteśmy podekscytowani, że jesteś z nami i będziemy Cię informować o najnowszych wiadomościach, trendach i ekskluzywnych ofertach.',
                 'greeting' => 'Witaj w naszym newsletterze!',

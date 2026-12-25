@@ -107,6 +107,26 @@ return [
                 'title' => 'Tryb debugowania jest włączony na produkcji',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'Żadna metoda płatności nie jest aktywna',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'Żadna metoda wysyłki nie jest aktywna',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'Adres sklepu jest niepełny',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Zamówienia posiłków nie są gotowe',
+            ],
+
+            'setup' => [
+                'message' => 'Dokończ konfigurację: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'Domyślne konto administratora nadal ma hasło podane w dokumentacji instalatora. Zmień je teraz.',
                 'title' => 'Używane jest domyślne hasło administratora',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Stan systemu',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Kupujący potrzebują co najmniej jednej aktywnej metody płatności.',
+                            'title' => 'Płatności',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Wysyłane produkty wymagają co najmniej jednej aktywnej metody wysyłki.',
+                            'title' => 'Wysyłka',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Używany na fakturach, do podatków i odbioru w sklepie.',
+                            'title' => 'Adres firmy',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Wymagają odbioru lub obszaru dostawy oraz metody płatności, która je obsługuje.',
+                            'title' => 'Zamówienia posiłków',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL musi odpowiadać adresowi, pod którym serwowany jest sklep.',
                             'title' => 'Adres sklepu',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Uwagi do zamówienia',
                         'order-note-info' => 'Pozwól klientom zostawić uwagi do zamówienia przy jego składaniu, np. instrukcje dostawy. Uwagi są widoczne w zamówieniu.',
                         'title' => 'Koszyk',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Wysyłaj przypomnienie',
+                        'hours' => 'Godziny bez aktywności przed wysłaniem',
+                        'info' => 'Wysyła subskrybentom jeden e-mail o produktach pozostawionych w koszyku.',
+                        'title' => 'Przypomnienie o porzuconym koszyku',
                     ],
 
                     'mini-cart' => [

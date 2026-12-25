@@ -160,4 +160,12 @@ return [
     'alignment' => 'Alineación',
     'align-left' => 'Izquierda',
     'align-right' => 'Derecha',
+    'schedule' => 'Programar publicación',
+    'schedule-publish' => 'Publicar el borrador el',
+    'schedule-restore' => 'Volver al diseño anterior el',
+    'schedule-cancel' => 'Cancelar programación',
+    'schedule-saved' => 'Publicación programada.',
+    'schedule-cancelled' => 'Programación cancelada.',
+    'schedule-invalid' => 'Elige una fecha futura y ten cambios para publicar.',
+    'schedule-help' => 'Las fechas usan la zona horaria :timezone. El borrador se publica como esté en ese momento. Publicar o restaurar a mano cancela la programación.',
 ];

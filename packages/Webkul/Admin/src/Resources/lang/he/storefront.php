@@ -160,4 +160,12 @@ return [
     'alignment' => 'יישור',
     'align-left' => 'שמאל',
     'align-right' => 'ימין',
+    'schedule' => 'תזמון פרסום',
+    'schedule-publish' => 'פרסום הטיוטה בתאריך',
+    'schedule-restore' => 'חזרה לעיצוב הקודם בתאריך',
+    'schedule-cancel' => 'ביטול התזמון',
+    'schedule-saved' => 'הפרסום תוזמן.',
+    'schedule-cancelled' => 'התזמון בוטל.',
+    'schedule-invalid' => 'בחרו תאריך עתידי וודאו שיש שינויים לפרסום.',
+    'schedule-help' => 'התאריכים לפי אזור הזמן :timezone. הטיוטה תפורסם כפי שהיא באותו רגע. פרסום או שחזור ידני מבטל את התזמון.',
 ];

@@ -3,6 +3,7 @@
 namespace Webkul\Theme\Providers;
 
 use Webkul\Core\Providers\CoreModuleServiceProvider;
+use Webkul\Theme\Models\DesignSchedule;
 use Webkul\Theme\Models\Section;
 use Webkul\Theme\Models\SectionTranslation;
 
@@ -14,6 +15,7 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
      * @var array
      */
     protected $models = [
+        DesignSchedule::class,
         Section::class,
         SectionTranslation::class,
     ];

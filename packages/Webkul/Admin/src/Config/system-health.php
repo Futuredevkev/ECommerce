@@ -7,11 +7,14 @@ use Webkul\Admin\SystemHealth\Checks\DefaultPasswordCheck;
 use Webkul\Admin\SystemHealth\Checks\ExchangeRatesCheck;
 use Webkul\Admin\SystemHealth\Checks\FailedJobsCheck;
 use Webkul\Admin\SystemHealth\Checks\MailConfigurationCheck;
+use Webkul\Admin\SystemHealth\Checks\PaymentMethodsCheck;
 use Webkul\Admin\SystemHealth\Checks\ProductIndexCheck;
 use Webkul\Admin\SystemHealth\Checks\QueueWorkerCheck;
 use Webkul\Admin\SystemHealth\Checks\RemoteStorageCheck;
 use Webkul\Admin\SystemHealth\Checks\SchedulerCheck;
 use Webkul\Admin\SystemHealth\Checks\SearchEngineCheck;
+use Webkul\Admin\SystemHealth\Checks\ShippingMethodsCheck;
+use Webkul\Admin\SystemHealth\Checks\StoreAddressCheck;
 
 return [
     /*
@@ -51,5 +54,8 @@ return [
         'system.broadcast_unreachable' => BroadcastingCheck::class,
         'system.exchange_rates_stale' => ExchangeRatesCheck::class,
         'system.index_incomplete' => ProductIndexCheck::class,
+        'system.payment_method_missing' => PaymentMethodsCheck::class,
+        'system.shipping_method_missing' => ShippingMethodsCheck::class,
+        'system.store_address_missing' => StoreAddressCheck::class,
     ],
 ];

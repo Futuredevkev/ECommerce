@@ -160,4 +160,12 @@ return [
     'alignment' => '对齐方式',
     'align-left' => '左对齐',
     'align-right' => '右对齐',
+    'schedule' => '定时发布',
+    'schedule-publish' => '发布草稿的时间',
+    'schedule-restore' => '恢复上一个设计的时间',
+    'schedule-cancel' => '取消定时',
+    'schedule-saved' => '已安排发布。',
+    'schedule-cancelled' => '已取消定时。',
+    'schedule-invalid' => '请选择将来的时间，并确保有可发布的更改。',
+    'schedule-help' => '时间使用 :timezone 时区。草稿将按届时的内容发布。手动发布或恢复会取消定时。',
 ];

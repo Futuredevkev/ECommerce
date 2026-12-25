@@ -160,4 +160,12 @@ return [
     'alignment' => 'Uitlijning',
     'align-left' => 'Links',
     'align-right' => 'Rechts',
+    'schedule' => 'Publicatie plannen',
+    'schedule-publish' => 'Concept publiceren op',
+    'schedule-restore' => 'Terug naar het vorige ontwerp op',
+    'schedule-cancel' => 'Planning annuleren',
+    'schedule-saved' => 'Publicatie gepland.',
+    'schedule-cancelled' => 'Planning geannuleerd.',
+    'schedule-invalid' => 'Kies een toekomstige datum en zorg voor wijzigingen om te publiceren.',
+    'schedule-help' => 'Datums gebruiken de tijdzone :timezone. Het concept wordt gepubliceerd zoals het er dan uitziet. Handmatig publiceren of herstellen annuleert de planning.',
 ];

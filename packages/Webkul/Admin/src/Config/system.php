@@ -1873,6 +1873,27 @@ return [
             ],
         ],
     ], [
+        'key' => 'sales.checkout.abandoned_cart',
+        'name' => 'admin::app.configuration.index.sales.checkout.abandoned-cart.title',
+        'info' => 'admin::app.configuration.index.sales.checkout.abandoned-cart.info',
+        'sort' => 3,
+        'fields' => [
+            [
+                'name' => 'active',
+                'title' => 'admin::app.configuration.index.sales.checkout.abandoned-cart.active',
+                'type' => 'boolean',
+                'default' => 0,
+                'channel_based' => true,
+            ], [
+                'name' => 'hours',
+                'title' => 'admin::app.configuration.index.sales.checkout.abandoned-cart.hours',
+                'type' => 'number',
+                'default' => 24,
+                'validation' => 'required|integer|min:1|max:168',
+                'channel_based' => true,
+            ],
+        ],
+    ], [
         'key' => 'sales.checkout.mini_cart',
         'name' => 'admin::app.configuration.index.sales.checkout.mini-cart.title',
         'info' => 'admin::app.configuration.index.sales.checkout.mini-cart.info',

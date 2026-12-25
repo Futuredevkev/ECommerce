@@ -107,6 +107,26 @@ return [
                 'title' => 'La modalità debug è attiva in produzione',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'Nessun metodo di pagamento è attivo',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'Nessun metodo di spedizione è attivo',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'L\'indirizzo del negozio è incompleto',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Gli ordini di pasti non sono pronti',
+            ],
+
+            'setup' => [
+                'message' => 'Completa la configurazione di: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'L\'account amministratore predefinito ha ancora la password documentata dal programma di installazione. Cambiala ora.',
                 'title' => 'Password amministratore predefinita in uso',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Stato del sistema',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Gli acquirenti hanno bisogno di almeno un metodo di pagamento attivo.',
+                            'title' => 'Pagamenti',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'I prodotti spediti hanno bisogno di almeno un metodo di spedizione attivo.',
+                            'title' => 'Spedizioni',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Usato per fatture, imposte e ritiro in negozio.',
+                            'title' => 'Indirizzo dell\'attività',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Servono il ritiro o una zona di consegna e un metodo di pagamento che li accetti.',
+                            'title' => 'Ordini di pasti',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL deve corrispondere all\'indirizzo da cui il negozio è servito.',
                             'title' => 'Indirizzo del negozio',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Nota dell\'ordine',
                         'order-note-info' => 'Consenti ai clienti di lasciare una nota per il loro ordine al checkout, come le istruzioni di consegna. La nota viene mostrata nell\'ordine.',
                         'title' => 'Carrello',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Invia il promemoria',
+                        'hours' => 'Ore senza attività prima dell\'invio',
+                        'info' => 'Invia una sola email ai clienti iscritti sui prodotti lasciati nel carrello.',
+                        'title' => 'Promemoria carrello abbandonato',
                     ],
 
                     'mini-cart' => [

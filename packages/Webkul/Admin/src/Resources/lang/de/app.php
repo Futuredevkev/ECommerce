@@ -107,6 +107,26 @@ return [
                 'title' => 'Debug-Modus ist in der Produktion aktiv',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'Keine Zahlungsart ist aktiv',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'Keine Versandart ist aktiv',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'Die Adresse des Geschäfts ist unvollständig',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Essensbestellungen sind nicht bereit',
+            ],
+
+            'setup' => [
+                'message' => 'Schließen Sie die Einrichtung ab für: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'Das Standard-Administratorkonto verwendet noch das im Installer dokumentierte Passwort. Ändern Sie es jetzt.',
                 'title' => 'Standard-Administratorpasswort in Verwendung',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Systemzustand',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Käufer benötigen mindestens eine aktive Zahlungsart.',
+                            'title' => 'Zahlungen',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Versandartikel benötigen mindestens eine aktive Versandart.',
+                            'title' => 'Versand',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Wird für Rechnungen, Steuern und Abholung verwendet.',
+                            'title' => 'Geschäftsanschrift',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Benötigen Abholung oder ein Liefergebiet und eine passende Zahlungsart.',
+                            'title' => 'Essensbestellungen',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL muss mit der Adresse übereinstimmen, unter der der Shop ausgeliefert wird.',
                             'title' => 'Shop-Adresse',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Bestellnotiz',
                         'order-note-info' => 'Lassen Sie Kunden beim Bezahlen eine Notiz zu ihrer Bestellung hinterlassen, etwa Lieferhinweise. Die Notiz wird bei der Bestellung angezeigt.',
                         'title' => 'Warenkorb',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Erinnerung senden',
+                        'hours' => 'Stunden ohne Aktivität vor dem Versand',
+                        'info' => 'Sendet abonnierten Kunden einmalig eine E-Mail zu den Produkten in ihrem Warenkorb.',
+                        'title' => 'Erinnerung an verlassenen Warenkorb',
                     ],
 
                     'mini-cart' => [

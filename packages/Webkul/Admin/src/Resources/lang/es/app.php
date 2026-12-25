@@ -107,6 +107,26 @@ return [
                 'title' => 'El modo de depuración está activo en producción',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'No hay ningún método de pago activo',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'No hay ningún método de envío activo',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'La dirección de la tienda está incompleta',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Los pedidos de comida no están listos',
+            ],
+
+            'setup' => [
+                'message' => 'Termina la configuración de: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'La cuenta de administrador predeterminada conserva la contraseña que documenta el instalador. Cámbiela ahora.',
                 'title' => 'Contraseña de administrador predeterminada en uso',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Estado del sistema',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Los compradores necesitan al menos un método de pago activo.',
+                            'title' => 'Pagos',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Los productos que se envían necesitan al menos un método de envío activo.',
+                            'title' => 'Envíos',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Se usa en las facturas, los impuestos y el retiro en la tienda.',
+                            'title' => 'Dirección del negocio',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Necesitan retiro o una zona de entrega, y un método de pago que los acepte.',
+                            'title' => 'Pedidos de comida',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL debe coincidir con la dirección desde la que se sirve la tienda.',
                             'title' => 'Dirección de la tienda',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Nota del pedido',
                         'order-note-info' => 'Permitir que los clientes dejen una nota para su pedido al finalizar la compra, como instrucciones de entrega. La nota se muestra en el pedido.',
                         'title' => 'Carrito de compras',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Enviar el recordatorio',
+                        'hours' => 'Horas sin actividad antes de enviarlo',
+                        'info' => 'Envía una vez un correo a los clientes suscritos sobre los productos que dejaron en su carrito.',
+                        'title' => 'Recordatorio de carrito abandonado',
                     ],
 
                     'mini-cart' => [

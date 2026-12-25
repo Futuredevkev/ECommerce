@@ -107,6 +107,26 @@ return [
                 'title' => 'Debug mode is on in production',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'No payment method is active',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'No shipping method is active',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'The store address is incomplete',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Meal orders are not ready',
+            ],
+
+            'setup' => [
+                'message' => 'Finish the setup of: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'The default admin account still has the password the installer documents. Change it now.',
                 'title' => 'Default admin password in use',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'System Health',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Shoppers need at least one active payment method.',
+                            'title' => 'Payments',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Products that ship need at least one active shipping method.',
+                            'title' => 'Shipping',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Used on invoices, for tax and for store pickup.',
+                            'title' => 'Business address',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Need pickup or a delivery area, and a payment method that accepts them.',
+                            'title' => 'Meal orders',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL must match the address the store is served on.',
                             'title' => 'Store address',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Order Note',
                         'order-note-info' => 'Let customers leave a note for their order at checkout, such as delivery instructions. The note shows on the order.',
                         'title' => 'Shopping Cart',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Send the reminder',
+                        'hours' => 'Hours without activity before it is sent',
+                        'info' => 'Emails subscribed customers once about the products left in their cart.',
+                        'title' => 'Abandoned Cart Reminder',
                     ],
 
                     'mini-cart' => [

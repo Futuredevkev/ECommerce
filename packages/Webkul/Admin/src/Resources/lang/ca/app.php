@@ -107,6 +107,26 @@ return [
                 'title' => 'El mode de depuració està activat a producció',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'No hi ha cap mètode de pagament actiu',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'No hi ha cap mètode d\'enviament actiu',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'L\'adreça de la botiga està incompleta',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Les comandes de menjar no estan a punt',
+            ],
+
+            'setup' => [
+                'message' => 'Acaba la configuració de: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'El compte d\'administrador predeterminat encara té la contrasenya que documenta l\'instal·lador. Canvieu-la ara.',
                 'title' => 'Contrasenya d\'administrador predeterminada en ús',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Estat del sistema',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Els compradors necessiten almenys un mètode de pagament actiu.',
+                            'title' => 'Pagaments',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Els productes que s\'envien necessiten almenys un mètode d\'enviament actiu.',
+                            'title' => 'Enviaments',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'S\'usa a les factures, els impostos i la recollida a la botiga.',
+                            'title' => 'Adreça del negoci',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Necessiten recollida o una zona de lliurament, i un mètode de pagament que les accepti.',
+                            'title' => 'Comandes de menjar',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL ha de coincidir amb l\'adreça des d\'on se serveix la botiga.',
                             'title' => 'Adreça de la botiga',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Nota de la comanda',
                         'order-note-info' => 'Permet que els clients deixin una nota per a la seva comanda al pagament, com ara instruccions de lliurament. La nota es mostra a la comanda.',
                         'title' => 'Carret de la compra',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Envia el recordatori',
+                        'hours' => 'Hores sense activitat abans d\'enviar-lo',
+                        'info' => 'Envia un sol correu als clients subscrits sobre els productes que van deixar a la cistella.',
+                        'title' => 'Recordatori de cistella abandonada',
                     ],
 
                     'mini-cart' => [

@@ -107,6 +107,26 @@ return [
                 'title' => 'Modul de depanare este activ în producție',
             ],
 
+            'payment-method-missing' => [
+                'title' => 'Nicio metodă de plată nu este activă',
+            ],
+
+            'shipping-method-missing' => [
+                'title' => 'Nicio metodă de livrare nu este activă',
+            ],
+
+            'store-address-missing' => [
+                'title' => 'Adresa magazinului este incompletă',
+            ],
+
+            'meal-service-incomplete' => [
+                'title' => 'Comenzile de mâncare nu sunt pregătite',
+            ],
+
+            'setup' => [
+                'message' => 'Finalizează configurarea pentru: :channels.',
+            ],
+
             'default-password-in-use' => [
                 'message' => 'Contul de administrator implicit are încă parola documentată de programul de instalare. Schimbați-o acum.',
                 'title' => 'Parola implicită de administrator este în uz',
@@ -4673,6 +4693,26 @@ return [
                     'title' => 'Starea sistemului',
 
                     'checks' => [
+                        'payments' => [
+                            'info' => 'Cumpărătorii au nevoie de cel puțin o metodă de plată activă.',
+                            'title' => 'Plăți',
+                        ],
+
+                        'shipping' => [
+                            'info' => 'Produsele expediate au nevoie de cel puțin o metodă de livrare activă.',
+                            'title' => 'Livrare',
+                        ],
+
+                        'store-address' => [
+                            'info' => 'Folosită pe facturi, pentru taxe și ridicare din magazin.',
+                            'title' => 'Adresa firmei',
+                        ],
+
+                        'meal-service' => [
+                            'info' => 'Au nevoie de ridicare sau de o zonă de livrare și de o metodă de plată care le acceptă.',
+                            'title' => 'Comenzi de mâncare',
+                        ],
+
                         'application-url' => [
                             'info' => 'APP_URL trebuie să corespundă adresei de la care este servit magazinul.',
                             'title' => 'Adresa magazinului',
@@ -5387,6 +5427,13 @@ return [
                         'order-note' => 'Notă pentru comandă',
                         'order-note-info' => 'Permite clienților să lase o notă pentru comanda lor la finalizarea comenzii, cum ar fi instrucțiuni de livrare. Nota apare pe comandă.',
                         'title' => 'Coș de cumpărături',
+                    ],
+
+                    'abandoned-cart' => [
+                        'active' => 'Trimite mementoul',
+                        'hours' => 'Ore fără activitate înainte de trimitere',
+                        'info' => 'Trimite clienților abonați un singur e-mail despre produsele rămase în coș.',
+                        'title' => 'Memento coș abandonat',
                     ],
 
                     'mini-cart' => [

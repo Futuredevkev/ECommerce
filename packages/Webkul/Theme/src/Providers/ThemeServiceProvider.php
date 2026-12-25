@@ -2,10 +2,12 @@
 
 namespace Webkul\Theme\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Core\Contracts\Channel;
+use Webkul\Theme\Console\Commands\PublishScheduledDesigns;
 use Webkul\Theme\Models\SectionProxy;
 use Webkul\Theme\Observers\SectionObserver;
 use Webkul\Theme\Repositories\SectionRepository;
@@ -42,6 +44,12 @@ class ThemeServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        $this->commands([PublishScheduledDesigns::class]);
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command(PublishScheduledDesigns::class)->everyMinute()->withoutOverlapping(10);
+        });
 
         SectionProxy::observe(SectionObserver::class);
 

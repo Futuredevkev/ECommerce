@@ -1416,6 +1416,12 @@ return [
                 'subject' => 'Maoni Mapya Yameongezwa',
             ],
 
+            'abandoned-cart' => [
+                'greeting' => 'Bidhaa hizi bado ziko kwenye kikapu chako:',
+                'subject' => 'Umeacha kitu kwenye kikapu chako',
+                'view-cart' => 'Tazama kikapu',
+            ],
+
             'subscribed' => [
                 'description' => 'Hongera na karibu kwenye jamii yetu ya jarida! Tunafuraha kukusikia na tutakuweka habari za karibuni, mitindo na ofa za kipekee.',
                 'greeting' => 'Karibu kwenye jarida letu!',

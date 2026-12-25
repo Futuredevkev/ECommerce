@@ -82,6 +82,22 @@ En **Diseño de páginas → Producto**, cada grupo de tipos con opciones admite
 
 En **Diseño de páginas → Mantenimiento**, ajustá el título, el estilo, una ilustración y los bloques de la página 503. El mensaje operativo se configura en **Ajustes → Canales**. El selector de vista previa muestra la página con estado 503 sin habilitar el mantenimiento. En **Diseño de páginas → Encabezado**, ajustá la superficie y los botones del aviso de cookies. Los textos y el comportamiento del consentimiento se administran en **Configurar → General → GDPR**.
 
+### Programar una campaña
+
+Con cambios sin publicar, abrí **Programar publicación** arriba de la lista de secciones y elegí cuándo se publica el borrador y, si querés, cuándo vuelve el diseño anterior. Las fechas usan la zona horaria del canal. Se publica el borrador como esté en ese momento. Publicar o restaurar a mano cancela la programación. Si al terminar la campaña hay otro borrador empezado, el diseño anterior vuelve recién cuando lo descartes. Hace falta que corra el programador de tareas (`php artisan schedule:run` cada minuto).
+
+### Antes de abrir
+
+**Configuración → Acerca de → Salud del sistema** muestra lo que falta: medios de pago, envíos, dirección del negocio, correo, contraseña inicial y, si vendés comida, modalidad de entrega y pago.
+
+### Recordar carritos abandonados
+
+En **Configuración → Ventas → Finalizar compra → Recordatorio de carrito abandonado**, activalo y elegí después de cuántas horas se envía. Llega una sola vez por carrito, solo a clientes registrados que aceptaron recibir correos de la tienda, e incluye el enlace para darse de baja. No se envía por carritos de más de una semana.
+
+### Guía de talles
+
+Creá un atributo de tipo **Archivo** en **Catálogo → Atributos**, por ejemplo «Guía de talles», marcalo como visible en la tienda y agregalo a la familia de ropa. En cada prenda subí el PDF o la imagen con las medidas, y aparece para descargar en la información adicional del producto.
+
 ## Activar retiro y delivery
 
 1. En **Configuración → Ventas → Métodos de envío → Pedidos de gastronomía**, elegí el canal y activá la función y las modalidades que ofrecés.
@@ -122,6 +138,7 @@ Stripe se ofrece para franjas que comienzan en más de 31 minutos. El pedido que
 6. Para tomar un pedido por teléfono, creá el pedido desde **Ventas → Pedidos** y agregá el plato: el panel te pide tamaño y extras.
 7. En **Ventas → Cocina** están todos los pedidos pendientes, por etapa y franja, con sus extras y la nota del cliente. Al entregar desde ahí se registra el envío y, si es efectivo contra entrega, la factura pagada. Una transferencia se factura a mano. Si ningún depósito cubre el pedido, el tablero avisa que hay que cargar el envío a mano.
 8. Al cancelar un pedido antes de la entrega o retiro se libera el cupo. El sistema repone los ingredientes si el pedido todavía está en estado recibido.
+9. En cada tarjeta de **Cocina**, **Imprimir comanda** abre el pedido en formato de ticket. **Reporte de comidas** muestra la demanda por horario y los platos y extras más pedidos entre dos fechas, sin contar los pedidos cancelados ni los que esperan pago.
 
 ### Importar platos
 

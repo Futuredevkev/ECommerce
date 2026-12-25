@@ -160,4 +160,12 @@ return [
     'alignment' => 'Alignement',
     'align-left' => 'Gauche',
     'align-right' => 'Droite',
+    'schedule' => 'Programmer la publication',
+    'schedule-publish' => 'Publier le brouillon le',
+    'schedule-restore' => 'Revenir au design précédent le',
+    'schedule-cancel' => 'Annuler la programmation',
+    'schedule-saved' => 'Publication programmée.',
+    'schedule-cancelled' => 'Programmation annulée.',
+    'schedule-invalid' => 'Choisissez une date future et ayez des modifications à publier.',
+    'schedule-help' => 'Les dates utilisent le fuseau horaire :timezone. Le brouillon est publié dans l\'état où il se trouve alors. Publier ou restaurer à la main annule la programmation.',
 ];
