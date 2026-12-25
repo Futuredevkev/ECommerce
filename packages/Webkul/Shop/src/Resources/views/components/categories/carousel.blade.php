@@ -42,7 +42,7 @@
                     :style="presentation.layout ? { '--catalog-desktop-columns': Number(presentation.desktop), '--catalog-mobile-columns': Number(presentation.mobile) } : null"
                 >
                     <div
-                        class="grid min-w-30 max-w-30 grid-cols-1 justify-items-center gap-4 font-medium max-md:min-w-20 max-md:max-w-20 max-md:gap-2.5 max-md:first:ml-4 max-sm:min-w-15 max-sm:max-w-15 max-sm:gap-1.5"
+                        class="grid min-w-30 max-w-30 grid-cols-1 justify-items-center gap-4 font-medium max-md:min-w-20 max-md:max-w-20 max-md:gap-2.5 max-md:first:ml-4 max-sm:gap-1.5"
                         v-for="category in categories"
                     >
                         <a
