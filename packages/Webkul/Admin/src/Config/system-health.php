@@ -3,6 +3,7 @@
 use Webkul\Admin\SystemHealth\Checks\ApplicationUrlCheck;
 use Webkul\Admin\SystemHealth\Checks\BroadcastingCheck;
 use Webkul\Admin\SystemHealth\Checks\DebugModeCheck;
+use Webkul\Admin\SystemHealth\Checks\DefaultPasswordCheck;
 use Webkul\Admin\SystemHealth\Checks\ExchangeRatesCheck;
 use Webkul\Admin\SystemHealth\Checks\FailedJobsCheck;
 use Webkul\Admin\SystemHealth\Checks\MailConfigurationCheck;
@@ -43,6 +44,7 @@ return [
         'system.scheduler_stopped' => SchedulerCheck::class,
         'system.mail_not_configured' => MailConfigurationCheck::class,
         'system.debug_mode_enabled' => DebugModeCheck::class,
+        'system.default_password_in_use' => DefaultPasswordCheck::class,
         'system.app_url_mismatch' => ApplicationUrlCheck::class,
         'system.search_unreachable' => SearchEngineCheck::class,
         'system.storage_unreachable' => RemoteStorageCheck::class,

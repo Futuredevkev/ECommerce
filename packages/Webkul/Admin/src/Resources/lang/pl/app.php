@@ -107,6 +107,11 @@ return [
                 'title' => 'Tryb debugowania jest włączony na produkcji',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'Domyślne konto administratora nadal ma hasło podane w dokumentacji instalatora. Zmień je teraz.',
+                'title' => 'Używane jest domyślne hasło administratora',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'Kursy nie zostały zaktualizowane zgodnie z harmonogramem. Sprawdź usługę kursów walut i jej klucz API.',
                 'title' => 'Kursy walut są nieaktualne',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Musi być wyłączony na produkcji, aby strony błędów niczego nie ujawniały.',
                             'title' => 'Tryb debugowania',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'Hasło administratora podane w dokumentacji instalatora trzeba zmienić w środowisku produkcyjnym.',
+                            'title' => 'Hasło administratora',
                         ],
 
                         'exchange-rates' => [

@@ -107,6 +107,11 @@ return [
                 'title' => 'Debugmodus staat aan in productie',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'Het standaardbeheerdersaccount heeft nog het wachtwoord dat het installatieprogramma documenteert. Wijzig het nu.',
+                'title' => 'Standaardbeheerderswachtwoord in gebruik',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'De koersen zijn niet volgens schema bijgewerkt. Controleer de wisselkoersdienst en de API-sleutel.',
                 'title' => 'Wisselkoersen zijn verouderd',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Moet uit staan in productie, zodat foutpagina\'s niets prijsgeven.',
                             'title' => 'Debugmodus',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'Het gedocumenteerde beheerderswachtwoord van het installatieprogramma moet in productie worden gewijzigd.',
+                            'title' => 'Beheerderswachtwoord',
                         ],
 
                         'exchange-rates' => [

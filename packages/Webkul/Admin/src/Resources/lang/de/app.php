@@ -107,6 +107,11 @@ return [
                 'title' => 'Debug-Modus ist in der Produktion aktiv',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'Das Standard-Administratorkonto verwendet noch das im Installer dokumentierte Passwort. Ändern Sie es jetzt.',
+                'title' => 'Standard-Administratorpasswort in Verwendung',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'Die Kurse wurden nicht planmäßig aktualisiert. Prüfen Sie den Wechselkursdienst und dessen API-Schlüssel.',
                 'title' => 'Wechselkurse sind veraltet',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Muss in der Produktion aus sein, damit Fehlerseiten nichts preisgeben.',
                             'title' => 'Debug-Modus',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'Das im Installer dokumentierte Administratorpasswort muss in der Produktion geändert werden.',
+                            'title' => 'Administratorpasswort',
                         ],
 
                         'exchange-rates' => [

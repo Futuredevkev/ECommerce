@@ -107,6 +107,11 @@ return [
                 'title' => 'Debug mode is on in production',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'The default admin account still has the password the installer documents. Change it now.',
+                'title' => 'Default admin password in use',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'Rates have not updated on schedule. Check the exchange rate service and its API key.',
                 'title' => 'Exchange rates are out of date',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Must be off in production so error pages reveal nothing.',
                             'title' => 'Debug mode',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'The installer\'s documented admin password must be changed in production.',
+                            'title' => 'Admin password',
                         ],
 
                         'exchange-rates' => [

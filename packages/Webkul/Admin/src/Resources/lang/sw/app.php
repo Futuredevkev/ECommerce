@@ -107,6 +107,11 @@ return [
                 'title' => 'Hali ya utatuzi imewashwa kwenye mazingira ya uzalishaji',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'Akaunti chaguo-msingi ya msimamizi bado ina nenosiri lililoandikwa na kisakinishi. Libadilishe sasa.',
+                'title' => 'Nenosiri chaguo-msingi la msimamizi linatumika',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'Viwango havijasasishwa kulingana na ratiba. Angalia huduma ya viwango vya ubadilishaji na ufunguo wake wa API.',
                 'title' => 'Viwango vya ubadilishaji vimepitwa na wakati',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Lazima izimwe kwenye uzalishaji ili kurasa za hitilafu zisifichue chochote.',
                             'title' => 'Hali ya utatuzi',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'Nenosiri la msimamizi lililoandikwa na kisakinishi lazima libadilishwe katika mazingira halisi.',
+                            'title' => 'Nenosiri la msimamizi',
                         ],
 
                         'exchange-rates' => [

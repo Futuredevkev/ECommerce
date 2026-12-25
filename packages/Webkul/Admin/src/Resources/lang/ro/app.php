@@ -107,6 +107,11 @@ return [
                 'title' => 'Modul de depanare este activ în producție',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'Contul de administrator implicit are încă parola documentată de programul de instalare. Schimbați-o acum.',
+                'title' => 'Parola implicită de administrator este în uz',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'Cursurile nu s-au actualizat conform programului. Verificați serviciul de curs valutar și cheia API.',
                 'title' => 'Cursurile de schimb nu sunt actualizate',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Trebuie să fie oprit în producție, pentru ca paginile de eroare să nu dezvăluie nimic.',
                             'title' => 'Mod de depanare',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'Parola de administrator documentată de programul de instalare trebuie schimbată în producție.',
+                            'title' => 'Parola de administrator',
                         ],
 
                         'exchange-rates' => [

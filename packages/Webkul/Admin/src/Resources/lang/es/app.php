@@ -107,6 +107,11 @@ return [
                 'title' => 'El modo de depuración está activo en producción',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'La cuenta de administrador predeterminada conserva la contraseña que documenta el instalador. Cámbiela ahora.',
+                'title' => 'Contraseña de administrador predeterminada en uso',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'Los tipos no se han actualizado según lo programado. Revise el servicio de tipos de cambio y su clave API.',
                 'title' => 'Los tipos de cambio están desactualizados',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Debe estar desactivado en producción para que las páginas de error no revelen nada.',
                             'title' => 'Modo de depuración',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'La contraseña de administrador documentada por el instalador debe cambiarse en producción.',
+                            'title' => 'Contraseña de administrador',
                         ],
 
                         'exchange-rates' => [

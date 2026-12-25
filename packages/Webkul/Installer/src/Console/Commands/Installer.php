@@ -134,6 +134,8 @@ class Installer extends Command
                 DatabaseManager::DEFAULT_ADMIN_EMAIL,
                 DatabaseManager::DEFAULT_ADMIN_PASSWORD
             );
+
+            $this->components->warn('This admin password is publicly documented. Change it before the store is reachable by anyone else.');
         }
 
         $this->warn('Step: Clearing cached bootstrap files...');

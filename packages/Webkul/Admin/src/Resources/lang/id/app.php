@@ -107,6 +107,11 @@ return [
                 'title' => 'Mode debug aktif di produksi',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'Akun admin bawaan masih memakai kata sandi yang didokumentasikan penginstal. Ubah sekarang.',
+                'title' => 'Kata sandi admin bawaan masih digunakan',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'Nilai tukar tidak diperbarui sesuai jadwal. Periksa layanan nilai tukar dan kunci API-nya.',
                 'title' => 'Nilai tukar sudah usang',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Harus mati di produksi agar halaman error tidak mengungkap apa pun.',
                             'title' => 'Mode debug',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'Kata sandi admin yang didokumentasikan penginstal harus diubah di produksi.',
+                            'title' => 'Kata sandi admin',
                         ],
 
                         'exchange-rates' => [

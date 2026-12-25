@@ -107,6 +107,11 @@ return [
                 'title' => 'O modo de depuração está ativo em produção',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'A conta de administrador padrão ainda usa a senha documentada pelo instalador. Altere-a agora.',
+                'title' => 'Senha padrão de administrador em uso',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'As taxas não foram atualizadas conforme o agendamento. Verifique o serviço de câmbio e sua chave de API.',
                 'title' => 'As taxas de câmbio estão desatualizadas',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Deve estar desligado em produção para que as páginas de erro não revelem nada.',
                             'title' => 'Modo de depuração',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'A senha de administrador documentada pelo instalador deve ser alterada em produção.',
+                            'title' => 'Senha de administrador',
                         ],
 
                         'exchange-rates' => [

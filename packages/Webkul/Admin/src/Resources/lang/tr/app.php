@@ -107,6 +107,11 @@ return [
                 'title' => 'Üretim ortamında hata ayıklama modu açık',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'Varsayılan yönetici hesabı hâlâ yükleyicinin belgelediği parolayı kullanıyor. Şimdi değiştirin.',
+                'title' => 'Varsayılan yönetici parolası kullanılıyor',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'Kurlar zamanında güncellenmedi. Döviz kuru hizmetini ve API anahtarını kontrol edin.',
                 'title' => 'Döviz kurları güncel değil',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Hata sayfalarının hiçbir şey açığa çıkarmaması için üretimde kapalı olmalıdır.',
                             'title' => 'Hata ayıklama modu',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'Yükleyicinin belgelediği yönetici parolası canlı ortamda değiştirilmelidir.',
+                            'title' => 'Yönetici parolası',
                         ],
 
                         'exchange-rates' => [

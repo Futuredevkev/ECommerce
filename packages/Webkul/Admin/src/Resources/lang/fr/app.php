@@ -107,6 +107,11 @@ return [
                 'title' => 'Le mode débogage est activé en production',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'Le compte administrateur par défaut utilise encore le mot de passe documenté par l\'installateur. Changez-le maintenant.',
+                'title' => 'Mot de passe administrateur par défaut utilisé',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'Les taux n\'ont pas été mis à jour comme prévu. Vérifiez le service de taux de change et sa clé API.',
                 'title' => 'Les taux de change ne sont plus à jour',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Doit être désactivé en production pour que les pages d\'erreur ne révèlent rien.',
                             'title' => 'Mode débogage',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'Le mot de passe administrateur documenté par l\'installateur doit être changé en production.',
+                            'title' => 'Mot de passe administrateur',
                         ],
 
                         'exchange-rates' => [

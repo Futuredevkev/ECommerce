@@ -107,6 +107,11 @@ return [
                 'title' => 'La modalità debug è attiva in produzione',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'L\'account amministratore predefinito ha ancora la password documentata dal programma di installazione. Cambiala ora.',
+                'title' => 'Password amministratore predefinita in uso',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'I tassi non sono stati aggiornati come pianificato. Controlla il servizio dei tassi di cambio e la sua chiave API.',
                 'title' => 'I tassi di cambio non sono aggiornati',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Deve essere disattivata in produzione affinché le pagine di errore non rivelino nulla.',
                             'title' => 'Modalità debug',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'La password amministratore documentata dal programma di installazione va cambiata in produzione.',
+                            'title' => 'Password amministratore',
                         ],
 
                         'exchange-rates' => [

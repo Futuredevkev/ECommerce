@@ -107,6 +107,11 @@ return [
                 'title' => 'El mode de depuració està activat a producció',
             ],
 
+            'default-password-in-use' => [
+                'message' => 'El compte d\'administrador predeterminat encara té la contrasenya que documenta l\'instal·lador. Canvieu-la ara.',
+                'title' => 'Contrasenya d\'administrador predeterminada en ús',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => 'Els tipus no s\'han actualitzat segons la planificació. Comproveu el servei de tipus de canvi i la seva clau API.',
                 'title' => 'Els tipus de canvi no estan actualitzats',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => 'Ha d\'estar desactivat a producció perquè les pàgines d\'error no revelin res.',
                             'title' => 'Mode de depuració',
+                        ],
+
+                        'default-password' => [
+                            'info' => 'La contrasenya d\'administrador documentada per l\'instal·lador s\'ha de canviar en producció.',
+                            'title' => 'Contrasenya d\'administrador',
                         ],
 
                         'exchange-rates' => [

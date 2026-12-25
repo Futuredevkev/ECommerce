@@ -5,6 +5,7 @@ use Webkul\Admin\Notifications\Types\AppUrlMismatch;
 use Webkul\Admin\Notifications\Types\BroadcastUnreachable;
 use Webkul\Admin\Notifications\Types\CustomerRegistered;
 use Webkul\Admin\Notifications\Types\DebugModeEnabled;
+use Webkul\Admin\Notifications\Types\DefaultPasswordInUse;
 use Webkul\Admin\Notifications\Types\ExchangeRatesStale;
 use Webkul\Admin\Notifications\Types\FailedJobs;
 use Webkul\Admin\Notifications\Types\GDPRRequested;
@@ -136,6 +137,13 @@ return [
         'audience' => AdminNotifications::AUDIENCE,
         'group' => 'system',
         'class' => DebugModeEnabled::class,
+        'permission' => 'configuration',
+    ],
+
+    'system.default_password_in_use' => [
+        'audience' => AdminNotifications::AUDIENCE,
+        'group' => 'system',
+        'class' => DefaultPasswordInUse::class,
         'permission' => 'configuration',
     ],
 

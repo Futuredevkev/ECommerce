@@ -6,6 +6,7 @@ use Illuminate\Queue\Events\JobPopping;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Webkul\Admin\SystemHealth\Checks\ExchangeRatesCheck;
@@ -21,6 +22,7 @@ use Webkul\Notification\Models\Notification;
 use Webkul\Notification\TypeRegistry;
 use Webkul\Product\Enums\SearchEngineStatusEnum;
 use Webkul\Product\Services\Search\SearchEngineAvailability;
+use Webkul\User\Models\Admin;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\travel;
@@ -260,6 +262,26 @@ it('should report debug mode only on a production store', function (string $envi
 })->with([
     'production' => ['production', 1],
     'local' => ['local', 0],
+]);
+
+// ============================================================================
+// Default Password
+// ============================================================================
+
+it('should report the documented admin password only on a production store that still uses it', function (string $environment, string $password, int $expected) {
+    Admin::query()->where('email', 'admin@example.com')->delete();
+
+    Admin::factory()->create(['email' => 'admin@example.com', 'password' => Hash::make($password), 'status' => 1]);
+
+    app()->detectEnvironment(fn () => $environment);
+
+    app(SystemHealth::class)->inspect();
+
+    expect(systemProblems('system.default_password_in_use'))->toHaveCount($expected);
+})->with([
+    'production with it' => ['production', 'admin123', 1],
+    'production without it' => ['production', 'changed-password', 0],
+    'local with it' => ['local', 'admin123', 0],
 ]);
 
 // ============================================================================

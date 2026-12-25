@@ -107,6 +107,11 @@ return [
                 'title' => '生产环境已开启调试模式',
             ],
 
+            'default-password-in-use' => [
+                'message' => '默认管理员账户仍在使用安装程序文档中的密码。请立即更改。',
+                'title' => '正在使用默认管理员密码',
+            ],
+
             'exchange-rates-stale' => [
                 'message' => '汇率未按计划更新。请检查汇率服务及其 API 密钥。',
                 'title' => '汇率已过期',
@@ -4677,6 +4682,11 @@ return [
                         'debug-mode' => [
                             'info' => '生产环境中必须关闭，以免错误页面泄露信息。',
                             'title' => '调试模式',
+                        ],
+
+                        'default-password' => [
+                            'info' => '在生产环境中必须更改安装程序文档中的管理员密码。',
+                            'title' => '管理员密码',
                         ],
 
                         'exchange-rates' => [
