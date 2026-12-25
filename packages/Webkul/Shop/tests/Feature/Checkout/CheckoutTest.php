@@ -3,6 +3,7 @@
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Hash;
+use Webkul\Checkout\Facades\Cart as CartFacade;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartAddress;
 use Webkul\Customer\Models\Customer;
@@ -684,4 +685,34 @@ it('should still place an order for a signed in customer while guest checkout is
     ])->assertOk();
 
     $this->assertOrderPlaced(postJson(route('shop.checkout.onepage.orders.store')));
+});
+
+// ============================================================================
+// Repeated Submissions
+// ============================================================================
+
+it('should place one order when the same cart is submitted again before the first answer arrives', function () {
+    $this->loginAsCustomer();
+
+    $this->addProductToCart($this->createSimpleProduct()->id);
+
+    postJson(route('shop.checkout.onepage.addresses.store'), [
+        'billing' => $this->storefrontAddress(['use_for_shipping' => true]),
+    ])->assertOk();
+
+    postJson(route('shop.checkout.onepage.shipping_methods.store'), ['shipping_method' => 'flatrate_flatrate'])->assertOk();
+
+    postJson(route('shop.checkout.onepage.payment_methods.store'), ['payment' => ['method' => 'cashondelivery']])->assertOk();
+
+    $submitted = CartFacade::getCart();
+
+    postJson(route('shop.checkout.onepage.orders.store'))->assertOk();
+
+    CartFacade::setCart($submitted);
+
+    postJson(route('shop.checkout.onepage.orders.store'))
+        ->assertOk()
+        ->assertJsonPath('data.redirect_url', route('shop.checkout.onepage.success'));
+
+    expect(Order::query()->where('cart_id', $submitted->id)->count())->toBe(1);
 });

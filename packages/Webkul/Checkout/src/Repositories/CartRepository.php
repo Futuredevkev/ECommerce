@@ -33,6 +33,14 @@ class CartRepository extends Repository
     }
 
     /**
+     * Whether the saved cart can still be ordered, read past any copy of it already in memory.
+     */
+    public function isOpen(int $id): bool
+    {
+        return $this->model->newQuery()->whereKey($id)->where('is_active', true)->exists();
+    }
+
+    /**
      * Restore a carrier's quoted price before the promotion engine applies discounts.
      */
     public function updateShippingQuote(Cart $cart, float $basePrice, float $price): void

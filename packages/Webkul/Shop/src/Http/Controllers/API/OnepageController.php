@@ -2,14 +2,18 @@
 
 namespace Webkul\Shop\Http\Controllers\API;
 
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Checkout\Cart as BaseCart;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Payment\Facades\Payment;
+use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Exceptions\OrderValidationException;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Transformers\OrderResource;
@@ -26,7 +30,8 @@ class OnepageController extends APIController
      */
     public function __construct(
         protected OrderRepository $orderRepository,
-        protected CustomerRepository $customerRepository
+        protected CustomerRepository $customerRepository,
+        protected CartRepository $cartRepository
     ) {}
 
     /**
@@ -167,7 +172,7 @@ class OnepageController extends APIController
     }
 
     /**
-     * Store order.
+     * Store the order once per cart, however many times the shopper submits it.
      */
     public function storeOrder()
     {
@@ -182,65 +187,13 @@ class OnepageController extends APIController
             return $this->redirectToSignIn();
         }
 
-        Cart::collectTotals();
-
         try {
-            $this->validateOrder();
-        } catch (\Exception $e) {
+            return Cache::lock('checkout.order.'.Cart::getCart()->id, 60)->block(15, fn () => $this->placeOrder());
+        } catch (LockTimeoutException) {
             return response()->json([
-                'message' => $e->getMessage(),
-            ], 500);
-        }
-
-        $cart = Cart::getCart();
-
-        if (
-            $cart->is_buy_now
-            && ($order = $this->orderRepository->findPlacedCartOrder($cart->id))
-        ) {
-            session()->put('order_id', $order->id);
-
-            return new JsonResource([
-                'redirect' => true,
-                'redirect_url' => route('shop.checkout.onepage.success'),
-            ]);
-        }
-
-        if ($redirectUrl = Payment::getRedirectUrl($cart)) {
-            return new JsonResource([
-                'redirect' => true,
-                'redirect_url' => $this->withBuyNow($redirectUrl, $cart),
-            ]);
-        }
-
-        $data = (new OrderResource($cart))->jsonSerialize();
-
-        try {
-            $order = $this->orderRepository->create($data);
-        } catch (OrderValidationException $e) {
-            return response()->json([
-                'message' => $e->getMessage(),
-                'shipping' => Shipping::collectRates() ?: ['shippingMethods' => []],
+                'message' => trans('shop::app.search.images.index.something-went-wrong'),
             ], 409);
-        } catch (CouponUsageLimitExceededException $e) {
-            cart()->removeCouponCode();
-
-            Cart::collectTotals();
-
-            return new JsonResource([
-                'redirect' => false,
-                'message' => trans('shop::app.checkout.coupon.usage-limit-exceeded'),
-            ]);
         }
-
-        Cart::deActivateCart();
-
-        session()->put('order_id', $order->id);
-
-        return new JsonResource([
-            'redirect' => true,
-            'redirect_url' => route('shop.checkout.onepage.success'),
-        ]);
     }
 
     /**
@@ -301,6 +254,83 @@ class OnepageController extends APIController
         if (! $this->isPaymentMethodAvailable($cart->payment->method)) {
             throw new \Exception(trans('shop::app.checkout.cart.specify-payment-method'));
         }
+    }
+
+    /**
+     * Place the order the cart asks for, or lead to the one an earlier submission of it already placed.
+     */
+    protected function placeOrder(): JsonResource|JsonResponse
+    {
+        $cart = Cart::getCart();
+
+        if (! $this->cartRepository->isOpen($cart->id)) {
+            if ($order = $this->orderRepository->findPlacedCartOrder($cart->id)) {
+                return $this->redirectToSuccess($order);
+            }
+
+            if (! $cart->is_buy_now) {
+                return new JsonResource([
+                    'redirect' => true,
+                    'redirect_url' => route('shop.checkout.cart.index'),
+                ]);
+            }
+        }
+
+        Cart::collectTotals();
+
+        try {
+            $this->validateOrder();
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+
+        $cart = Cart::getCart();
+
+        if ($redirectUrl = Payment::getRedirectUrl($cart)) {
+            return new JsonResource([
+                'redirect' => true,
+                'redirect_url' => $this->withBuyNow($redirectUrl, $cart),
+            ]);
+        }
+
+        $data = (new OrderResource($cart))->jsonSerialize();
+
+        try {
+            $order = $this->orderRepository->create($data);
+        } catch (OrderValidationException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'shipping' => Shipping::collectRates() ?: ['shippingMethods' => []],
+            ], 409);
+        } catch (CouponUsageLimitExceededException $e) {
+            cart()->removeCouponCode();
+
+            Cart::collectTotals();
+
+            return new JsonResource([
+                'redirect' => false,
+                'message' => trans('shop::app.checkout.coupon.usage-limit-exceeded'),
+            ]);
+        }
+
+        Cart::deActivateCart();
+
+        return $this->redirectToSuccess($order);
+    }
+
+    /**
+     * Show the shopper the order that was placed.
+     */
+    protected function redirectToSuccess(OrderContract $order): JsonResource
+    {
+        session()->put('order_id', $order->id);
+
+        return new JsonResource([
+            'redirect' => true,
+            'redirect_url' => route('shop.checkout.onepage.success'),
+        ]);
     }
 
     /**
