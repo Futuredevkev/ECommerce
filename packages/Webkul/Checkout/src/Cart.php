@@ -380,7 +380,8 @@ class Cart
     }
 
     /**
-     * Add items in a cart with some cart and item details.
+     * Add a product to the cart. A refused product removes only a cart opened for it, never one the
+     * shopper or the panel already had.
      */
     public function addProduct(ProductContract $product, array $data): Contracts\Cart
     {
@@ -390,7 +391,9 @@ class Cart
 
         Event::dispatch('checkout.cart.add.before', $product->id);
 
-        if (! $this->cart) {
+        $isNewCart = ! $this->cart;
+
+        if ($isNewCart) {
             $this->createCart([]);
         }
 
@@ -399,9 +402,9 @@ class Cart
         ]));
 
         if (is_string($cartProducts)) {
-            if (! $this->cart->all_items->count()) {
+            if ($isNewCart) {
                 $this->removeCart($this->cart);
-            } else {
+            } elseif ($this->cart->all_items->count()) {
                 $this->collectTotals();
             }
 
