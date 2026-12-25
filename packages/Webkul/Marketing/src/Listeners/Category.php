@@ -9,13 +9,6 @@ use Webkul\Marketing\Repositories\URLRewriteRepository;
 class Category
 {
     /**
-     * Permanent redirect code
-     *
-     * @var int
-     */
-    const PERMANENT_REDIRECT_CODE = 301;
-
-    /**
      * Create a new listener instance.
      *
      * @return void
@@ -74,39 +67,14 @@ class Category
 
         $currentURLKey = request()->input($locale.'.slug');
 
-        if ($translations['slug'] === $currentURLKey) {
+        if (
+            ! $currentURLKey
+            || $translations['slug'] === $currentURLKey
+        ) {
             return;
         }
 
-        /**
-         * Delete category and product url rewrites
-         * if already exists for the request path
-         */
-        $urlRewrites = $this->urlRewriteRepository->findWhere([
-            ['entity_type', 'IN', ['category', 'product']],
-            'target_path' => $translations['slug'],
-            'locale' => $locale,
-        ]);
-
-        foreach ($urlRewrites as $urlRewrite) {
-            Event::dispatch('marketing.search_seo.url_rewrites.delete.before', $urlRewrite->id);
-
-            $this->urlRewriteRepository->delete($urlRewrite->id);
-
-            Event::dispatch('marketing.search_seo.url_rewrites.delete.after', $urlRewrite->id);
-        }
-
-        Event::dispatch('marketing.search_seo.url_rewrites.create.before');
-
-        $urlRewrite = $this->urlRewriteRepository->create([
-            'entity_type' => 'category',
-            'request_path' => $translations['slug'],
-            'target_path' => $currentURLKey,
-            'locale' => $locale,
-            'redirect_type' => self::PERMANENT_REDIRECT_CODE,
-        ]);
-
-        Event::dispatch('marketing.search_seo.url_rewrites.create.after', $urlRewrite);
+        $this->urlRewriteRepository->moveAddress('category', $translations['slug'], $currentURLKey, $locale);
     }
 
     /**

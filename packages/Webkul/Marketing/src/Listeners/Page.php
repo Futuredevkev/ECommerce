@@ -9,13 +9,6 @@ use Webkul\Marketing\Repositories\URLRewriteRepository;
 class Page
 {
     /**
-     * Permanent redirect code
-     *
-     * @var int
-     */
-    const PERMANENT_REDIRECT_CODE = 301;
-
-    /**
      * Create a new listener instance.
      *
      * @return void
@@ -74,30 +67,14 @@ class Page
 
         $currentURLKey = request()->input($locale.'.url_key');
 
-        if ($translations['url_key'] === $currentURLKey) {
+        if (
+            ! $currentURLKey
+            || $translations['url_key'] === $currentURLKey
+        ) {
             return;
         }
 
-        /**
-         * Delete if url rewrite already exists for target path
-         */
-        $this->urlRewriteRepository->deleteWhere([
-            'entity_type' => 'cms_page',
-            'target_path' => $translations['url_key'],
-            'locale' => $locale,
-        ]);
-
-        Event::dispatch('marketing.search_seo.url_rewrites.create.before');
-
-        $urlRewrite = $this->urlRewriteRepository->create([
-            'entity_type' => 'cms_page',
-            'request_path' => $translations['url_key'],
-            'target_path' => $currentURLKey,
-            'locale' => $locale,
-            'redirect_type' => self::PERMANENT_REDIRECT_CODE,
-        ]);
-
-        Event::dispatch('marketing.search_seo.url_rewrites.create.after', $urlRewrite);
+        $this->urlRewriteRepository->moveAddress('cms_page', $translations['url_key'], $currentURLKey, $locale);
     }
 
     /**
