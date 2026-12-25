@@ -168,6 +168,19 @@ class Core
     }
 
     /**
+     * The address of a route on a host the store is known by, for links that carry a secret in an email.
+     * A host the request merely claims is replaced with the current channel's own address.
+     */
+    public function getTrustedRoute(string $name, mixed $parameters = []): string
+    {
+        $address = $this->isKnownHost(request()->getHost())
+            ? request()->root()
+            : $this->getStoreAddress();
+
+        return rtrim($address, '/').'/'.ltrim(route($name, $parameters, false), '/');
+    }
+
+    /**
      * Returns current channel code.
      */
     public function getCurrentChannelCode(): ?string
@@ -1021,5 +1034,36 @@ class Core
         }
 
         return $rules;
+    }
+
+    /**
+     * Whether the host is the application's own or serves one of the channels.
+     */
+    protected function isKnownHost(string $host): bool
+    {
+        return $this->getAllChannels()
+            ->pluck('hostname')
+            ->push(config('app.url'))
+            ->filter()
+            ->map(fn (string $address) => parse_url($this->withScheme($address), PHP_URL_HOST))
+            ->contains(fn (?string $known) => strcasecmp((string) $known, $host) === 0);
+    }
+
+    /**
+     * The configured address of the current channel, or the application's when the channel has none.
+     */
+    protected function getStoreAddress(): string
+    {
+        return $this->withScheme($this->getCurrentChannel()?->hostname ?: config('app.url'));
+    }
+
+    /**
+     * Complete an address saved without its scheme with the one the application is configured with.
+     */
+    protected function withScheme(string $address): string
+    {
+        return preg_match('#^https?://#i', $address)
+            ? $address
+            : (parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'https').'://'.$address;
     }
 }

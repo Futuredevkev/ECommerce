@@ -101,3 +101,22 @@ it('should not show the admin what the mail server said when it cannot be reache
         ->not->toContain('2525')
         ->not->toContain('127.0.0.1');
 });
+
+// ============================================================================
+// A Host The Request Only Claims
+// ============================================================================
+
+it('should send the reset link on the store address when the request claims another host', function () {
+    Notification::fake();
+
+    $admin = Admin::factory()->create();
+
+    post(route('admin.forget_password.store'), ['email' => $admin->email], ['X-Forwarded-Host' => 'evil.example']);
+
+    Notification::assertSentTo($admin, ResetPasswordNotification::class, function ($notification) use ($admin) {
+        $mail = (string) $notification->toMail($admin)->render();
+
+        return str_contains($mail, '/reset-password/'.$notification->token)
+            && ! preg_match('#evil\.example/[^"]*reset-password#', $mail);
+    });
+});

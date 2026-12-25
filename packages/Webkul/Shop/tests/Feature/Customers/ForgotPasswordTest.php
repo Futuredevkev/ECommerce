@@ -1,8 +1,10 @@
 <?php
 
 use Illuminate\Contracts\Auth\PasswordBroker;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Webkul\Customer\Models\Customer;
+use Webkul\Shop\Mail\Customer\ResetPasswordNotification;
 
 use function Pest\Laravel\post;
 
@@ -35,4 +37,23 @@ it('should not show the visitor what the mail server said when it cannot be reac
         ->toBe(trans('shop::app.customers.forgot-password.reset-link-failed'))
         ->not->toContain('2525')
         ->not->toContain('127.0.0.1');
+});
+
+// ============================================================================
+// A Host The Request Only Claims
+// ============================================================================
+
+it('should send the reset link on the store address when the request claims another host', function () {
+    Notification::fake();
+
+    $customer = Customer::factory()->create(['channel_id' => core()->getCurrentChannel()->id]);
+
+    post(route('shop.customers.forgot_password.store'), ['email' => $customer->email], ['X-Forwarded-Host' => 'evil.example']);
+
+    Notification::assertSentTo($customer, ResetPasswordNotification::class, function ($notification) use ($customer) {
+        $mail = (string) $notification->toMail($customer)->render();
+
+        return str_contains($mail, '/customer/reset-password/'.$notification->token)
+            && ! str_contains($mail, 'evil.example/customer/reset-password');
+    });
 });

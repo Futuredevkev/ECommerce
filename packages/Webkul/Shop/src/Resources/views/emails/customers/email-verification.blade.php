@@ -15,7 +15,7 @@
 
     <div style="display: flex;margin-bottom: 95px">
         <a
-            href="{{ route('shop.customers.verify', $customer->token) }}"
+            href="{{ core()->getTrustedRoute('shop.customers.verify', $customer->token) }}"
             style="padding: 16px 45px;justify-content: center;align-items: center;gap: 10px;border-radius: 2px;background: #060C3B;color: #FFFFFF;text-decoration: none;text-transform: uppercase;font-weight: 700;"
         >
             @lang('shop::app.emails.customers.verification.verify-email')

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Webkul\Core\Core;
@@ -282,4 +283,34 @@ it('should fall back to the base currency of the channel when the current curren
 
 it('should report the largest upload PHP accepts in kilobytes', function () {
     expect(core()->getMaxUploadSize())->toBe((int) floor(UploadedFile::getMaxFilesize() / 1024));
+});
+
+// ============================================================================
+// Trusted Routes
+// ============================================================================
+
+it('should keep a link on the host the store was reached at when the store knows it', function (string $hostname) {
+    Channel::factory()->create(['hostname' => $hostname]);
+
+    app()->instance('request', $request = Request::create('https://known.test/anything'));
+
+    app('url')->setRequest($request);
+
+    expect(core()->getTrustedRoute('shop.customers.reset_password.create', 'secret'))
+        ->toBe('https://known.test/customer/reset-password/secret');
+})->with(['with a scheme' => 'https://known.test', 'without a scheme' => 'known.test']);
+
+it('should replace a host the store does not know with its own address', function () {
+    $channel = Channel::query()->first();
+
+    $channel->update(['hostname' => 'https://store.test/']);
+
+    app()->instance('request', $request = Request::create('https://evil.test/anything'));
+
+    app('url')->setRequest($request);
+
+    core()->setCurrentChannel($channel);
+
+    expect(core()->getTrustedRoute('shop.customers.reset_password.create', 'secret'))
+        ->toBe('https://store.test/customer/reset-password/secret');
 });

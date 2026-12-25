@@ -46,7 +46,7 @@
                         'padding: 16px' => $background !== null,
                     ])
                 >
-                    <a href="{{ route('shop.home.index') }}">
+                    <a href="{{ core()->getTrustedRoute('shop.home.index') }}">
                         @if ($logo = $channel->logo_url ?: ($options['mail_brand'] === '1' ? bagisto_theme_storage()->url($options['logo'] ?? null) : null))
                             <img
                                 src="{{ url($logo) }}"
