@@ -14,6 +14,7 @@ use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Payment\Facades\Payment;
 use Webkul\Sales\Contracts\Order as OrderContract;
+use Webkul\Sales\Exceptions\InsufficientInventoryException;
 use Webkul\Sales\Exceptions\OrderValidationException;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Transformers\OrderResource;
@@ -283,7 +284,7 @@ class OnepageController extends APIController
         } catch (\Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
-            ], 500);
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $cart = Cart::getCart();
@@ -304,6 +305,10 @@ class OnepageController extends APIController
                 'message' => $e->getMessage(),
                 'shipping' => Shipping::collectRates() ?: ['shippingMethods' => []],
             ], 409);
+        } catch (InsufficientInventoryException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], Response::HTTP_CONFLICT);
         } catch (CouponUsageLimitExceededException $e) {
             cart()->removeCouponCode();
 

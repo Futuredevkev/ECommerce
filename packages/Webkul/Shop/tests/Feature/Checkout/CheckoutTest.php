@@ -1,13 +1,16 @@
 <?php
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Hash;
 use Webkul\Checkout\Facades\Cart as CartFacade;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartAddress;
 use Webkul\Customer\Models\Customer;
+use Webkul\Payment\Facades\Payment;
 use Webkul\Product\Models\ProductOrderedInventory;
+use Webkul\Sales\Exceptions\InsufficientInventoryException;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderItem;
 
@@ -491,7 +494,7 @@ it('should refuse to place the order when the customer account is suspended', fu
     $this->prepareCartForCheckout($product->id);
 
     postJson(route('shop.checkout.onepage.orders.store'))
-        ->assertServerError()
+        ->assertUnprocessable()
         ->assertJsonPath('message', trans('shop::app.checkout.cart.suspended-account-message'));
 
     $this->assertDatabaseMissing('orders', ['customer_email' => auth()->guard('customer')->user()->email]);
@@ -515,6 +518,24 @@ it('should refuse to place the order below the minimum order amount', function (
     $this->assertDatabaseMissing('orders', ['customer_email' => $address['email']]);
 });
 
+it('answers a conflict when the last unit is sold while the order is being placed', function () {
+    $product = $this->createSimpleProduct();
+
+    $this->prepareCartForCheckout($product->id);
+
+    Event::listen('checkout.order.save.before', fn () => throw new InsufficientInventoryException(trans('shop::app.checkout.cart.inventory-warning')));
+
+    postJson(route('shop.checkout.onepage.orders.store'))
+        ->assertConflict()
+        ->assertJsonPath('message', trans('shop::app.checkout.cart.inventory-warning'));
+});
+
+it('offers no external gateway until the merchant sets one up', function () {
+    $this->prepareCartForCheckout($this->createSimpleProduct()->id);
+
+    expect(array_column(Payment::getPaymentMethods(), 'method'))->toBe(['cashondelivery', 'moneytransfer']);
+});
+
 it('should refuse to place the order before a payment method is chosen', function () {
     $product = $this->createSimpleProduct();
 
@@ -529,7 +550,7 @@ it('should refuse to place the order before a payment method is chosen', functio
     postJson(route('shop.checkout.onepage.shipping_methods.store'), ['shipping_method' => 'free_free']);
 
     postJson(route('shop.checkout.onepage.orders.store'))
-        ->assertServerError()
+        ->assertUnprocessable()
         ->assertJsonPath('message', trans('shop::app.checkout.cart.specify-payment-method'));
 
     $this->assertDatabaseMissing('orders', ['customer_email' => $address['email']]);
