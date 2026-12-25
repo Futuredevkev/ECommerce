@@ -57,7 +57,11 @@ class SubscriptionController extends Controller
      */
     public function destroy($token)
     {
-        $this->subscriptionRepository->deleteWhere(['token' => $token]);
+        $subscription = $this->subscriptionRepository->findOneByField('token', $token);
+
+        $subscription?->customer?->update(['subscribed_to_news_letter' => 0]);
+
+        $subscription?->delete();
 
         session()->flash('success', trans('shop::app.subscription.unsubscribe-success'));
 

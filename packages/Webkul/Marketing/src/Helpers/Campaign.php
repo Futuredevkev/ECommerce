@@ -3,6 +3,7 @@
 namespace Webkul\Marketing\Helpers;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Mail;
 use Webkul\Core\Models\SubscribersList;
 use Webkul\Marketing\Mail\NewsletterMail;
@@ -33,6 +34,9 @@ class Campaign
             ->select('marketing_campaigns.*')
             ->where('marketing_campaigns.status', 1)
             ->where('marketing_templates.status', 'active')
+            ->whereNotNull('marketing_events.id')
+            ->whereNotNull('marketing_campaigns.customer_group_id')
+            ->whereNotNull('marketing_campaigns.channel_id')
             ->where(function ($query) {
                 $query->where('marketing_events.date', Carbon::now()->format('Y-m-d'))
                     ->orWhereNull('marketing_events.date');
@@ -61,9 +65,11 @@ class Campaign
     public function getEmailAddresses($campaign)
     {
         if ($campaign->customer_group->code === 'guest') {
-            $customerGroupEmails = SubscribersList::whereNull('customer_id');
+            $customerGroupEmails = SubscribersList::whereNull('customer_id')
+                ->where('is_subscribed', 1)
+                ->where('channel_id', $campaign->channel_id);
         } else {
-            $customerGroupEmails = $campaign->customer_group->customers()->where('subscribed_to_news_letter', 1);
+            $customerGroupEmails = $this->subscribedCustomers($campaign);
         }
 
         return array_unique($customerGroupEmails->pluck('email')->toArray());
@@ -77,11 +83,23 @@ class Campaign
      */
     public function getBirthdayEmails($campaign)
     {
-        return $campaign->customer_group
-            ->customers()
+        return $this->subscribedCustomers($campaign)
             ->whereRaw(db_grammar()->monthDay('date_of_birth').' = ?', [Carbon::now()->format('m-d')])
-            ->where('subscribed_to_news_letter', 1)
             ->pluck('email')
             ->toArray();
+    }
+
+    /**
+     * The customers of a campaign's group who accept emails and belong to its channel, or to none as
+     * those created before customers had one.
+     *
+     * @param  \Webkul\Marketing\Contracts\Campaign  $campaign
+     */
+    protected function subscribedCustomers($campaign): HasMany
+    {
+        return $campaign->customer_group
+            ->customers()
+            ->where('subscribed_to_news_letter', 1)
+            ->where(fn ($query) => $query->where('channel_id', $campaign->channel_id)->orWhereNull('channel_id'));
     }
 }
