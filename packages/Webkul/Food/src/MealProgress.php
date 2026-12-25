@@ -3,10 +3,10 @@
 namespace Webkul\Food;
 
 use Illuminate\Support\Facades\Mail;
-use Webkul\Inventory\Contracts\InventorySource;
 use Webkul\Food\Contracts\MealReservation;
 use Webkul\Food\Mail\MealStatusNotification;
 use Webkul\Food\Repositories\MealReservationRepository;
+use Webkul\Inventory\Contracts\InventorySource;
 use Webkul\Sales\Contracts\Order;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order as OrderModel;

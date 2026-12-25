@@ -42,6 +42,10 @@
                             @endforeach
                         </ul>
 
+                        @if ($meal->order->order_note)
+                            <p class="mt-3 rounded bg-amber-100 p-2 text-sm font-medium text-amber-950 wrap-anywhere">{!! nl2br(e($meal->order->order_note)) !!}</p>
+                        @endif
+
                         @if (bouncer()->hasPermission('sales.orders.meal_status'))
                             <form class="mt-4" method="POST" action="{{ route('admin.sales.orders.meal_status', $meal->order_id) }}">
                                 @csrf

@@ -3,6 +3,7 @@
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Webkul\Core\Models\Channel;
 use Webkul\Food\Fulfillment;
 use Webkul\Food\Mail\MealStatusNotification;
 use Webkul\Food\Repositories\IngredientRepository;
@@ -74,13 +75,14 @@ it('shows the pending meals with their dishes, extras and next step', function (
 
     $dish = kitchenDish();
     $order = kitchenOrder($dish);
+    $order->forceFill(['order_note' => 'No onion <b>please</b>'])->save();
     $done = kitchenOrder($dish, 'collected');
 
     get(route('admin.sales.kitchen.index'))->assertOk()->assertSee('v-kitchen-board', false);
 
     $html = getJson(route('admin.sales.kitchen.index'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->json('html');
 
-    expect($html)->toContain('#'.$order->increment_id, '2 × ', '2 × Olives', trans('food::app.preparing'))
+    expect($html)->toContain('#'.$order->increment_id, '2 × ', '2 × Olives', 'No onion &lt;b&gt;', trans('food::app.preparing'))
         ->and($html)->not->toContain(route('admin.sales.orders.meal_status', $done->id));
 });
 
@@ -240,4 +242,14 @@ it('warns once when an ingredient reaches the limit of its store', function () {
 
     $ingredients->consume([$olives->id => 1], $channel->id);
     expect($count())->toBe($before + 1);
+});
+
+it('keeps the record of a meal when its channel is deleted', function () {
+    $order = kitchenOrder(kitchenDish(), 'collected');
+    $channel = Channel::factory()->create();
+
+    DB::table('meal_reservations')->where('order_id', $order->id)->update(['channel_id' => $channel->id]);
+    DB::table('channels')->where('id', $channel->id)->delete();
+
+    $this->assertDatabaseHas('meal_reservations', ['order_id' => $order->id, 'channel_id' => null]);
 });
