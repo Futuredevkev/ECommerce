@@ -11,7 +11,6 @@ use Stripe\Event;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
-use Webkul\Payment\Contracts\CheckoutReservations;
 use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Exceptions\OrderValidationException;
 use Webkul\Sales\Models\Order;
@@ -86,15 +85,9 @@ class StripeController extends Controller
 
             return redirect()->route('shop.checkout.cart.index');
         } catch (\Exception $e) {
-            if (
-                $this->stripe->hasReservationSupport()
-                && app(CheckoutReservations::class)->applies($cart)
-            ) {
-                report($e);
-                session()->flash('error', trans('stripe::app.response.payment-failed'));
-            } else {
-                session()->flash('error', trans('stripe::app.response.payment-failed').': '.$e->getMessage());
-            }
+            report($e);
+
+            session()->flash('error', trans('stripe::app.response.payment-failed'));
 
             return redirect()->route('shop.checkout.cart.index');
         }

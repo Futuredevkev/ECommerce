@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Http\Controllers\API;
 
+use Illuminate\Database\QueryException;
 use Webkul\Shop\Helpers\CatalogApiCache;
 use Webkul\Shop\Http\Controllers\Controller;
 
@@ -26,5 +27,23 @@ class APIController extends Controller
             'Cache-Control' => 'max-age=60, public',
             'Vary' => 'Cookie',
         ];
+    }
+
+    /**
+     * What to tell the shopper about a failure: our own sentences as they are, and a generic one for a
+     * database or runtime error, whose text is logged because it describes the server.
+     */
+    protected function shopperMessage(\Exception $exception): string
+    {
+        if (
+            $exception instanceof QueryException
+            || $exception instanceof \ErrorException
+        ) {
+            report($exception);
+
+            return trans('shop::app.search.images.index.something-went-wrong');
+        }
+
+        return $exception->getMessage();
     }
 }

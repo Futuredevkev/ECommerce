@@ -94,7 +94,7 @@ class CartController extends APIController
         } catch (\Exception $exception) {
             return response()->json([
                 'redirect_uri' => route('shop.product_or_category.index', $product->url_key),
-                'message' => $exception->getMessage(),
+                'message' => $this->shopperMessage($exception),
             ], Response::HTTP_BAD_REQUEST);
         }
     }
@@ -191,7 +191,7 @@ class CartController extends APIController
             ]);
         } catch (\Exception $exception) {
             return new JsonResource([
-                'message' => $exception->getMessage(),
+                'message' => $this->shopperMessage($exception),
             ]);
         }
     }

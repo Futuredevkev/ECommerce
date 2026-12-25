@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\TestResponse;
+use Webkul\Checkout\Facades\Cart as CartFacade;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartItem;
 use Webkul\Customer\Models\Customer;
@@ -13,6 +15,7 @@ use Webkul\Tax\Models\TaxRate;
 
 use function Pest\Laravel\delete;
 use function Pest\Laravel\deleteJson;
+use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\post;
 use function Pest\Laravel\postJson;
@@ -1091,4 +1094,34 @@ it('should keep the tax inside an inclusive price whichever way the discount is 
     expect($discount)->toBeGreaterThan(0)
         ->and((float) $response->json('data.tax_total'))->toBePrice($subTotalInclTax * 10 / 110)
         ->and((float) $response->json('data.grand_total'))->toBePrice($subTotalInclTax - $discount);
+});
+
+// ============================================================================
+// Failures
+// ============================================================================
+
+it('should not describe the database to the shopper when adding to the cart fails', function () {
+    $product = $this->createSimpleProduct();
+
+    CartFacade::partialMock()->shouldReceive('addProduct')->andThrow(new QueryException('mysql', 'select secret from cart', [], new Exception('Host db.internal')));
+
+    postJson(route('shop.api.checkout.cart.store'), ['product_id' => $product->id, 'quantity' => 1])
+        ->assertBadRequest()
+        ->assertJsonPath('message', trans('shop::app.search.images.index.something-went-wrong'));
+});
+
+// ============================================================================
+// Address Form
+// ============================================================================
+
+it('should let the browser fill in the checkout address', function () {
+    postJson(route('shop.api.checkout.cart.store'), ['product_id' => $this->createSimpleProduct()->id, 'quantity' => 1])->assertOk();
+
+    $content = get(route('shop.checkout.onepage.index'))->assertOk()->content();
+
+    foreach (['given-name', 'family-name', 'email', 'address-line1', 'address-level1', 'address-level2', 'postal-code', 'country', 'tel', 'organization'] as $field) {
+        expect($content)->toContain(":autocomplete=\"controlName + ' {$field}'\"");
+    }
+
+    expect($content)->toContain(":for=\"controlName + '_country'\"");
 });

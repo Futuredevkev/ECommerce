@@ -60,7 +60,7 @@ it('keeps the buyer in the cart when the proposed payment differs from the check
     expect($cart->fresh()->is_active)->toBeTrue();
 });
 
-it('should bring the customer back to the cart when Stripe cannot start the payment', function () {
+it('should bring the customer back to the cart, without the gateway details, when Stripe cannot start the payment', function () {
     $cart = $this->createCartWithItems('stripe');
 
     $this->fakeStripeApi([
@@ -75,7 +75,7 @@ it('should bring the customer back to the cart when Stripe cannot start the paym
     $this->actingAs(Customer::query()->find($cart->customer_id), 'customer')
         ->get(route('stripe.standard.redirect'))
         ->assertRedirect(route('shop.checkout.cart.index'))
-        ->assertSessionHas('error', trans('stripe::app.response.payment-failed').': Invalid currency.');
+        ->assertSessionHas('error', trans('stripe::app.response.payment-failed'));
 });
 
 // ============================================================================

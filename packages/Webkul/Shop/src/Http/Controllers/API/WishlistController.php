@@ -140,7 +140,7 @@ class WishlistController extends APIController
             return new JsonResource([
                 'redirect' => true,
                 'data' => route('shop.product_or_category.index', $wishlistItem->product->url_key),
-                'message' => $exception->getMessage(),
+                'message' => $this->shopperMessage($exception),
             ]);
         }
     }
