@@ -9,6 +9,7 @@ use Webkul\Category\Models\CategoryTranslation;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Core\Models\Channel;
 use Webkul\Customer\Repositories\CustomerRepository;
+use Webkul\Product\Helpers\Toolbar;
 use Webkul\Product\Models\Product;
 
 use function Pest\Laravel\getJson;
@@ -204,4 +205,18 @@ it('should read the bookings of a whole listing in one query', function () {
     getJson(route('shop.api.products.index', ['category_id' => $category->id]))->assertOk()->assertJsonCount(4, 'data');
 
     expect(collect(DB::getQueryLog())->filter(fn ($query) => str_contains($query['query'], 'from '.DB::getQueryGrammar()->wrapTable('booking_products'))))->toHaveCount(1);
+});
+
+// ============================================================================
+// Default Order
+// ============================================================================
+
+it('should list the latest products first until the store chooses an order', function () {
+    expect(app(Toolbar::class)->getDefaultOrder()['value'])->toBe('created_at-desc');
+});
+
+it('should respect the order the store chose', function () {
+    $this->setConfig('catalog.products.storefront.sort_by', 'price-desc');
+
+    expect(app(Toolbar::class)->getDefaultOrder()['value'])->toBe('price-desc');
 });
