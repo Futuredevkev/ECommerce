@@ -32,15 +32,15 @@ return [
     |                    computing the lowest price. The EU Omnibus
     |                    Directive mandates 30 days.
     |   retention_days - days to retain snapshot records before garbage
-    |                    collection. Must be >= lookback_days to guarantee
-    |                    complete coverage; the extra buffer absorbs
-    |                    scheduler-timing edge cases.
+    |                    collection. Must cover lookback_days plus the
+    |                    longest promotion the store runs. The last price
+    |                    of each product is always kept.
     |
     */
 
     'snapshots' => [
         'lookback_days' => 30,
-        'retention_days' => 35,
+        'retention_days' => 365,
     ],
 
     /*

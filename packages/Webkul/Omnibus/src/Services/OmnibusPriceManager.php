@@ -104,13 +104,11 @@ class OmnibusPriceManager
     }
 
     /**
-     * Delete snapshot records older than the configured retention window.
+     * Delete snapshot records older than the configured retention window, keeping each product's last one.
      */
     public function cleanOldRecords(): void
     {
-        $this->omnibusPriceRepository->getModel()
-            ->where('recorded_at', '<', now()->subDays(config('omnibus.snapshots.retention_days')))
-            ->delete();
+        $this->omnibusPriceRepository->deleteBefore(now()->subDays(config('omnibus.snapshots.retention_days')));
     }
 
     /**

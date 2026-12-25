@@ -37,7 +37,9 @@ it('should warn and exit when Omnibus is disabled on every configured channel', 
 // Purge Old Snapshots Command
 // ============================================================================
 
-it('should purge snapshots older than the retention window and keep recent ones', function () {
+it('should purge snapshots older than the retention window and keep the price in force', function () {
+    config(['omnibus.snapshots.retention_days' => 35]);
+
     $product = $this->createSimpleProduct();
     $channelId = core()->getCurrentChannel()->id;
     $currencyCode = core()->getCurrentCurrencyCode();
@@ -47,6 +49,14 @@ it('should purge snapshots older than the retention window and keep recent ones'
         'channel_id' => $channelId,
         'currency_code' => $currencyCode,
         'price' => 50.00,
+        'recorded_at' => now()->subDays(60),
+    ]);
+
+    OmnibusPrice::query()->create([
+        'product_id' => $product->id,
+        'channel_id' => $channelId,
+        'currency_code' => $currencyCode,
+        'price' => 75.00,
         'recorded_at' => now()->subDays(40),
     ]);
 
@@ -60,8 +70,7 @@ it('should purge snapshots older than the retention window and keep recent ones'
 
     Artisan::call('omnibus:purge-old-snapshots');
 
-    expect(OmnibusPrice::query()->count())->toBe(1)
-        ->and(OmnibusPrice::query()->first()->price)->toEqual(100.00)
+    expect(OmnibusPrice::query()->orderBy('recorded_at')->pluck('price')->map(fn ($price) => (float) $price)->all())->toBe([75.0, 100.0])
         ->and(Artisan::output())->toContain(trans('omnibus::app.console.old-purged'));
 });
 

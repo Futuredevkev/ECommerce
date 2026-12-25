@@ -21,6 +21,20 @@ afterEach(function () {
     Carbon::setTestNow();
 });
 
+/**
+ * Record the price a product had from a moment on, in the current channel and currency.
+ */
+function recordOmnibusPrice(int $productId, float $price, Carbon $recordedAt): void
+{
+    OmnibusPrice::create([
+        'product_id' => $productId,
+        'channel_id' => core()->getCurrentChannel()->id,
+        'currency_code' => core()->getCurrentCurrencyCode(),
+        'price' => $price,
+        'recorded_at' => $recordedAt,
+    ]);
+}
+
 // ============================================================================
 // Lowest Price
 // ============================================================================
@@ -61,8 +75,10 @@ it('should ignore snapshots older than the configured lookback window', function
         'channel_id' => $channelId,
         'currency_code' => $currencyCode,
         'price' => 50.00,
-        'recorded_at' => $this->now->copy()->subDays(40),
+        'recorded_at' => $this->now->copy()->subDays(50),
     ]);
+
+    recordOmnibusPrice($product->id, 110, $this->now->copy()->subDays(40));
 
     $this->repository->create([
         'product_id' => $product->id,
@@ -153,4 +169,41 @@ it('should return an empty string for a grouped product with no discounted assoc
     $grouped = $this->createGroupedProduct([100, 200]);
 
     expect($this->manager->getOmnibusPriceHtml($grouped))->toBe('');
+});
+
+// ============================================================================
+// Price In Force
+// ============================================================================
+
+it('should count the price that was already in force when the period began', function () {
+    $product = $this->createSimpleProduct();
+
+    recordOmnibusPrice($product->id, 80, $this->now->copy()->subDays(60));
+    recordOmnibusPrice($product->id, 120, $this->now->copy()->subDays(10));
+
+    expect($this->manager->getLowestPrice($product))->toBe(80.0);
+});
+
+it('should look at the days before the promotion began, not at the days before today', function () {
+    $product = $this->createSimpleProduct();
+
+    $product->special_price_from = $this->now->copy()->subDays(20)->format('Y-m-d');
+
+    recordOmnibusPrice($product->id, 90, $this->now->copy()->subDays(45));
+    recordOmnibusPrice($product->id, 100, $this->now->copy()->subDays(35));
+    recordOmnibusPrice($product->id, 60, $this->now->copy()->subDays(20));
+
+    expect($this->manager->getLowestPrice($product))->toBe(90.0);
+});
+
+it('should keep the last price of a product whose price has not changed for months', function () {
+    $product = $this->createSimpleProduct();
+
+    recordOmnibusPrice($product->id, 70, $this->now->copy()->subDays(800));
+    recordOmnibusPrice($product->id, 80, $this->now->copy()->subDays(500));
+
+    $this->manager->cleanOldRecords();
+
+    expect(OmnibusPrice::where('product_id', $product->id)->where('recorded_at', '<', $this->now)->pluck('price')->map(fn ($price) => (float) $price)->all())->toBe([80.0])
+        ->and($this->manager->getLowestPrice($product))->toBe(80.0);
 });

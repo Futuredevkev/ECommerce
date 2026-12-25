@@ -30,24 +30,48 @@ class OmnibusPriceRepository extends Repository
     }
 
     /**
-     * Get the lowest snapshot price across the given products within the configured lookback window before the promo start.
+     * Get the lowest price the given products had during the lookback window before the promotion began, or
+     * before today. A snapshot stays in force until the next one of its product.
      */
     public function getLowestPrice(array $productIds, int $channelId, string $currencyCode, $promoStartDate = null): ?float
     {
-        $startDate = Carbon::now()->subDays(config('omnibus.snapshots.lookback_days'))->toDateTimeString();
+        $end = Carbon::now()->min(Carbon::parse($promoStartDate ?? 'now'));
+        $start = $end->copy()->subDays(config('omnibus.snapshots.lookback_days'));
 
-        $query = $this->model
+        $minPrice = $this->model
             ->whereIn('product_id', $productIds)
             ->where('channel_id', $channelId)
             ->where('currency_code', $currencyCode)
-            ->where('recorded_at', '>=', $startDate);
+            ->where('recorded_at', '<', $end->toDateTimeString())
+            ->orderBy('recorded_at')
+            ->get(['product_id', 'price', 'recorded_at'])
+            ->groupBy('product_id')
+            ->flatMap(function ($snapshots) use ($start) {
+                [$before, $during] = $snapshots->partition(fn ($snapshot) => $snapshot->recorded_at->lt($start));
 
-        if ($promoStartDate) {
-            $query->where('recorded_at', '<', Carbon::parse($promoStartDate)->toDateTimeString());
-        }
-
-        $minPrice = $query->min('price');
+                return $during->push(...$before->take(-1))->pluck('price');
+            })
+            ->min();
 
         return $minPrice !== null ? (float) $minPrice : null;
+    }
+
+    /**
+     * Delete the snapshots older than a date, except the price each product still had on it.
+     */
+    public function deleteBefore(Carbon $date): void
+    {
+        $table = $this->model->getTable();
+
+        $this->model->newQuery()
+            ->where('recorded_at', '<', $date)
+            ->whereExists(fn ($query) => $query->from($table.' as newer')
+                ->whereColumn('newer.product_id', $table.'.product_id')
+                ->whereColumn('newer.channel_id', $table.'.channel_id')
+                ->whereColumn('newer.currency_code', $table.'.currency_code')
+                ->whereColumn('newer.recorded_at', '>', $table.'.recorded_at')
+                ->where('newer.recorded_at', '<', $date))
+            ->select('id')
+            ->chunkById(500, fn ($snapshots) => $this->model->newQuery()->whereKey($snapshots->modelKeys())->delete());
     }
 }
