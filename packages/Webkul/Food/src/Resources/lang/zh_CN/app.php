@@ -57,4 +57,8 @@ return [
     'collected' => '已取餐',
     'delivered' => '已送达',
     'cancelled' => '已取消',
+    'release-hold' => '释放未付款的预订',
+    'release-hold-help' => '时段、食材和优惠券将退回。如果之后仍有付款到账，会记录在无订单付款中。',
+    'hold-released' => '未付款的预订已释放。',
+    'hold-paid' => '付款此前已完成，因此订单已确认。',
 ];

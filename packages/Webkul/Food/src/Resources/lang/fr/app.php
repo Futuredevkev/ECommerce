@@ -57,4 +57,8 @@ return [
     'collected' => 'Retirée',
     'delivered' => 'Livrée',
     'cancelled' => 'Annulée',
+    'release-hold' => 'Libérer la réservation impayée',
+    'release-hold-help' => 'Le créneau, les ingrédients et le coupon sont restitués. Si un paiement arrive malgré tout, il est enregistré dans les paiements sans commande.',
+    'hold-released' => 'La réservation impayée a été libérée.',
+    'hold-paid' => 'Le paiement avait déjà abouti, la commande a donc été confirmée.',
 ];

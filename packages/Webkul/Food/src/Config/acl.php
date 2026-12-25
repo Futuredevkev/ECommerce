@@ -4,7 +4,7 @@ return [
     [
         'key' => 'sales.orders.meal_status',
         'name' => 'food::app.title',
-        'route' => 'admin.sales.orders.meal_status',
+        'route' => ['admin.sales.orders.meal_status', 'admin.sales.orders.meal_hold'],
         'sort' => 4,
     ],
     [

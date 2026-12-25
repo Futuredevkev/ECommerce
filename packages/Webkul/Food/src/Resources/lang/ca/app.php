@@ -57,4 +57,8 @@ return [
     'collected' => 'Recollida',
     'delivered' => 'Lliurada',
     'cancelled' => 'Cancel·lada',
+    'release-hold' => 'Allibera la reserva no pagada',
+    'release-hold-help' => 'Es retornen l\'horari, els ingredients i el cupó. Si tot i així arriba un pagament, queda registrat a Pagaments sense comanda.',
+    'hold-released' => 'S\'ha alliberat la reserva no pagada.',
+    'hold-paid' => 'El pagament ja s\'havia completat, de manera que la comanda ha quedat confirmada.',
 ];

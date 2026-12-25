@@ -12,6 +12,7 @@ use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Food\Fulfillment;
 use Webkul\Food\Http\Controllers\CartModifierController;
+use Webkul\Food\Http\Controllers\MealHoldController;
 use Webkul\Food\Http\Controllers\MealStatusController;
 use Webkul\Food\Http\Controllers\ModifierGroupController;
 use Webkul\Food\Http\Middleware\ProtectReservedCart;
@@ -54,6 +55,11 @@ class FoodServiceProvider extends ServiceProvider
             ->middleware(['web', 'admin'])
             ->whereNumber('orderId')
             ->name('admin.sales.orders.meal_status');
+
+        Route::post(config('app.admin_url').'/sales/orders/{orderId}/meal-hold', MealHoldController::class)
+            ->middleware(['web', 'admin'])
+            ->whereNumber('orderId')
+            ->name('admin.sales.orders.meal_hold');
 
         Route::middleware(['web', 'admin'])
             ->prefix(config('app.admin_url').'/catalog/food-modifiers')

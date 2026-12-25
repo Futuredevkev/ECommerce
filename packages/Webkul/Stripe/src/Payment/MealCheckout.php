@@ -167,6 +167,16 @@ class MealCheckout
     }
 
     /**
+     * Close the payment of an order the merchant is releasing, settling it when Stripe already took the money.
+     */
+    public function close(Order $order): void
+    {
+        if ($order->payment->additional['checkout_reference'] ?? null) {
+            $this->reconcileOrder($order);
+        }
+    }
+
+    /**
      * Reconcile missed Stripe webhooks without releasing a payable session.
      */
     public function reconcile(): void

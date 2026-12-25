@@ -190,7 +190,7 @@ it('places a local food order and releases its last slot after cancellation', fu
         ->and($snapshot['label'])->toBe('Mushrooms')
         ->and($snapshot['quantity'])->toBe(2)
         ->and((float) $snapshot['price'])->toBePrice(2.5)
-        ->and($ingredient->fresh()->stock)->toBe(2)
+        ->and($ingredients->stock([$ingredient->id])->get($ingredient->id))->toEqual(2)
         ->and($fulfillment->available($channel->id, $channel->code)->has($slot->timestamp))->toBeFalse();
 
     $this->assertDatabaseHas('meal_reservations', [
@@ -201,7 +201,7 @@ it('places a local food order and releases its last slot after cancellation', fu
 
     expect($orders->cancel($order, true))->toBeTrue()
         ->and($fulfillment->available($channel->id, $channel->code)->has($slot->timestamp))->toBeTrue()
-        ->and($ingredient->fresh()->stock)->toBe(6);
+        ->and($ingredients->stock([$ingredient->id])->get($ingredient->id))->toEqual(6);
 })->with(['percentage coupon' => [false], 'free delivery coupon' => [true]]);
 
 it('offers pickup but excludes delivery outside the configured zone', function () {
@@ -383,7 +383,7 @@ it('rejects an extra requiring a size missing from its dish', function () {
 it('isolates ingredient sales and cancellation returns by channel', function () {
     $stock = app(IngredientRepository::class);
     $ingredient = $stock->create(['name' => 'Olives', 'stock' => 5]);
-    $channel = $ingredient->channel_id;
+    $channel = core()->getCurrentChannel()->id;
     $other = $channel + 1;
 
     expect($stock->stock([$ingredient->id], $other))->toBeEmpty()
@@ -392,12 +392,39 @@ it('isolates ingredient sales and cancellation returns by channel', function () 
     $stock->consume([$ingredient->id => 2], $channel);
     $stock->restore([$ingredient->id => 2], $other);
 
-    expect($ingredient->fresh()->stock)->toBe(3)
+    expect($stock->stock([$ingredient->id], $channel)->get($ingredient->id))->toEqual(3)
         ->and(fn () => $stock->correct($ingredient->id, $channel, 5, ['stock' => 8]))->toThrow(ValidationException::class);
 
     $stock->restore([$ingredient->id => 2], $channel);
 
-    expect($ingredient->fresh()->stock)->toBe(5);
+    expect($stock->stock([$ingredient->id], $channel)->get($ingredient->id))->toEqual(5);
+});
+
+it('sells a shared extra in every channel from that channel\'s own balance', function () {
+    $dish = stockedDish(10);
+    $stock = app(IngredientRepository::class);
+    $ingredient = $stock->create(['name' => 'Capers', 'stock' => 4]);
+    $first = core()->getCurrentChannel();
+    $second = Channel::factory()->create();
+    $group = app(ModifierGroupRepository::class)->saveGroup(null, [
+        'name' => 'Toppings',
+        'minimum' => 0,
+        'maximum' => 2,
+        'choices' => [['id' => 'capers', 'label' => 'Capers', 'price' => 1, 'active' => true, 'ingredient_id' => $ingredient->id, 'ingredient_units' => 1]],
+    ], [$dish->id]);
+    $offered = fn () => app(Modifiers::class)->forDisplay($dish->id)->firstWhere('id', $group->id)->choices[0]['active'];
+
+    core()->setCurrentChannel($second);
+
+    expect($offered())->toBeFalse()
+        ->and($stock->balances($second->id)->where('food_ingredients.id', $ingredient->id)->first()->stock)->toEqual(0);
+
+    $stock->correct($ingredient->id, $second->id, 0, ['name' => 'Capers', 'stock' => 9]);
+    $stock->consume([$ingredient->id => 2], $second->id);
+
+    expect($offered())->toBeTrue()
+        ->and($stock->stock([$ingredient->id], $second->id)->get($ingredient->id))->toEqual(7)
+        ->and($stock->stock([$ingredient->id], $first->id)->get($ingredient->id))->toEqual(4);
 });
 
 // ============================================================================

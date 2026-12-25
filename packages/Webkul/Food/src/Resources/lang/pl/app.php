@@ -57,4 +57,8 @@ return [
     'collected' => 'Odebrano',
     'delivered' => 'Dostarczono',
     'cancelled' => 'Anulowano',
+    'release-hold' => 'Zwolnij nieopłaconą rezerwację',
+    'release-hold-help' => 'Termin, składniki i kupon zostają zwrócone. Jeśli mimo to wpłynie płatność, zostanie zapisana wśród płatności bez zamówienia.',
+    'hold-released' => 'Nieopłacona rezerwacja została zwolniona.',
+    'hold-paid' => 'Płatność została już zrealizowana, więc zamówienie potwierdzono.',
 ];

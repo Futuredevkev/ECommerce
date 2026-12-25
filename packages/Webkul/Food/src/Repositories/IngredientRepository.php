@@ -2,6 +2,8 @@
 
 namespace Webkul\Food\Repositories;
 
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -21,12 +23,45 @@ class IngredientRepository extends Repository
     }
 
     /**
-     * Count stock states in a single channel query.
+     * Add an ingredient with its first balance, in the current channel unless another one is given.
+     */
+    public function create(array $attributes): Ingredient
+    {
+        return DB::transaction(function () use ($attributes) {
+            $ingredient = parent::create(Arr::only($attributes, ['name']));
+
+            $this->setStock($ingredient->id, $attributes['channel_id'] ?? core()->getCurrentChannel()->id, $attributes['stock'] ?? 0);
+
+            return $ingredient;
+        }, 3);
+    }
+
+    /**
+     * List every ingredient with its balance in a channel, which is zero until the channel stocks it.
+     */
+    public function balances(int $channelId): Builder
+    {
+        $stock = DB::getTablePrefix().'food_ingredient_stocks.stock';
+
+        return DB::table('food_ingredients')
+            ->leftJoin('food_ingredient_stocks', fn ($join) => $join->on('food_ingredient_stocks.ingredient_id', '=', 'food_ingredients.id')
+                ->where('food_ingredient_stocks.channel_id', $channelId))
+            ->select('food_ingredients.id', 'food_ingredients.name')
+            ->selectRaw('COALESCE('.$stock.', 0) as stock');
+    }
+
+    /**
+     * Count stock states in one channel.
      */
     public function summary(int $channelId): object
     {
-        return $this->model->newQuery()->where('channel_id', $channelId)
-            ->selectRaw('count(*) as total, count(case when stock = 0 then 1 end) as empty_count, count(case when stock between 1 and 5 then 1 end) as low_count')->first();
+        $total = $this->model->newQuery()->count();
+
+        return (object) [
+            'total' => $total,
+            'low_count' => $this->stocks($channelId)->whereBetween('stock', [1, 5])->count(),
+            'empty_count' => $total - $this->stocks($channelId)->where('stock', '>', 0)->count(),
+        ];
     }
 
     /**
@@ -35,13 +70,16 @@ class IngredientRepository extends Repository
     public function correct(int $id, int $channelId, int $previous, array $data): Ingredient
     {
         return DB::transaction(function () use ($id, $channelId, $previous, $data) {
-            $ingredient = $this->model->newQuery()->where('channel_id', $channelId)->lockForUpdate()->findOrFail($id);
+            $ingredient = $this->model->newQuery()->lockForUpdate()->findOrFail($id);
+            $current = (int) $this->stocks($channelId)->where('ingredient_id', $id)->lockForUpdate()->value('stock');
 
-            if ($ingredient->stock !== $previous) {
-                throw ValidationException::withMessages(['stock' => trans('food::app.ingredient-stock').' · '.$ingredient->stock]);
+            if ($current !== $previous) {
+                throw ValidationException::withMessages(['stock' => trans('food::app.ingredient-stock').' · '.$current]);
             }
 
-            $ingredient->update($data);
+            $ingredient->update(Arr::only($data, ['name']));
+
+            $this->setStock($id, $channelId, $data['stock'] ?? $current);
 
             return $ingredient;
         }, 3);
@@ -79,7 +117,7 @@ class IngredientRepository extends Repository
      */
     public function stock(array $ids, ?int $channelId = null): Collection
     {
-        return $this->model->newQuery()->where('channel_id', $channelId ?? core()->getCurrentChannel()->id)->whereIn('id', $ids)->pluck('stock', 'id');
+        return $this->stocks($channelId ?? core()->getCurrentChannel()->id)->whereIn('ingredient_id', $ids)->pluck('stock', 'ingredient_id');
     }
 
     /**
@@ -88,7 +126,7 @@ class IngredientRepository extends Repository
     public function consume(array $quantities, int $channelId): void
     {
         foreach ($quantities as $id => $quantity) {
-            $adjusted = $this->model->newQuery()->where('channel_id', $channelId)->whereKey($id)
+            $adjusted = $this->stocks($channelId)->where('ingredient_id', $id)
                 ->where('stock', '>=', $quantity)
                 ->decrement('stock', $quantity);
 
@@ -108,11 +146,31 @@ class IngredientRepository extends Repository
     public function restore(array $quantities, int $channelId): void
     {
         foreach ($quantities as $id => $quantity) {
-            $this->model->newQuery()->where('channel_id', $channelId)->whereKey($id)->increment('stock', $quantity);
+            $this->stocks($channelId)->where('ingredient_id', $id)->increment('stock', $quantity);
         }
 
         if ($quantities) {
             DB::afterCommit(fn () => Event::dispatch('food.menu.update.after'));
         }
+    }
+
+    /**
+     * Read the balances one channel holds.
+     */
+    protected function stocks(int $channelId): Builder
+    {
+        return DB::table('food_ingredient_stocks')->where('channel_id', $channelId);
+    }
+
+    /**
+     * Set the balance of an ingredient in one channel.
+     */
+    protected function setStock(int $id, int $channelId, int $stock): void
+    {
+        DB::table('food_ingredient_stocks')->upsert(
+            ['ingredient_id' => $id, 'channel_id' => $channelId, 'stock' => $stock],
+            ['ingredient_id', 'channel_id'],
+            ['stock'],
+        );
     }
 }

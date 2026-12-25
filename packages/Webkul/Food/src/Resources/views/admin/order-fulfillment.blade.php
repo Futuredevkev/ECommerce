@@ -26,5 +26,19 @@
                 </button>
             </form>
         @endif
+
+        @if (
+            $order->isAwaitingCheckoutPayment()
+            && bouncer()->hasPermission('sales.orders.meal_status')
+            && bouncer()->hasPermission('sales.orders.cancel')
+        )
+            <form class="mt-3 grid justify-items-start gap-2" method="POST" action="{{ route('admin.sales.orders.meal_hold', $order->id) }}">
+                @csrf
+
+                <p class="text-sm text-gray-600 dark:text-gray-300">@lang('food::app.release-hold-help')</p>
+
+                <button type="submit" class="secondary-button">@lang('food::app.release-hold')</button>
+            </form>
+        @endif
     </div>
 @endif

@@ -57,4 +57,8 @@ return [
     'collected' => 'Abgeholt',
     'delivered' => 'Geliefert',
     'cancelled' => 'Storniert',
+    'release-hold' => 'Unbezahlte Reservierung freigeben',
+    'release-hold-help' => 'Zeitfenster, Zutaten und Gutschein werden zurückgegeben. Trifft dennoch eine Zahlung ein, wird sie unter den Zahlungen ohne Bestellung erfasst.',
+    'hold-released' => 'Die unbezahlte Reservierung wurde freigegeben.',
+    'hold-paid' => 'Die Zahlung war bereits erfolgt, daher wurde die Bestellung bestätigt.',
 ];

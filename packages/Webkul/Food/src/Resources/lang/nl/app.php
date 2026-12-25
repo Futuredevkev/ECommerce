@@ -57,4 +57,8 @@ return [
     'collected' => 'Afgehaald',
     'delivered' => 'Bezorgd',
     'cancelled' => 'Geannuleerd',
+    'release-hold' => 'Onbetaalde reservering vrijgeven',
+    'release-hold-help' => 'Het tijdvak, de ingrediënten en de coupon komen terug. Komt er toch nog een betaling binnen, dan wordt die vastgelegd bij betalingen zonder bestelling.',
+    'hold-released' => 'De onbetaalde reservering is vrijgegeven.',
+    'hold-paid' => 'De betaling was al gelukt, dus de bestelling is bevestigd.',
 ];

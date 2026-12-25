@@ -57,4 +57,8 @@ return [
     'collected' => 'Retirado',
     'delivered' => 'Entregado',
     'cancelled' => 'Cancelado',
+    'release-hold' => 'Liberar reserva sin pagar',
+    'release-hold-help' => 'Se devuelven el turno, los ingredientes y el cupón. Si aun así llega un pago, queda registrado en Pagos sin pedido.',
+    'hold-released' => 'Se liberó la reserva sin pagar.',
+    'hold-paid' => 'El pago ya se había completado, así que el pedido quedó confirmado.',
 ];

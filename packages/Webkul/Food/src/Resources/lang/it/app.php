@@ -57,4 +57,8 @@ return [
     'collected' => 'Ritirato',
     'delivered' => 'Consegnato',
     'cancelled' => 'Annullato',
+    'release-hold' => 'Libera la prenotazione non pagata',
+    'release-hold-help' => 'La fascia oraria, gli ingredienti e il coupon vengono restituiti. Se arriva comunque un pagamento, viene registrato tra i pagamenti senza ordine.',
+    'hold-released' => 'La prenotazione non pagata è stata liberata.',
+    'hold-paid' => 'Il pagamento era già andato a buon fine, quindi l\'ordine è stato confermato.',
 ];

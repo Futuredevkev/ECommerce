@@ -10,6 +10,8 @@ use Webkul\CartRule\Models\CartRule;
 use Webkul\CartRule\Models\CartRuleCoupon;
 use Webkul\Checkout\Facades\Cart as CartFacade;
 use Webkul\Checkout\Models\Cart;
+use Webkul\Core\Models\Channel;
+use Webkul\Core\Models\CoreConfig;
 use Webkul\Food\Fulfillment;
 use Webkul\Food\Models\MealReservation;
 use Webkul\Notification\Models\Notification;
@@ -346,6 +348,36 @@ it('releases a reservation left without a payment once its deadline passes', fun
 
     expect($order->refresh()->status)->toBe(Order::STATUS_CANCELED)
         ->and(app(Fulfillment::class)->available($order->channel_id, $order->channel->code)->contains(fn ($free) => $free->equalTo($slot)))->toBeTrue();
+});
+
+it('lets the merchant release an unpaid meal Stripe can no longer answer for', function () {
+    [$order, , $slot] = paidStripeMealOrder();
+
+    $this->fakeStripeApi();
+    $this->actingAs(Admin::factory()->create(), 'admin');
+
+    expect(view('food::admin.order-fulfillment', ['order' => $order, 'reservation' => MealReservation::query()->where('order_id', $order->id)->sole()])->render())
+        ->toContain(route('admin.sales.orders.meal_hold', $order->id));
+
+    $this->post(route('admin.sales.orders.meal_hold', $order->id))
+        ->assertRedirect(route('admin.sales.orders.view', $order->id))
+        ->assertSessionHas('success', trans('food::app.hold-released'));
+
+    expect($order->refresh()->status)->toBe(Order::STATUS_CANCELED)
+        ->and(app(Fulfillment::class)->available($order->channel_id, $order->channel->code)->contains(fn ($free) => $free->equalTo($slot)))->toBeTrue();
+
+    $this->post(route('admin.sales.orders.meal_hold', $order->id))->assertConflict();
+});
+
+it('confirms the meal instead of releasing it when Stripe already took the payment', function () {
+    [$order, $paid] = paidStripeMealOrder();
+
+    $this->fakeStripeApi(['GET /v1/checkout/sessions/cs_test_meal' => [200, $paid]]);
+    $this->actingAs(Admin::factory()->create(), 'admin');
+
+    $this->post(route('admin.sales.orders.meal_hold', $order->id))->assertSessionHas('info', trans('food::app.hold-paid'));
+
+    expect($order->refresh()->status)->toBe(Order::STATUS_PROCESSING);
 });
 
 it('releases the slot and stops the kitchen once a paid meal is refunded in full', function () {
@@ -776,6 +808,25 @@ it('should place the order first when a refund arrives before it', function () {
 // ============================================================================
 // Disputes
 // ============================================================================
+
+it('should record a refund signed by the Stripe account of another channel', function () {
+    $order = placeStripeOrderByWebhook();
+    $channel = Channel::factory()->create();
+
+    $this->setConfig(['sales.payment_methods.stripe.webhook_test_secret' => 'whsec_first_channel']);
+
+    foreach (['sandbox' => '1', 'webhook_test_secret' => 'whsec_test_bagisto'] as $field => $value) {
+        CoreConfig::query()->create([
+            'code' => 'sales.payment_methods.stripe.'.$field,
+            'value' => $value,
+            'channel_code' => $channel->code,
+        ]);
+    }
+
+    postStripeWebhookEvent('charge.refunded', refundedStripeCharge($order, (float) $order->base_grand_total))
+        ->assertOk()
+        ->assertJsonPath('status', 'refund_recorded');
+});
 
 it('should note on the order when a dispute opens and when it closes, once each', function () {
     $order = placeStripeOrderByWebhook();

@@ -57,4 +57,8 @@ return [
     'collected' => 'Ridicată',
     'delivered' => 'Livrată',
     'cancelled' => 'Anulată',
+    'release-hold' => 'Eliberează rezervarea neplătită',
+    'release-hold-help' => 'Intervalul, ingredientele și cuponul sunt returnate. Dacă totuși sosește o plată, aceasta este înregistrată la plățile fără comandă.',
+    'hold-released' => 'Rezervarea neplătită a fost eliberată.',
+    'hold-paid' => 'Plata fusese deja efectuată, așa că a fost confirmată comanda.',
 ];

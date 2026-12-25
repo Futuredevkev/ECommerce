@@ -142,6 +142,28 @@ class ReservedCheckout implements CheckoutReservations
     }
 
     /**
+     * Release an unpaid reservation the merchant gave up on, whatever the gateway answered.
+     */
+    public function releaseUnpaid(int $orderId): bool
+    {
+        return $this->reservations->transaction(function () use ($orderId) {
+            $reservation = $this->reservations->forOrder($orderId);
+            $order = $this->orders->find($orderId);
+
+            if (
+                $reservation?->status !== 'awaiting'
+                || $order?->status !== OrderModel::STATUS_PENDING_PAYMENT
+            ) {
+                return false;
+            }
+
+            $this->orders->cancelPaymentReservation($order);
+
+            return true;
+        });
+    }
+
+    /**
      * Reserve the order, slot, ingredients and coupon in one short transaction, or find the ones this cart holds.
      */
     protected function hold(int $cartId, string $method, int $expiresAt, callable $validate): Order

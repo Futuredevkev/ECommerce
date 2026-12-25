@@ -57,4 +57,8 @@ return [
     'collected' => 'Imechukuliwa',
     'delivered' => 'Imewasilishwa',
     'cancelled' => 'Imeghairiwa',
+    'release-hold' => 'Achilia nafasi isiyolipwa',
+    'release-hold-help' => 'Muda, viungo na kuponi hurudishwa. Malipo yakifika hata hivyo, yatarekodiwa kwenye malipo yasiyo na agizo.',
+    'hold-released' => 'Nafasi isiyolipwa imeachiliwa.',
+    'hold-paid' => 'Malipo yalikuwa yamekamilika tayari, kwa hiyo agizo limethibitishwa.',
 ];

@@ -57,4 +57,8 @@ return [
     'collected' => 'Teslim alındı',
     'delivered' => 'Teslim edildi',
     'cancelled' => 'İptal edildi',
+    'release-hold' => 'Ödenmemiş rezervasyonu serbest bırak',
+    'release-hold-help' => 'Saat aralığı, malzemeler ve kupon iade edilir. Yine de bir ödeme gelirse siparişsiz ödemelere kaydedilir.',
+    'hold-released' => 'Ödenmemiş rezervasyon serbest bırakıldı.',
+    'hold-paid' => 'Ödeme zaten tamamlanmıştı, bu yüzden sipariş onaylandı.',
 ];

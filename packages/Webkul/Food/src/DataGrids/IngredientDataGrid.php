@@ -6,6 +6,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\DataGrid\DataGrid;
 use Webkul\Food\Fulfillment;
+use Webkul\Food\Repositories\IngredientRepository;
 
 class IngredientDataGrid extends DataGrid
 {
@@ -14,8 +15,8 @@ class IngredientDataGrid extends DataGrid
      */
     public function prepareQueryBuilder(): Builder
     {
-        return DB::table('food_ingredients')->select('id', 'name', 'stock')
-            ->where('channel_id', app(Fulfillment::class)->inventoryChannel()->id)
+        return DB::query()
+            ->fromSub(app(IngredientRepository::class)->balances(app(Fulfillment::class)->inventoryChannel()->id), 'balances')
             ->when(request('state') === 'low', fn ($query) => $query->whereBetween('stock', [1, 5]))
             ->when(request('state') === 'empty', fn ($query) => $query->where('stock', 0));
     }

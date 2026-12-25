@@ -57,4 +57,8 @@ return [
     'collected' => 'Diambil',
     'delivered' => 'Diantar',
     'cancelled' => 'Dibatalkan',
+    'release-hold' => 'Lepaskan reservasi yang belum dibayar',
+    'release-hold-help' => 'Slot, bahan, dan kupon dikembalikan. Jika pembayaran tetap masuk, pembayaran itu dicatat di pembayaran tanpa pesanan.',
+    'hold-released' => 'Reservasi yang belum dibayar telah dilepaskan.',
+    'hold-paid' => 'Pembayaran sudah berhasil sebelumnya, jadi pesanan dikonfirmasi.',
 ];

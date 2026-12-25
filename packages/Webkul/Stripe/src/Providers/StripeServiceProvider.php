@@ -52,6 +52,12 @@ class StripeServiceProvider extends ServiceProvider
             }
         });
 
+        Event::listen('food.checkout.payment.close', function (string $method, $order) {
+            if ($method === 'stripe') {
+                app(MealCheckout::class)->close($order);
+            }
+        });
+
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
             $schedule->call(function () {
                 if (app(Stripe::class)->hasReservationSupport()) {

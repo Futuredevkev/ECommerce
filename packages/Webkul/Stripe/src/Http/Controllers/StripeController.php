@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Stripe\Charge;
 use Stripe\Dispute;
+use Stripe\Event;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
@@ -204,10 +205,7 @@ class StripeController extends Controller
     {
         $payload = request()->getContent();
         $signature = request()->header('Stripe-Signature');
-        $channel = data_get(json_decode($payload, true), 'data.object.metadata.food_channel');
-        $event = is_string($channel) && core()->getAllChannels()->contains('code', $channel)
-            ? $this->stripe->constructWebhookEvent($payload, $signature, $channel)
-            : $this->stripe->constructWebhookEvent($payload, $signature);
+        $event = $this->readEvent($payload, $signature);
 
         if (! $event) {
             return response()->json(['status' => 'invalid_signature'], 400);
@@ -228,6 +226,29 @@ class StripeController extends Controller
         }
 
         return response()->json(['status' => $status]);
+    }
+
+    /**
+     * Read the event with the secret of the channel it names, or of whichever channel signed it when it names
+     * none, and go on in that channel so the calls that follow reach the same Stripe account.
+     */
+    protected function readEvent(string $payload, ?string $signature): ?Event
+    {
+        $current = core()->getCurrentChannel();
+        $channels = core()->getAllChannels();
+        $named = $channels->firstWhere('code', data_get(json_decode($payload, true), 'data.object.metadata.food_channel'));
+
+        foreach ($named ? [$named] : $channels->sortBy(fn ($channel) => $channel->id === $current->id ? 0 : 1) as $channel) {
+            if ($event = $this->stripe->constructWebhookEvent($payload, $signature, $channel->code)) {
+                if ($channel->id !== $current->id) {
+                    core()->setCurrentChannel($channel);
+                }
+
+                return $event;
+            }
+        }
+
+        return null;
     }
 
     /**

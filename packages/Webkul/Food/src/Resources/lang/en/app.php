@@ -57,4 +57,8 @@ return [
     'collected' => 'Collected',
     'delivered' => 'Delivered',
     'cancelled' => 'Cancelled',
+    'release-hold' => 'Release unpaid reservation',
+    'release-hold-help' => 'The slot, ingredients and coupon are returned. A payment that still arrives is recorded under Unmatched payments.',
+    'hold-released' => 'The unpaid reservation was released.',
+    'hold-paid' => 'The payment had already gone through, so the order was confirmed.',
 ];
