@@ -2,6 +2,7 @@
 
 namespace Webkul\BookingProduct\Repositories;
 
+use Closure;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -74,6 +75,23 @@ class BookingRepository extends Repository
 
             Event::dispatch('booking_product.booking.save.after', $booking);
         }
+    }
+
+    /**
+     * Units of a product taken by the bookings a scope selects. A line marked `for_order` reads the latest
+     * committed bookings and holds them until its transaction ends.
+     *
+     * @param  \Webkul\Checkout\Contracts\CartItem|array  $line
+     */
+    public function bookedQuantity($line, Closure $scope): int
+    {
+        return (int) $this->model->newQuery()
+            ->join('order_items', 'bookings.order_item_id', '=', 'order_items.id')
+            ->where('bookings.product_id', $line['product_id'])
+            ->where($scope)
+            ->when($line['for_order'] ?? false, fn ($query) => $query->lockForUpdate())
+            ->get(['order_items.qty_ordered', 'order_items.qty_canceled', 'order_items.qty_refunded'])
+            ->sum(fn ($item) => $item->qty_ordered - $item->qty_canceled - $item->qty_refunded);
     }
 
     /**

@@ -3,7 +3,6 @@
 namespace Webkul\BookingProduct\Helpers;
 
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Webkul\BookingProduct\Contracts\BookingProduct;
 use Webkul\BookingProduct\Repositories\BookingProductAppointmentSlotRepository;
 use Webkul\BookingProduct\Repositories\BookingProductDefaultSlotRepository;
@@ -250,15 +249,9 @@ class Booking
     {
         $timestamps = explode('-', $data['additional']['booking']['slot']);
 
-        $result = $this->bookingRepository->getModel()
-            ->leftJoin('order_items', 'bookings.order_item_id', '=', 'order_items.id')
-            ->addSelect(DB::raw('SUM(qty_ordered - qty_canceled - qty_refunded) as total_qty_booked'))
-            ->where('bookings.product_id', $data['product_id'])
+        return $this->bookingRepository->bookedQuantity($data, fn ($query) => $query
             ->where('bookings.from', $timestamps[0])
-            ->where('bookings.to', $timestamps[1])
-            ->first();
-
-        return $result->total_qty_booked ?? 0;
+            ->where('bookings.to', $timestamps[1]));
     }
 
     /**

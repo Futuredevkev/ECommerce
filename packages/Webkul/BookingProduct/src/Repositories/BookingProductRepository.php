@@ -2,6 +2,7 @@
 
 namespace Webkul\BookingProduct\Repositories;
 
+use Illuminate\Database\Eloquent\Collection;
 use Carbon\Carbon;
 use Illuminate\Container\Container;
 use Webkul\BookingProduct\Contracts\BookingProduct;
@@ -44,6 +45,18 @@ class BookingProductRepository extends Repository
     public function model(): string
     {
         return BookingProduct::class;
+    }
+
+    /**
+     * Hold the bookings of some products until the transaction ends, always in the same order.
+     */
+    public function lockForProducts(array $productIds): Collection
+    {
+        return $this->model->newQuery()
+            ->whereIn('product_id', $productIds)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
     }
 
     /**

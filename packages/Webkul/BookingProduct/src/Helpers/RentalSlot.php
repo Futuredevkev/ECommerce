@@ -49,17 +49,9 @@ class RentalSlot extends Booking
             $to = Carbon::createFromTimestamp($data['additional']['booking']['slot']['to'])->getTimestamp();
         }
 
-        $result = $this->bookingRepository->getModel()
-            ->leftJoin('order_items', 'bookings.order_item_id', '=', 'order_items.id')
-            ->addSelect(DB::raw('SUM(qty_ordered - qty_canceled - qty_refunded) as total_qty_booked'))
-            ->where('bookings.product_id', $data['product_id'])
-            ->where(function ($query) use ($from, $to) {
-                $query->whereBetween('bookings.from', [$from, $to])
-                    ->orWhereBetween('bookings.to', [$from, $to]);
-            })
-            ->first();
-
-        return $result->total_qty_booked ?? 0;
+        return $this->bookingRepository->bookedQuantity($data, fn ($query) => $query
+            ->where('bookings.from', '<', $to)
+            ->where('bookings.to', '>', $from));
     }
 
     /**
