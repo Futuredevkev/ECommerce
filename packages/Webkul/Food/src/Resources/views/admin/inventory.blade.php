@@ -5,7 +5,7 @@
         @endforeach
     </nav>
     <div class="flex flex-wrap gap-3">
-        @foreach (['' => [trans('food::app.stock'), $summary->total], 'low' => [trans('food::app.low-stock').' (1–5)', $summary->low_count], 'empty' => [trans('food::app.no-stock'), $summary->empty_count]] as $state => [$title, $count])
+        @foreach (['' => [trans('food::app.stock'), $summary->total], 'low' => [trans('food::app.low-stock').' (1–'.app(\Webkul\Food\Fulfillment::class)->lowStock($channel->code).')', $summary->low_count], 'empty' => [trans('food::app.no-stock'), $summary->empty_count]] as $state => [$title, $count])
             <a class="box-shadow flex grow items-center justify-between gap-4 rounded-lg border bg-white p-4 dark:bg-gray-900 {{ request('state', '') === $state ? 'border-blue-600' : 'border-gray-200 dark:border-gray-700' }}" href="{{ request()->fullUrlWithQuery(['state' => $state]) }}">{{ $title }} <strong class="text-xl">{{ $count }}</strong></a>
         @endforeach
         <button type="button" class="primary-button" @click="$refs.inventory.showModal()">+ @lang('food::app.ingredient')</button>
@@ -24,7 +24,7 @@
                         <input type="hidden" name="id" :value="row.id" />
                         <input type="hidden" name="name" :value="row.name" />
                         <input type="hidden" name="previous" :value="row.stock" />
-                        <strong class="text-xs" :class="row.stock > 5 ? 'text-green-800 dark:text-green-300' : 'text-red-800 dark:text-red-300'">@{{ row.stock > 5 ? @js(trans('food::app.extra-available')) : row.stock > 0 ? @js(trans('food::app.low-stock')) : @js(trans('food::app.no-stock')) }}</strong>
+                        <strong class="text-xs" :class="row.stock > {{ app(\Webkul\Food\Fulfillment::class)->lowStock($channel->code) }} ? 'text-green-800 dark:text-green-300' : 'text-red-800 dark:text-red-300'">@{{ row.stock > {{ app(\Webkul\Food\Fulfillment::class)->lowStock($channel->code) }} ? @js(trans('food::app.extra-available')) : row.stock > 0 ? @js(trans('food::app.low-stock')) : @js(trans('food::app.no-stock')) }}</strong>
                         <input class="w-24 rounded border p-2 dark:bg-gray-950" type="number" name="stock" min="0" max="1000000000" required :value="row.stock" :aria-label="row.name + ' · ' + @js(trans('food::app.ingredient-stock'))" />
                         <button class="secondary-button">@lang('admin::app.appearance.sections.edit.save-btn')</button>
                     </form>

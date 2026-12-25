@@ -2,6 +2,12 @@
 
 return [
     [
+        'key' => 'sales.kitchen',
+        'name' => 'food::app.kitchen',
+        'route' => 'admin.sales.kitchen.index',
+        'sort' => 10,
+    ],
+    [
         'key' => 'sales.orders.meal_status',
         'name' => 'food::app.title',
         'route' => ['admin.sales.orders.meal_status', 'admin.sales.orders.meal_hold'],

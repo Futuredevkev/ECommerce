@@ -107,7 +107,7 @@ class OrderFulfillment
             || ! array_key_exists($mode, $fees)
             || ! $this->matchesFee((float) $amount, $fees[$mode], (string) ($data['applied_cart_rule_ids'] ?? ''))
             || ($cartId && $this->reservations->hasCart($cartId))
-            || $this->reservations->occupied($channel->id, $slot) >= $this->fulfillment->capacity($channel->code)
+            || ! $this->fulfillment->fits($channel->code, $this->reservations->occupied($channel->id, $slot), (int) $dishes->sum('qty_ordered'))
         ) {
             throw new FulfillmentUnavailable(trans('food::app.unavailable'));
         }
@@ -136,6 +136,7 @@ class OrderFulfillment
             CarbonImmutable::createFromTimestampUTC($timestamp),
             $mode,
             $order->isAwaitingCheckoutPayment() ? 'awaiting' : 'received',
+            (int) $order->items->where('type', 'dish')->sum('qty_ordered'),
         );
     }
 

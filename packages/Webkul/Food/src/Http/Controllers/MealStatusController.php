@@ -4,46 +4,35 @@ namespace Webkul\Food\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Webkul\Food\Models\MealReservation;
+use Webkul\Food\MealProgress;
 use Webkul\Food\Repositories\MealReservationRepository;
-use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\OrderRepository;
 
 class MealStatusController
 {
     /**
-     * Advance the kitchen workflow without changing the Bagisto payment or shipment state.
+     * Advance the kitchen workflow and return to the board or the order it was advanced from.
      */
-    public function __invoke(Request $request, int $orderId, OrderRepository $orders, MealReservationRepository $reservations): RedirectResponse
+    public function __invoke(Request $request, int $orderId, OrderRepository $orders, MealReservationRepository $reservations, MealProgress $progress): RedirectResponse
     {
-        $order = $orders->findOrFail($orderId);
-        $reservation = $reservations->findOneWhere(['order_id' => $orderId]);
+        abort_unless($reservations->findOneWhere(['order_id' => $orderId]), 404);
 
-        abort_unless($reservation, 404);
+        $advanced = $progress->advance($orderId, (string) $request->input('status'));
 
-        $next = $this->nextStatus($reservation->mode, $reservation->status);
-        $expected = $request->input('status');
+        abort_if(! $advanced && ! $request->filled('kitchen'), 409);
 
-        abort_if(
-            in_array($order->status, [Order::STATUS_CANCELED, Order::STATUS_CLOSED], true)
-            || ! $next
-            || $expected !== $reservation->status
-            || ! $reservations->advance($orderId, $expected, $next),
-            409,
-        );
+        $response = $request->filled('kitchen')
+            ? redirect()->route('admin.sales.kitchen.index', ['channel' => (string) $request->input('kitchen')])
+            : redirect()->route('admin.sales.orders.view', $orderId);
 
-        return redirect()->route('admin.sales.orders.view', $orderId);
-    }
+        if (! $advanced) {
+            return $response->with('warning', trans('food::app.stale-status'));
+        }
 
-    /**
-     * Find the next step for this order's fulfillment mode.
-     */
-    protected function nextStatus(string $mode, string $status): ?string
-    {
-        $allowed = MealReservation::NEXT_STATUS[$status] ?? [];
+        $handedOver = ! $reservations->findOneWhere(['order_id' => $orderId])->nextStatus();
 
-        return $status === 'ready'
-            ? ($mode === 'pickup' ? 'collected' : 'delivered')
-            : ($allowed[0] ?? null);
+        return $handedOver && $orders->findOrFail($orderId)->canShip()
+            ? $response->with('warning', trans('food::app.handoff-open'))
+            : $response;
     }
 }

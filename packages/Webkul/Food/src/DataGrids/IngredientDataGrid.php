@@ -15,9 +15,12 @@ class IngredientDataGrid extends DataGrid
      */
     public function prepareQueryBuilder(): Builder
     {
+        $ingredients = app(IngredientRepository::class);
+        $channelId = app(Fulfillment::class)->inventoryChannel()->id;
+
         return DB::query()
-            ->fromSub(app(IngredientRepository::class)->balances(app(Fulfillment::class)->inventoryChannel()->id), 'balances')
-            ->when(request('state') === 'low', fn ($query) => $query->whereBetween('stock', [1, 5]))
+            ->fromSub($ingredients->balances($channelId), 'balances')
+            ->when(request('state') === 'low', fn ($query) => $query->whereBetween('stock', [1, $ingredients->lowStock($channelId)]))
             ->when(request('state') === 'empty', fn ($query) => $query->where('stock', 0));
     }
 

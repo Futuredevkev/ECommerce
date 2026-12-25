@@ -12,8 +12,10 @@ use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Food\Fulfillment;
 use Webkul\Food\Http\Controllers\CartModifierController;
+use Webkul\Food\Http\Controllers\KitchenController;
 use Webkul\Food\Http\Controllers\MealHoldController;
 use Webkul\Food\Http\Controllers\MealStatusController;
+use Webkul\Food\Http\Controllers\MealTrackingController;
 use Webkul\Food\Http\Controllers\ModifierGroupController;
 use Webkul\Food\Http\Middleware\ProtectReservedCart;
 use Webkul\Food\Listeners\OrderFulfillment;
@@ -37,6 +39,7 @@ class FoodServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../Config/acl.php', 'acl');
         $this->mergeConfigFrom(__DIR__.'/../Config/product-types.php', 'product_types');
         $this->mergeConfigFrom(__DIR__.'/../Config/menu.php', 'menu.admin');
+        $this->mergeConfigFrom(__DIR__.'/../Config/notification-types.php', 'notification_types');
 
         $this->app->bind(CheckoutReservations::class, ReservedCheckout::class);
     }
@@ -50,6 +53,15 @@ class FoodServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'food');
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'food');
         $this->app->booted(fn () => $router->pushMiddlewareToGroup('shop', ProtectReservedCart::class));
+
+        Route::get(config('app.admin_url').'/sales/kitchen', KitchenController::class)
+            ->middleware(['web', 'admin'])
+            ->name('admin.sales.kitchen.index');
+
+        Route::get('meal-status/{orderId}', MealTrackingController::class)
+            ->middleware(['web', 'shop', PreventRequestsDuringMaintenance::class, 'signed:relative'])
+            ->whereNumber('orderId')
+            ->name('shop.meal_status');
 
         Route::post(config('app.admin_url').'/sales/orders/{orderId}/meal-status', MealStatusController::class)
             ->middleware(['web', 'admin'])
@@ -117,6 +129,22 @@ class FoodServiceProvider extends ServiceProvider
                 $view->addTemplate('food::admin.order-fulfillment', [
                     'reservation' => app(MealReservationRepository::class)->findOneWhere(['order_id' => $order->id]),
                 ]);
+            }
+        });
+
+        Event::listen('bagisto.shop.customers.account.orders.view.before', function (ViewRenderEventManager $view) {
+            $order = $view->getParam('order');
+
+            if ($reservation = app(MealReservationRepository::class)->findOneWhere(['order_id' => $order->id])) {
+                $view->addTemplate('food::shop.progress', compact('order', 'reservation'));
+            }
+        });
+
+        Event::listen('bagisto.shop.checkout.success.continue-shopping.before', function (ViewRenderEventManager $view) {
+            $order = $view->getParam('order');
+
+            if ($order && app(Fulfillment::class)->selection($order->shipping_method)) {
+                $view->addTemplate('food::shop.status-link', compact('order'));
             }
         });
 

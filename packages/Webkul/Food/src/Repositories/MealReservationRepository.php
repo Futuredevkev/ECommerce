@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Food\Contracts\MealReservation;
+use Webkul\Food\Models\MealReservationProxy;
 
 class MealReservationRepository extends Repository
 {
@@ -51,9 +52,9 @@ class MealReservationRepository extends Repository
     }
 
     /**
-     * Count active holds and orders per slot without loading each reservation.
+     * Count the orders each slot holds, or the dishes they add up to, without loading each reservation.
      */
-    public function occupancy(int $channelId, CarbonImmutable $first, CarbonImmutable $last): Collection
+    public function occupancy(int $channelId, CarbonImmutable $first, CarbonImmutable $last, bool $dishes = false): Collection
     {
         return $this->model->newQuery()
             ->where('channel_id', $channelId)
@@ -61,7 +62,7 @@ class MealReservationRepository extends Repository
             ->where('status', '!=', 'cancelled')
             ->groupBy('slot_at')
             ->toBase()
-            ->selectRaw('slot_at, count(*) as reserved_count')
+            ->selectRaw('slot_at, '.($dishes ? 'sum(dishes)' : 'count(*)').' as reserved_count')
             ->get()
             ->mapWithKeys(fn ($row) => [
                 CarbonImmutable::parse($row->slot_at, 'UTC')->timestamp => (int) $row->reserved_count,
@@ -69,17 +70,16 @@ class MealReservationRepository extends Repository
     }
 
     /**
-     * Use a current row read while holding the agenda lock.
+     * Read the dishes of each reservation in a slot while holding the agenda lock.
      */
-    public function occupied(int $channelId, CarbonImmutable $slot): int
+    public function occupied(int $channelId, CarbonImmutable $slot): Collection
     {
         return $this->model->newQuery()
             ->where('channel_id', $channelId)
             ->where('slot_at', $this->utc($slot))
             ->where('status', '!=', 'cancelled')
             ->lockForUpdate()
-            ->get(['id'])
-            ->count();
+            ->pluck('dishes');
     }
 
     /**
@@ -128,7 +128,7 @@ class MealReservationRepository extends Repository
     /**
      * Store the chosen fulfillment mode and slot with the order.
      */
-    public function reserve(int $orderId, ?int $cartId, int $channelId, CarbonImmutable $slot, string $mode, string $status = 'received'): MealReservation
+    public function reserve(int $orderId, ?int $cartId, int $channelId, CarbonImmutable $slot, string $mode, string $status = 'received', int $dishes = 0): MealReservation
     {
         return $this->create([
             'order_id' => $orderId,
@@ -136,6 +136,7 @@ class MealReservationRepository extends Repository
             'channel_id' => $channelId,
             'slot_at' => $this->utc($slot),
             'mode' => $mode,
+            'dishes' => $dishes,
             'status' => $status,
         ]);
     }
@@ -148,6 +149,21 @@ class MealReservationRepository extends Repository
         return (bool) $this->model->newQuery()->where('order_id', $orderId)
             ->where('status', $current)
             ->update(['status' => $next]);
+    }
+
+    /**
+     * List the paid or offline meals the kitchen still has to hand over, earliest slot first.
+     */
+    public function kitchen(int $channelId): Collection
+    {
+        return $this->model->newQuery()
+            ->with(['order.items', 'order.channel'])
+            ->where('channel_id', $channelId)
+            ->whereIn('status', array_keys(MealReservationProxy::modelClass()::NEXT_STATUS))
+            ->orderBy('slot_at')
+            ->orderBy('id')
+            ->limit(200)
+            ->get();
     }
 
     /**

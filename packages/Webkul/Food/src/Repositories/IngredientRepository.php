@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Food\Contracts\Ingredient;
 use Webkul\Food\Exceptions\FulfillmentUnavailable;
+use Webkul\Food\Fulfillment;
 
 class IngredientRepository extends Repository
 {
@@ -59,7 +60,7 @@ class IngredientRepository extends Repository
 
         return (object) [
             'total' => $total,
-            'low_count' => $this->stocks($channelId)->whereBetween('stock', [1, 5])->count(),
+            'low_count' => $this->stocks($channelId)->whereBetween('stock', [1, $this->lowStock($channelId)])->count(),
             'empty_count' => $total - $this->stocks($channelId)->where('stock', '>', 0)->count(),
         ];
     }
@@ -135,6 +136,8 @@ class IngredientRepository extends Repository
             }
         }
 
+        $this->warnLowStock($quantities, $channelId);
+
         if ($quantities) {
             DB::afterCommit(fn () => Event::dispatch('food.menu.update.after'));
         }
@@ -151,6 +154,35 @@ class IngredientRepository extends Repository
 
         if ($quantities) {
             DB::afterCommit(fn () => Event::dispatch('food.menu.update.after'));
+        }
+    }
+
+    /**
+     * The low stock limit of a channel.
+     */
+    public function lowStock(int $channelId): int
+    {
+        return app(Fulfillment::class)->lowStock(core()->getAllChannels()->find($channelId)->code ?? '');
+    }
+
+    /**
+     * Announce, once the order is saved, each ingredient whose balance has just reached the low stock limit.
+     */
+    protected function warnLowStock(array $quantities, int $channelId): void
+    {
+        $limit = $this->lowStock($channelId);
+
+        foreach ($this->stock(array_keys($quantities), $channelId) as $id => $stock) {
+            if (
+                $stock <= $limit
+                && $stock + $quantities[$id] > $limit
+            ) {
+                DB::afterCommit(fn () => Event::dispatch('food.ingredient.low', [[
+                    'ingredient_id' => $id,
+                    'channel_id' => $channelId,
+                    'stock' => (int) $stock,
+                ]]));
+            }
         }
     }
 

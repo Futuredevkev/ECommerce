@@ -17,6 +17,9 @@ $fields = [
     'special_dates' => 'textarea',
     'slot_minutes' => 'select',
     'capacity' => 'text',
+    'dish_capacity' => 'text',
+    'low_stock_limit' => 'text',
+    'notify_status' => 'boolean',
 ];
 
 $validation = [
@@ -32,6 +35,8 @@ $validation = [
     'special_dates' => 'nullable|string|max:4000|regex:/^(?:\d{4}-\d{2}-\d{2};(?:[0-2]\d:[0-5]\d;[0-2]\d:[0-5]\d)?;?(?:\r?\n)?)+$/D',
     'slot_minutes' => 'in:15,30,60',
     'capacity' => 'integer|min:1|max:1000',
+    'dish_capacity' => 'nullable|integer|min:1|max:100000',
+    'low_stock_limit' => 'nullable|integer|min:0|max:100000',
 ];
 
 return [

@@ -4,8 +4,10 @@ namespace Webkul\Food;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\URL;
 use Webkul\Core\Contracts\Channel;
 use Webkul\Food\Repositories\MealReservationRepository;
+use Webkul\Sales\Contracts\Order;
 
 class Fulfillment
 {
@@ -108,7 +110,7 @@ class Fulfillment
     /**
      * Get available start times after removing the slots already filled.
      */
-    public function available(int $channelId, string $channel): Collection
+    public function available(int $channelId, string $channel, int $dishes = 0): Collection
     {
         $slots = $this->schedule($channel);
 
@@ -119,7 +121,50 @@ class Fulfillment
         $used = $this->reservations->occupancy($channelId, $slots->first(), $slots->last());
         $capacity = $this->capacity($channel);
 
-        return $slots->filter(fn ($slot) => $used->get($slot->timestamp, 0) < $capacity);
+        $free = $slots->filter(fn ($slot) => $used->get($slot->timestamp, 0) < $capacity);
+
+        if (! $limit = $this->dishCapacity($channel)) {
+            return $free;
+        }
+
+        $load = $this->reservations->occupancy($channelId, $slots->first(), $slots->last(), true);
+
+        return $free->filter(fn ($slot) => $load->get($slot->timestamp, 0) + max($dishes, 1) <= $limit);
+    }
+
+    /**
+     * Whether a slot still has room for an order, given the dishes of each reservation it holds.
+     */
+    public function fits(string $channel, Collection $booked, int $dishes): bool
+    {
+        $limit = $this->dishCapacity($channel);
+
+        return $booked->count() < $this->capacity($channel)
+            && (! $limit || $booked->sum() + $dishes <= $limit);
+    }
+
+    /**
+     * The dishes the kitchen prepares per slot, or zero when only orders are limited.
+     */
+    public function dishCapacity(string $channel): int
+    {
+        return max(0, (int) $this->setting($channel, 'dish_capacity'));
+    }
+
+    /**
+     * The portions an ingredient has to drop to before the store is warned.
+     */
+    public function lowStock(string $channel): int
+    {
+        return max(0, (int) ($this->setting($channel, 'low_stock_limit') ?? 5));
+    }
+
+    /**
+     * Whether customers are emailed as their meal advances.
+     */
+    public function notifiesCustomer(string $channel): bool
+    {
+        return (bool) $this->setting($channel, 'notify_status');
     }
 
     /**
@@ -160,6 +205,15 @@ class Fulfillment
         }
 
         return [$match[1], (int) $match[2]];
+    }
+
+    /**
+     * A signed link to follow an order without an account, on the address configured for its store.
+     */
+    public function statusUrl(Order $order): string
+    {
+        return rtrim(core()->getStoreAddress($order->channel), '/')
+            .URL::signedRoute('shop.meal_status', ['orderId' => $order->id], absolute: false);
     }
 
     /**

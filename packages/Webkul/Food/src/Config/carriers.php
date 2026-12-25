@@ -19,6 +19,9 @@ return [
         'special_dates' => '',
         'slot_minutes' => '30',
         'capacity' => '8',
+        'dish_capacity' => '',
+        'low_stock_limit' => '5',
+        'notify_status' => true,
         'class' => Meal::class,
     ],
 ];

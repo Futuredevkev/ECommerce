@@ -1050,11 +1050,11 @@ class Core
     }
 
     /**
-     * The configured address of the current channel, or the application's when the channel has none.
+     * The configured address of a channel, the current one by default, or the application's when it has none.
      */
-    protected function getStoreAddress(): string
+    public function getStoreAddress(?Channel $channel = null): string
     {
-        return $this->withScheme($this->getCurrentChannel()?->hostname ?: config('app.url'));
+        return $this->withScheme(($channel ?? $this->getCurrentChannel())?->hostname ?: config('app.url'));
     }
 
     /**

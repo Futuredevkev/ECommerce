@@ -42,7 +42,7 @@ class Meal extends AbstractShipping
         $menu = $schedules->forDishes($cart->items->where('type', 'dish')->pluck('product_id')->all());
         $rates = [];
 
-        foreach ($fulfillment->available($cart->channel_id, $channel) as $slot) {
+        foreach ($fulfillment->available($cart->channel_id, $channel, (int) $cart->items->where('type', 'dish')->sum('quantity')) as $slot) {
             if (! $schedules->permits($menu, $slot)) {
                 continue;
             }
