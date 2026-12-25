@@ -144,6 +144,7 @@ class FoodServiceProvider extends ServiceProvider
         Event::listen('checkout.order.save.before', OrderFulfillment::class.'@beforeOrder');
         Event::listen('checkout.order.save.after', OrderFulfillment::class.'@afterOrder');
         Event::listen('sales.order.cancel.after', OrderFulfillment::class.'@afterCancellation');
+        Event::listen('sales.refund.save.after', OrderFulfillment::class.'@afterRefund');
         Event::listen('checkout.cart.validate.items.after', OrderFulfillment::class.'@refreshQuote');
     }
 }

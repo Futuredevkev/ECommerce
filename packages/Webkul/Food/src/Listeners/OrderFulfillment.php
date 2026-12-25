@@ -14,6 +14,7 @@ use Webkul\Food\Repositories\DishScheduleRepository;
 use Webkul\Food\Repositories\IngredientRepository;
 use Webkul\Food\Repositories\MealReservationRepository;
 use Webkul\Sales\Contracts\Order;
+use Webkul\Sales\Contracts\Refund;
 use Webkul\Sales\Models\Order as OrderModel;
 
 class OrderFulfillment
@@ -143,15 +144,36 @@ class OrderFulfillment
      */
     public function afterCancellation(Order $order): void
     {
-        if (
-            $order->status === OrderModel::STATUS_CANCELED
-            && $this->fulfillment->selection($order->shipping_method)
-        ) {
-            $this->reservations->release(
-                $order->id,
-                fn () => $this->ingredients->restore($this->ingredients->quantities($order->items), $order->channel_id),
-            );
+        if ($order->status === OrderModel::STATUS_CANCELED) {
+            $this->release($order);
         }
+    }
+
+    /**
+     * Release the fulfillment capacity once every item of the order has been refunded.
+     */
+    public function afterRefund(Refund $refund): void
+    {
+        $order = $refund->order()->first();
+
+        if ($order?->status === OrderModel::STATUS_CLOSED) {
+            $this->release($order);
+        }
+    }
+
+    /**
+     * Free the slot, returning the ingredients the kitchen has not started on.
+     */
+    protected function release(Order $order): void
+    {
+        if (! $this->fulfillment->selection($order->shipping_method)) {
+            return;
+        }
+
+        $this->reservations->release(
+            $order->id,
+            fn () => $this->ingredients->restore($this->ingredients->quantities($order->items), $order->channel_id),
+        );
     }
 
     /**

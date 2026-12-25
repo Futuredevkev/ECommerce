@@ -25,7 +25,7 @@ class MealStatusController
         $expected = $request->input('status');
 
         abort_if(
-            $order->status === Order::STATUS_CANCELED
+            in_array($order->status, [Order::STATUS_CANCELED, Order::STATUS_CLOSED], true)
             || ! $next
             || $expected !== $reservation->status
             || ! $reservations->advance($orderId, $expected, $next),

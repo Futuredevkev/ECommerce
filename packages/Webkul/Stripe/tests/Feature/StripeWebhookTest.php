@@ -10,13 +10,17 @@ use Webkul\CartRule\Models\CartRuleCoupon;
 use Webkul\Checkout\Facades\Cart as CartFacade;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Food\Fulfillment;
+use Webkul\Food\Models\MealReservation;
+use Webkul\Notification\Models\Notification;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderComment;
 use Webkul\Sales\Models\OrderTransaction;
 use Webkul\Sales\Models\Refund;
+use Webkul\Sales\Models\UnmatchedPayment;
 use Webkul\Sales\Repositories\RefundRepository;
 use Webkul\Stripe\Payment\MealCheckout;
 use Webkul\Stripe\Payment\Stripe;
+use Webkul\User\Models\Admin;
 
 /**
  * Post an event to the webhook, signed the way Stripe signs it with the given secret.
@@ -161,6 +165,28 @@ function stripeMealSession(Cart $cart): array
     ];
 }
 
+/**
+ * Take a meal order through a reserved checkout to the moment Stripe reports it paid.
+ */
+function paidStripeMealOrder(): array
+{
+    [$cart, , $slot] = stripeMealCart();
+    $session = stripeMealSession($cart);
+
+    test()->fakeStripeApi(['POST /v1/checkout/sessions' => [200, $session]]);
+    test()->get(test()->postJson(route('shop.checkout.onepage.orders.store'))->json('data.redirect_url'));
+
+    $order = Order::query()->where('cart_id', $cart->id)->sole();
+    $paid = array_merge($session, [
+        'status' => 'complete',
+        'payment_status' => 'paid',
+        'payment_intent' => 'pi_test_meal',
+        'metadata' => ['food_order_id' => (string) $order->id, 'food_channel' => $cart->channel->code],
+    ]);
+
+    return [$order, $paid, $slot];
+}
+
 beforeEach(function () {
     $this->setConfig([
         'sales.payment_methods.stripe.active' => '1',
@@ -276,6 +302,131 @@ it('rolls back a failed gateway request and releases a closed meal checkout with
         ->and($cart->fresh()->is_active)->toBeTruthy()
         ->and(app(Fulfillment::class)->available($cart->channel_id, $cart->channel->code)->has($slot->timestamp))->toBeTrue();
 })->with(['cancelled' => [false], 'abandoned' => [true]]);
+
+it('releases the slot and stops the kitchen once a paid meal is refunded in full', function () {
+    [$order, $paid, $slot] = paidStripeMealOrder();
+
+    postStripeWebhookEvent('checkout.session.completed', $paid)->assertJsonPath('status', 'order_placed');
+
+    $order->refresh();
+
+    app(RefundRepository::class)->create(['order_id' => $order->id, 'refund' => [
+        'items' => $order->items->mapWithKeys(fn ($item) => [$item->id => $item->qty_to_refund])->all(),
+        'shipping' => $order->base_shipping_invoiced,
+        'adjustment_refund' => 0,
+        'adjustment_fee' => 0,
+    ]]);
+
+    $this->actingAs(Admin::factory()->create(), 'admin');
+    $this->post(route('admin.sales.orders.meal_status', $order->id), ['status' => 'received'])->assertConflict();
+
+    expect($order->refresh()->status)->toBe(Order::STATUS_CLOSED)
+        ->and(MealReservation::query()->where('order_id', $order->id)->sole()->status)->toBe('cancelled')
+        ->and(app(Fulfillment::class)->available($order->channel_id, $order->channel->code)->contains(fn ($free) => $free->equalTo($slot)))->toBeTrue();
+});
+
+it('keeps the slot of a paid meal refunded only in part', function () {
+    [$order, $paid] = paidStripeMealOrder();
+
+    postStripeWebhookEvent('checkout.session.completed', $paid)->assertJsonPath('status', 'order_placed');
+
+    app(RefundRepository::class)->create(['order_id' => $order->id, 'refund' => [
+        'items' => [],
+        'shipping' => 0,
+        'adjustment_refund' => 1,
+        'adjustment_fee' => 0,
+    ]]);
+
+    expect(MealReservation::query()->where('order_id', $order->id)->sole()->status)->toBe('received');
+});
+
+it('records a payment for a meal whose reservation was already released', function () {
+    [$order, $paid] = paidStripeMealOrder();
+
+    MealReservation::query()->where('order_id', $order->id)->update(['status' => 'cancelled']);
+
+    postStripeWebhookEvent('checkout.session.completed', $paid)->assertJsonPath('status', 'order_not_placed');
+
+    expect(UnmatchedPayment::query()->where('transaction_id', 'pi_test_meal')->sole())
+        ->cart_id->toBe($order->cart_id)
+        ->order_id->toBe($order->id);
+});
+
+// ============================================================================
+// Payments Without An Order
+// ============================================================================
+
+it('records a paid checkout that no longer matches its cart once and tells the merchant', function () {
+    $cart = $this->createCartWithItems('stripe');
+    $session = paidStripeCheckoutSession($cart, ['amount_total' => 1 + (int) round($cart->base_grand_total * 100)]);
+
+    postStripeWebhookEvent('checkout.session.completed', $session)->assertJsonPath('status', 'order_not_placed');
+    postStripeWebhookEvent('checkout.session.completed', $session)->assertJsonPath('status', 'order_not_placed');
+
+    $payment = UnmatchedPayment::query()->where('transaction_id', $session['payment_intent'])->sole();
+
+    expect($payment)
+        ->payment_method->toBe('stripe')
+        ->status->toBe(UnmatchedPayment::STATUS_PENDING)
+        ->cart_id->toBe($cart->id)
+        ->order_id->toBeNull()
+        ->customer_email->toBe($cart->customer_email)
+        ->and((float) $payment->amount)->toBePrice($session['amount_total'] / 100)
+        ->and(Notification::query()->where('type', 'payment.unmatched')->get()->where('data.unmatched_payment_id', $payment->id))->toHaveCount(1);
+});
+
+it('records a second payment for a cart that already has its order', function () {
+    $order = placeStripeOrderByWebhook();
+    $cart = Cart::query()->find($order->cart_id);
+
+    postStripeWebhookEvent('checkout.session.completed', paidStripeCheckoutSession($cart, [
+        'id' => 'cs_test_second',
+        'payment_intent' => 'pi_test_second_'.$cart->id,
+    ]))->assertJsonPath('status', 'order_not_placed');
+
+    expect(UnmatchedPayment::query()->where('cart_id', $cart->id)->sole())
+        ->transaction_id->toBe('pi_test_second_'.$cart->id)
+        ->order_id->toBe($order->id);
+});
+
+it('closes a recorded payment once an order holds it', function () {
+    $cart = $this->createCartWithItems('stripe');
+    $session = paidStripeCheckoutSession($cart);
+
+    $cart->update(['is_active' => false]);
+    postStripeWebhookEvent('checkout.session.completed', $session)->assertJsonPath('status', 'order_not_placed');
+
+    $cart->update(['is_active' => true]);
+    postStripeWebhookEvent('checkout.session.completed', $session)->assertJsonPath('status', 'order_placed');
+
+    expect(UnmatchedPayment::query()->where('cart_id', $cart->id)->sole()->status)->toBe(UnmatchedPayment::STATUS_RESOLVED);
+});
+
+it('closes a recorded payment once Stripe refunds all of it', function () {
+    $cart = $this->createCartWithItems('stripe');
+    $session = paidStripeCheckoutSession($cart, ['amount_total' => 100]);
+
+    $this->fakeStripeApi(['GET /v1/checkout/sessions' => [200, stripeCheckoutSessionList([$session])]]);
+    postStripeWebhookEvent('checkout.session.completed', $session)->assertJsonPath('status', 'order_not_placed');
+
+    postStripeWebhookEvent('charge.refunded', [
+        'id' => 'ch_test_unmatched',
+        'object' => 'charge',
+        'payment_intent' => $session['payment_intent'],
+        'currency' => $session['currency'],
+        'amount' => 100,
+        'amount_refunded' => 100,
+        'refunded' => true,
+    ])->assertJsonPath('status', 'order_not_found');
+
+    expect(UnmatchedPayment::query()->where('cart_id', $cart->id)->sole()->status)->toBe(UnmatchedPayment::STATUS_RESOLVED);
+});
+
+it('records nothing for a paid checkout that became an order', function () {
+    $order = placeStripeOrderByWebhook();
+
+    expect(UnmatchedPayment::query()->where('cart_id', $order->cart_id)->exists())->toBeFalse();
+});
 
 // ============================================================================
 // Signatures

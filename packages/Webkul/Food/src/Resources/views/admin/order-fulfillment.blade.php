@@ -11,7 +11,7 @@
 
         @if (
             bouncer()->hasPermission('sales.orders.meal_status')
-            && $order->status !== \Webkul\Sales\Models\Order::STATUS_CANCELED
+            && ! in_array($order->status, [\Webkul\Sales\Models\Order::STATUS_CANCELED, \Webkul\Sales\Models\Order::STATUS_CLOSED], true)
             && ($next = \Webkul\Food\Models\MealReservation::NEXT_STATUS[$reservation->status] ?? [])
         )
             <form class="mt-3" method="POST" action="{{ route('admin.sales.orders.meal_status', $order->id) }}">
