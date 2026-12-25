@@ -55,7 +55,7 @@
                         <img
                             class="aspect-square max-h-full w-full max-w-full select-none transition-transform duration-300 ease-in-out"
                             :src="media.frame_image_url ?? media.large_image_url"
-                            :class="{ 'object-cover': media.frame_position }"
+                            :class="media.frame_position ? 'object-cover' : 'object-contain'"
                             :style="media.frame_position ? { objectPosition: media.frame_position } : null"
                             :alt="media.alt"
                             v-on:error="$emit('media-error', $event)"

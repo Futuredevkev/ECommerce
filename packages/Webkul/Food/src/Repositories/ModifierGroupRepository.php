@@ -75,14 +75,15 @@ class ModifierGroupRepository extends Repository
     }
 
     /**
-     * Return a bounded page of menu references or resolve existing selections.
+     * Return a bounded page of menu references or resolve existing selections. Dishes go by their name in
+     * the panel's language, and are also found by their code.
      */
     public function references(string $kind, string $term, int $page, array $ids, ?int $except, ?int $assignment = null): Collection
     {
         [$query, $label] = match ($kind) {
             'groups' => [DB::table('food_modifier_groups'), 'name'],
             'ingredients' => [DB::table('food_ingredients'), 'name'],
-            'dishes' => [DB::table('products')->where('type', 'dish'), 'sku'],
+            'dishes' => [DB::table('products')->where('products.type', 'dish'), 'details.name'],
             'sizes' => [DB::table('food_base_choices')->when($except, fn ($query) => $query->where('group_id', '!=', $except)), 'label'],
         };
 
@@ -90,15 +91,23 @@ class ModifierGroupRepository extends Repository
             $query->leftJoin('food_product_modifiers as assignment', function ($join) use ($assignment) {
                 $join->on('assignment.product_id', '=', 'products.id')
                     ->where('assignment.group_id', $assignment ?? 0);
-            })->select('products.id', 'sku as label', 'assignment.group_id as assigned')
+            })->leftJoin('product_flat as details', fn ($join) => $join->on('details.product_id', '=', 'products.id')
+                ->where('details.locale', app()->getLocale())
+                ->where('details.channel', core()->getDefaultChannelCode()))
+                ->select('products.id', 'assignment.group_id as assigned')
+                ->selectRaw('COALESCE('.DB::getTablePrefix().'details.name, '.DB::getTablePrefix().'products.sku) as label')
                 ->orderByRaw('CASE WHEN '.DB::getTablePrefix().'assignment.group_id IS NULL THEN 1 ELSE 0 END');
         } else {
             $query->select('id', $label.' as label');
         }
 
-        return $query->when($ids, fn ($query) => $query->whereIn('id', $ids))
-            ->when($term !== '', fn ($query) => $query->whereLike($label, '%'.$term.'%'))
-            ->orderBy($label)->orderBy('id')->forPage($page, $ids ? count($ids) : 20)->get();
+        $id = $kind === 'dishes' ? 'products.id' : 'id';
+
+        return $query->when($ids, fn ($query) => $query->whereIn($id, $ids))
+            ->when($term !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->whereLike($label, '%'.$term.'%')
+                ->when($kind === 'dishes', fn ($query) => $query->orWhereLike('products.sku', '%'.$term.'%'))))
+            ->orderBy($label)->orderBy($id)->forPage($page, $ids ? count($ids) : 20)->get();
     }
 
     /**

@@ -33,7 +33,7 @@
                 <div class="flex shrink-0 items-center justify-between gap-8">
                     <a
                         :href="navigationLink"
-                        class="hidden max-lg:flex"
+                        class="hidden py-1 max-lg:flex"
                         v-if="navigationLink && ! presentation.layout"
                     >
                         <p class="items-center text-xl max-md:text-base max-sm:text-sm">

@@ -34,7 +34,7 @@
                             <x-slot:toggle>
                                 <button 
                                     type="button"
-                                    class="cursor-pointer text-base text-blue-700 max-sm:text-sm focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-hidden rounded-sm"
+                                    class="cursor-pointer py-1 text-base text-blue-700 max-sm:text-sm focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:outline-hidden rounded-sm"
                                     v-if="! cart.coupon_code"
                                 >
                                     @lang('shop::app.checkout.coupon.apply')

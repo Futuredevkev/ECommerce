@@ -230,7 +230,7 @@
                                                 </p>
                                             </a>
 
-                                                <a v-if="item.edit_options_url" :href="item.edit_options_url" class="text-sm underline">
+                                                <a v-if="item.edit_options_url" :href="item.edit_options_url" class="inline-block py-1 text-sm underline">
                                                     @lang('food::app.edit-extras')
                                                 </a>
 
@@ -343,7 +343,7 @@
 
                                                 <!-- For Mobile view Remove Button -->
                                                 <span
-                                                    class="hidden cursor-pointer text-sm text-blue-700 max-md:block"
+                                                    class="hidden cursor-pointer py-1 text-sm text-blue-700 max-md:block"
                                                     role="button"
                                                     tabindex="0"
                                                     @click="removeItem(item.id)"

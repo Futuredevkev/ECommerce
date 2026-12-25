@@ -41,7 +41,7 @@
                                 <!-- Image -->
                                 @if ($item->product?->base_image_url)
                                     <img
-                                        class="relative h-15 max-h-15 w-full max-w-15 rounded-sm"
+                                        class="relative h-15 max-h-15 w-full max-w-15 object-cover rounded-sm"
                                         src="{{ $item->product->base_image_url }}"
                                     >
                                 @else

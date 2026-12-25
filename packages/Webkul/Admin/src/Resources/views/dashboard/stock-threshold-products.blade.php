@@ -31,7 +31,7 @@
                             <template v-if="product.image">
                                 <div class="">
                                     <img
-                                        class="max-h-16.25 min-h-16.25 min-w-16.25 max-w-16.25 rounded-sm"
+                                        class="max-h-16.25 min-h-16.25 min-w-16.25 max-w-16.25 rounded-sm object-cover"
                                         :src="product.image"
                                     >
                                 </div>

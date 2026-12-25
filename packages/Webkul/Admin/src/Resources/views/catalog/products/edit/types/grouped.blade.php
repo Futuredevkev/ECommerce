@@ -55,7 +55,7 @@
 
                                 <!-- Image -->
                                 <div
-                                    class="relative h-15 max-h-15 w-full max-w-15 overflow-hidden rounded-sm"
+                                    class="relative h-15 max-h-15 w-full max-w-15 object-cover overflow-hidden rounded-sm"
                                     :class="{'overflow-hidden rounded-sm border border-dashed border-gray-300 dark:border-gray-800 dark:mix-blend-exclusion dark:invert': ! element.associated_product.images.length}"
                                 >
                                     <template v-if="! element.associated_product.images.length">

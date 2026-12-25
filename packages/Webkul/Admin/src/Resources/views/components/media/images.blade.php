@@ -406,6 +406,7 @@
         <div class="group relative grid max-h-30 min-w-30 justify-items-center overflow-hidden rounded-sm transition-all hover:border-gray-400">
             <!-- Image Preview -->
             <img
+                class="object-cover"
                 :src="image.url"
                 :style="{'width': this.width, 'height': this.height}"
             />

@@ -502,6 +502,24 @@ it('sells a shared extra in every channel from that channel\'s own balance', fun
 // Shared Dish Assignments
 // ============================================================================
 
+it('finds dishes by the name the merchant gave them and by their code', function () {
+    $groups = app(ModifierGroupRepository::class);
+    $dish = stockedDish(10);
+    $name = 'Milanesa '.uniqid();
+
+    DB::table('product_flat')->where('product_id', $dish->id)->update(['name' => $name]);
+
+    foreach ([$name, $dish->sku] as $term) {
+        $found = $groups->references('dishes', $term, 1, [], null);
+
+        expect($found)->toHaveCount(1)
+            ->and($found->first()->id)->toEqual($dish->id)
+            ->and($found->first()->label)->toBe($name);
+    }
+
+    expect($groups->references('dishes', '', 1, [$dish->id], null)->sole()->label)->toBe($name);
+});
+
 it('retains unseen dishes and rolls back invalid changes to a shared recipe', function () {
     $groups = app(ModifierGroupRepository::class);
     $first = stockedDish(10);
