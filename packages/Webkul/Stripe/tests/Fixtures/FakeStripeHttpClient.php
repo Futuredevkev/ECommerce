@@ -2,6 +2,7 @@
 
 namespace Webkul\Stripe\Tests\Fixtures;
 
+use Illuminate\Support\Facades\DB;
 use Stripe\HttpClient\ClientInterface;
 use Stripe\Util\CaseInsensitiveArray;
 
@@ -28,6 +29,7 @@ class FakeStripeHttpClient implements ClientInterface
             'method' => strtoupper($method),
             'path' => $path,
             'params' => $params,
+            'transactions' => DB::transactionLevel(),
         ];
 
         [$status, $body] = $this->responses[strtoupper($method).' '.$path] ?? [404, [

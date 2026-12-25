@@ -8,11 +8,9 @@ use Stripe\Checkout\Session;
 use Stripe\Exception\InvalidRequestException;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
-use Webkul\Food\Exceptions\FulfillmentUnavailable;
-use Webkul\Food\Fulfillment;
-use Webkul\Food\Repositories\MealReservationRepository;
-use Webkul\Food\ReservedCheckout;
+use Webkul\Payment\Contracts\CheckoutReservations;
 use Webkul\Sales\Contracts\Order;
+use Webkul\Sales\Exceptions\OrderValidationException;
 use Webkul\Sales\Models\Order as OrderModel;
 use Webkul\Sales\Repositories\InvoiceRepository;
 use Webkul\Sales\Repositories\OrderRepository;
@@ -33,15 +31,14 @@ class MealCheckout
     public const SESSION_MINUTES = 31;
 
     /**
-     * Wire Stripe to the gateway-independent meal reservation lifecycle.
+     * Wire Stripe to the gateway-independent reservation lifecycle.
      */
     public function __construct(
-        protected ReservedCheckout $checkout,
+        protected CheckoutReservations $checkout,
         protected Stripe $stripe,
         protected OrderRepository $orders,
         protected InvoiceRepository $invoices,
         protected OrderTransactionRepository $transactions,
-        protected MealReservationRepository $reservations,
     ) {}
 
     /**
@@ -57,24 +54,18 @@ class MealCheckout
             request()->integer('cart') !== $cart->id
             || ! request()->hasValidSignatureWhileIgnoring(['buy_now'])
         ) {
-            throw new FulfillmentUnavailable(trans('food::app.unavailable'));
+            throw new OrderValidationException(trans('stripe::app.response.session-invalid'));
         }
 
         $newSession = null;
-        $order = $this->checkout->start($cart, 'stripe', function () {
+        $expiresAt = now()->addMinutes(self::SESSION_MINUTES)->getTimestamp();
+        $order = $this->checkout->start($cart, 'stripe', $expiresAt, function () {
             Cart::refreshCart();
             Cart::collectTotals();
             app(OnepageController::class)->validateOrder();
 
             return Cart::getCart();
-        }, function (Order $order) use (&$newSession) {
-            [, $startsAt] = app(Fulfillment::class)->selection($order->shipping_method);
-            $expiresAt = now()->addMinutes(self::SESSION_MINUTES)->getTimestamp();
-
-            if ($expiresAt >= $startsAt) {
-                throw new FulfillmentUnavailable(trans('food::app.unavailable'));
-            }
-
+        }, function (Order $order) use (&$newSession, $expiresAt) {
             $newSession = $this->stripe->createReservedSession($order, $expiresAt);
 
             if (
@@ -105,7 +96,7 @@ class MealCheckout
         }
 
         if (! $session->url || $session->status !== 'open') {
-            throw new FulfillmentUnavailable(trans('food::app.unavailable'));
+            throw new OrderValidationException(trans('stripe::app.response.session-invalid'));
         }
 
         return redirect($session->url);
@@ -180,15 +171,9 @@ class MealCheckout
      */
     public function reconcile(): void
     {
-        $this->reservations->eachDuePayment(function ($reservation) {
-            $order = $this->orders->find($reservation->order_id);
-
-            if ($order?->payment?->method === 'stripe') {
-                try {
-                    $this->reconcileOrder($order);
-                } catch (\Throwable $exception) {
-                    report($exception);
-                }
+        $this->checkout->eachDuePayment(function (Order $order) {
+            if ($order->payment->method === 'stripe') {
+                $this->reconcileOrder($order);
             }
         });
     }

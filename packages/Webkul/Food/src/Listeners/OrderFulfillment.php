@@ -91,7 +91,7 @@ class OrderFulfillment
             throw new FulfillmentUnavailable(trans('food::app.unavailable'));
         }
 
-        $this->reservations->lockChannel($channel->id);
+        $this->reservations->lockAgenda($channel->id);
 
         [$mode, $timestamp] = $selection;
         $slot = $this->fulfillment->slot($channel->code, $timestamp);

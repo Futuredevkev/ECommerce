@@ -27,11 +27,27 @@ class MealReservationRepository extends Repository
     }
 
     /**
-     * Lock an existing channel row to serialize checkout even for a previously unused slot.
+     * Lock the channel's agenda to serialize bookings even for a previously unused slot.
      */
-    public function lockChannel(int $channelId): void
+    public function lockAgenda(int $channelId): void
     {
-        DB::table('channels')->where('id', $channelId)->lockForUpdate()->first();
+        $agenda = DB::table('meal_agendas')->where('channel_id', $channelId);
+
+        if ($agenda->clone()->lockForUpdate()->first()) {
+            return;
+        }
+
+        $this->openAgenda($channelId);
+
+        $agenda->lockForUpdate()->first();
+    }
+
+    /**
+     * Give a channel the row its bookings are serialized on.
+     */
+    public function openAgenda(int $channelId): void
+    {
+        DB::table('meal_agendas')->insertOrIgnore(['channel_id' => $channelId]);
     }
 
     /**
@@ -53,7 +69,7 @@ class MealReservationRepository extends Repository
     }
 
     /**
-     * Use a current row read while holding the channel lock.
+     * Use a current row read while holding the agenda lock.
      */
     public function occupied(int $channelId, CarbonImmutable $slot): int
     {

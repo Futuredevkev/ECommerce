@@ -6,6 +6,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Payment\Contracts\CheckoutReservations;
 use Webkul\Stripe\Payment\MealCheckout;
 use Webkul\Stripe\Payment\Stripe;
 
@@ -36,10 +37,10 @@ class StripeServiceProvider extends ServiceProvider
                 return null;
             }
 
-            $selection = app('Webkul\Food\Fulfillment')->selection($shippingMethod);
+            $startsAt = app(CheckoutReservations::class)->startsAt($shippingMethod);
 
             return app(Stripe::class)->supportsReservation($channel)
-                && (! $selection || $selection[1] > now()->addMinutes(MealCheckout::SESSION_MINUTES)->timestamp);
+                && (! $startsAt || $startsAt > now()->addMinutes(MealCheckout::SESSION_MINUTES)->timestamp);
         });
 
         Event::listen('food.checkout.payment.resume', function (string $method, $cart) {

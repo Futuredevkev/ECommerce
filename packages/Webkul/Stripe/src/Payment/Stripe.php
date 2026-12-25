@@ -9,15 +9,27 @@ use Stripe\Checkout\Session;
 use Stripe\Coupon;
 use Stripe\Event;
 use Stripe\Exception\SignatureVerificationException;
+use Stripe\HttpClient\CurlClient;
 use Stripe\Stripe as BaseStripe;
 use Stripe\Webhook;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Payment\Contracts\CheckoutReservations;
 use Webkul\Payment\Payment\Payment;
 use Webkul\Sales\Contracts\Order;
 
 class Stripe extends Payment
 {
+    /**
+     * Seconds to wait for a connection to Stripe.
+     */
+    protected const CONNECT_TIMEOUT = 5;
+
+    /**
+     * Seconds to wait for Stripe to answer a request.
+     */
+    protected const TIMEOUT = 20;
+
     /**
      * Payment method code.
      *
@@ -35,7 +47,7 @@ class Stripe extends Payment
         if (
             $this->hasReservationSupport()
             && ($cart = Cart::getCart())
-            && app('Webkul\Food\ReservedCheckout')->applies($cart)
+            && app(CheckoutReservations::class)->applies($cart)
         ) {
             return $this->reservedRedirectUrl($cart->id);
         }
@@ -44,13 +56,11 @@ class Stripe extends Payment
     }
 
     /**
-     * Whether the optional meal reservation module is registered in this installation.
+     * Whether a module that reserves orders before payment is registered in this installation.
      */
     public function hasReservationSupport(): bool
     {
-        return app()->getProvider('Webkul\Food\Providers\FoodServiceProvider') !== null
-            && app()->bound('Webkul\Food\Contracts\MealReservation')
-            && class_exists('Webkul\Food\ReservedCheckout');
+        return app()->bound(CheckoutReservations::class);
     }
 
     /**
@@ -164,7 +174,7 @@ class Stripe extends Payment
             $cart = Cart::getCart();
         }
 
-        BaseStripe::setApiKey($this->getApiKey());
+        $this->connect($this->getApiKey());
 
         [$lineItems, $discount] = $this->matchTotal($cart, $this->prepareLineItems($cart));
 
@@ -265,7 +275,7 @@ class Stripe extends Payment
     public function retrieveCheckoutSession($sessionId)
     {
         try {
-            BaseStripe::setApiKey($this->getApiKey());
+            $this->connect($this->getApiKey());
 
             $session = Session::retrieve($sessionId);
 
@@ -280,7 +290,7 @@ class Stripe extends Payment
      */
     public function findCheckoutSession(string $paymentIntentId): ?Session
     {
-        BaseStripe::setApiKey($this->getApiKey());
+        $this->connect($this->getApiKey());
 
         return Session::all([
             'payment_intent' => $paymentIntentId,
@@ -363,10 +373,20 @@ class Stripe extends Payment
      */
     protected function useChannelKey(string $channel): void
     {
-        BaseStripe::setApiKey($this->channelSetting(
+        $this->connect($this->channelSetting(
             $this->channelSetting('sandbox', $channel) ? 'api_test_key' : 'api_key',
             $channel,
         ));
+    }
+
+    /**
+     * Use a secret key and give up on Stripe well before the customer or a checkout lock does.
+     */
+    protected function connect(?string $key): void
+    {
+        BaseStripe::setApiKey($key);
+
+        CurlClient::instance()->setConnectTimeout(self::CONNECT_TIMEOUT)->setTimeout(self::TIMEOUT);
     }
 
     /**

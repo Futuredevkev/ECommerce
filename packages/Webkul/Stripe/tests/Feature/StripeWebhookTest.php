@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Str;
@@ -12,6 +13,7 @@ use Webkul\Checkout\Models\Cart;
 use Webkul\Food\Fulfillment;
 use Webkul\Food\Models\MealReservation;
 use Webkul\Notification\Models\Notification;
+use Webkul\Payment\Contracts\CheckoutReservations;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderComment;
 use Webkul\Sales\Models\OrderTransaction;
@@ -267,19 +269,21 @@ it('reserves the last meal slot and a limited coupon before redirecting to Strip
         ->assertRedirect(route('shop.checkout.onepage.success'));
 });
 
-it('rolls back a failed gateway request and releases a closed meal checkout without consuming a coupon', function (bool $abandoned) {
+it('releases the reservation of a failed gateway request and releases a closed meal checkout without consuming a coupon', function (bool $abandoned) {
     [$cart, $coupon, $slot] = stripeMealCart();
     $session = stripeMealSession($cart);
     $this->fakeStripeApi(['POST /v1/checkout/sessions' => [500, ['error' => ['message' => 'Expected test failure']]]]);
 
     $redirect = $this->postJson(route('shop.checkout.onepage.orders.store'))->assertOk()->json('data.redirect_url');
     $this->get($redirect)->assertRedirect(route('shop.checkout.cart.index'));
-    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(0)
+    $failed = Order::query()->where('cart_id', $cart->id)->sole();
+    expect($failed->status)->toBe(Order::STATUS_CANCELED)
+        ->and(app(Fulfillment::class)->available($cart->channel_id, $cart->channel->code)->has($slot->timestamp))->toBeTrue()
         ->and($coupon->fresh()->times_used)->toBe(0);
 
     $client = $this->fakeStripeApi(['POST /v1/checkout/sessions' => [200, $session]]);
     $this->get($redirect)->assertRedirect($session['url']);
-    $order = Order::query()->where('cart_id', $cart->id)->sole();
+    $order = Order::query()->where('cart_id', $cart->id)->whereKeyNot($failed->id)->sole();
     $session['metadata'] = $client->requestsTo('POST', '/v1/checkout/sessions')[0]['params']['metadata'];
     $expired = array_replace($session, ['status' => 'expired', 'url' => null]);
     $this->fakeStripeApi([
@@ -302,6 +306,47 @@ it('rolls back a failed gateway request and releases a closed meal checkout with
         ->and($cart->fresh()->is_active)->toBeTruthy()
         ->and(app(Fulfillment::class)->available($cart->channel_id, $cart->channel->code)->has($slot->timestamp))->toBeTrue();
 })->with(['cancelled' => [false], 'abandoned' => [true]]);
+
+it('asks Stripe for the payment without holding a row of the store', function () {
+    [$cart] = stripeMealCart();
+    $client = $this->fakeStripeApi(['POST /v1/checkout/sessions' => [200, stripeMealSession($cart)]]);
+    $outside = DB::transactionLevel();
+
+    $this->get($this->postJson(route('shop.checkout.onepage.orders.store'))->json('data.redirect_url'));
+
+    expect($client->requestsTo('POST', '/v1/checkout/sessions')[0]['transactions'])->toBe($outside);
+});
+
+it('serializes bookings without locking the channel the whole store reads', function () {
+    [$cart] = stripeMealCart();
+
+    $this->fakeStripeApi(['POST /v1/checkout/sessions' => [200, stripeMealSession($cart)]]);
+
+    $redirect = $this->postJson(route('shop.checkout.onepage.orders.store'))->json('data.redirect_url');
+
+    DB::enableQueryLog();
+
+    $this->get($redirect);
+
+    $locks = collect(DB::getQueryLog())->pluck('query')->filter(fn ($sql) => str_contains(strtolower($sql), 'for update'));
+
+    expect($locks->filter(fn ($sql) => preg_match('/from [`"]channels[`"]/', $sql)))->toBeEmpty()
+        ->and($locks->filter(fn ($sql) => str_contains($sql, 'meal_agendas')))->not->toBeEmpty();
+});
+
+it('releases a reservation left without a payment once its deadline passes', function () {
+    [$order, , $slot] = paidStripeMealOrder();
+
+    $order->payment->additional = ['checkout_reserved' => true];
+    $order->payment->save();
+
+    $this->travel(32)->minutes();
+
+    app(MealCheckout::class)->reconcile();
+
+    expect($order->refresh()->status)->toBe(Order::STATUS_CANCELED)
+        ->and(app(Fulfillment::class)->available($order->channel_id, $order->channel->code)->contains(fn ($free) => $free->equalTo($slot)))->toBeTrue();
+});
 
 it('releases the slot and stops the kitchen once a paid meal is refunded in full', function () {
     [$order, $paid, $slot] = paidStripeMealOrder();
@@ -827,32 +872,13 @@ it('should leave alone an event about a payment the store did not take', functio
 });
 
 it('should process standard Stripe checkouts when the optional food module is not bound', function () {
-    $loadedProviders = new ReflectionProperty(app(), 'loadedProviders');
-    $serviceProviders = new ReflectionProperty(app(), 'serviceProviders');
-    $originalLoaded = $loadedProviders->getValue(app());
-    $originalProviders = $serviceProviders->getValue(app());
+    app()->offsetUnset(CheckoutReservations::class);
 
-    $withoutFoodLoaded = $originalLoaded;
-    unset($withoutFoodLoaded['Webkul\Food\Providers\FoodServiceProvider']);
-    $loadedProviders->setValue(app(), $withoutFoodLoaded);
-    $serviceProviders->setValue(
-        app(),
-        array_values(array_filter($originalProviders, fn ($provider) => get_class($provider) !== 'Webkul\Food\Providers\FoodServiceProvider'))
-    );
+    $stripe = app(Stripe::class);
 
-    try {
-        $stripe = app(Stripe::class);
-        $cart = $this->createCartWithItems('stripe');
-        CartFacade::setCart($cart);
+    CartFacade::setCart($this->createCartWithItems('stripe'));
 
-        expect($stripe->hasReservationSupport())->toBeFalse()
-            ->and($stripe->getRedirectUrl())->toBe(route('stripe.standard.redirect'));
-
-        $order = placeStripeOrderByWebhook();
-
-        expect($order->status)->toBe(Order::STATUS_PROCESSING);
-    } finally {
-        $loadedProviders->setValue(app(), $originalLoaded);
-        $serviceProviders->setValue(app(), $originalProviders);
-    }
+    expect($stripe->hasReservationSupport())->toBeFalse()
+        ->and($stripe->getRedirectUrl())->toBe(route('stripe.standard.redirect'))
+        ->and(placeStripeOrderByWebhook()->status)->toBe(Order::STATUS_PROCESSING);
 });

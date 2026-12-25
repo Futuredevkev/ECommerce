@@ -20,6 +20,8 @@ use Webkul\Food\Modifiers;
 use Webkul\Food\Repositories\DishScheduleRepository;
 use Webkul\Food\Repositories\MealReservationRepository;
 use Webkul\Food\Repositories\ModifierGroupRepository;
+use Webkul\Food\ReservedCheckout;
+use Webkul\Payment\Contracts\CheckoutReservations;
 use Webkul\Theme\ViewRenderEventManager;
 
 class FoodServiceProvider extends ServiceProvider
@@ -34,6 +36,8 @@ class FoodServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../Config/acl.php', 'acl');
         $this->mergeConfigFrom(__DIR__.'/../Config/product-types.php', 'product_types');
         $this->mergeConfigFrom(__DIR__.'/../Config/menu.php', 'menu.admin');
+
+        $this->app->bind(CheckoutReservations::class, ReservedCheckout::class);
     }
 
     /**
@@ -106,6 +110,8 @@ class FoodServiceProvider extends ServiceProvider
                 ]);
             }
         });
+
+        Event::listen('core.channel.create.after', fn (Channel $channel) => app(MealReservationRepository::class)->openAgenda($channel->id));
 
         Event::listen('core.channel.profiles.changed', function (Channel $channel, array $previous) {
             $industries = $channel->catalog_industries;

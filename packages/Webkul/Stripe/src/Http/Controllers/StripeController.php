@@ -10,6 +10,7 @@ use Stripe\Dispute;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
+use Webkul\Payment\Contracts\CheckoutReservations;
 use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Exceptions\OrderValidationException;
 use Webkul\Sales\Models\Order;
@@ -86,7 +87,7 @@ class StripeController extends Controller
         } catch (\Exception $e) {
             if (
                 $this->stripe->hasReservationSupport()
-                && app('Webkul\Food\ReservedCheckout')->applies($cart)
+                && app(CheckoutReservations::class)->applies($cart)
             ) {
                 report($e);
                 session()->flash('error', trans('stripe::app.response.payment-failed'));
