@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Category\Models\Category;
@@ -185,4 +186,22 @@ it('should sort the products of a category by price', function () {
 
     expect(listedProductIds($category, 'price-asc'))->toBe($byPrice->values()->all())
         ->and(listedProductIds($category, 'price-desc'))->toBe($byPrice->reverse()->values()->all());
+});
+
+// ============================================================================
+// Booking Products
+// ============================================================================
+
+it('should read the bookings of a whole listing in one query', function () {
+    $category = Category::factory()->create(['status' => 1, 'parent_id' => core()->getCurrentChannel()->root_category_id]);
+
+    foreach (range(1, 4) as $number) {
+        $this->createProduct('booking')->categories()->sync([$category->id]);
+    }
+
+    DB::enableQueryLog();
+
+    getJson(route('shop.api.products.index', ['category_id' => $category->id]))->assertOk()->assertJsonCount(4, 'data');
+
+    expect(collect(DB::getQueryLog())->filter(fn ($query) => str_contains($query['query'], 'from '.DB::getQueryGrammar()->wrapTable('booking_products'))))->toHaveCount(1);
 });

@@ -74,7 +74,7 @@ class ProductController extends APIController
      */
     protected function getProducts(string $query)
     {
-        return $this->productRepository
+        $products = $this->productRepository
             ->setSearchContext(SearchContextEnum::STOREFRONT)
             ->getAll(array_merge(request()->query(), [
                 'query' => $query,
@@ -82,6 +82,10 @@ class ProductController extends APIController
                 'status' => 1,
                 'visible_individually' => 1,
             ]));
+
+        $products->getCollection()->where('type', 'booking')->loadMissing('booking_products');
+
+        return $products;
     }
 
     /**

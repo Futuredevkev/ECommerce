@@ -63,6 +63,11 @@ class Booking extends AbstractType
     protected $canBeAddedToCartWithoutOptions = false;
 
     /**
+     * The bookings this instance has already read, by product id.
+     */
+    protected array $bookingProducts = [];
+
+    /**
      * Create a new product type instance.
      *
      * @return void
@@ -112,25 +117,28 @@ class Booking extends AbstractType
                 : $this->bookingProductRepository->create(array_merge($data['booking'], [
                     'product_id' => $id,
                 ]));
+
+            unset($this->bookingProducts[$id]);
         }
 
         return $product;
     }
 
     /**
-     * Returns additional views.
+     * Get the booking of a product, from the listing that already loaded it or else read once per instance.
      *
      * @return mixed
      */
     public function getBookingProduct(int $productId)
     {
-        $bookingProducts = [];
-
-        if (isset($bookingProducts[$productId])) {
-            return $bookingProducts[$productId];
+        if (
+            $this->product?->id === $productId
+            && $this->product->relationLoaded('booking_products')
+        ) {
+            return $this->product->booking_products->first();
         }
 
-        return $bookingProducts[$productId] = $this->bookingProductRepository->findOneByField('product_id', $productId);
+        return $this->bookingProducts[$productId] ??= $this->bookingProductRepository->findOneByField('product_id', $productId);
     }
 
     /**
