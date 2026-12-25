@@ -95,4 +95,5 @@ return [
     'dishes-sold' => 'Vyakula',
     'top-dishes' => 'Vyakula vinavyouzwa zaidi',
     'top-extras' => 'Nyongeza zinazouzwa zaidi',
+    'group-in-use' => 'Baadhi ya vyakula bado vinatumia kikundi hiki. Kiondoe kwenye vyakula hivyo kabla ya kukifuta.',
 ];

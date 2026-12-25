@@ -95,4 +95,5 @@ return [
     'dishes-sold' => 'Dania',
     'top-dishes' => 'Najlepiej sprzedające się dania',
     'top-extras' => 'Najlepiej sprzedające się dodatki',
+    'group-in-use' => 'Niektóre dania nadal używają tej grupy. Usuń ją z tych dań przed skasowaniem.',
 ];

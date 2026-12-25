@@ -95,4 +95,5 @@ return [
     'dishes-sold' => 'Dishes',
     'top-dishes' => 'Best-selling dishes',
     'top-extras' => 'Best-selling extras',
+    'group-in-use' => 'Some dishes still use this group. Take it off them before deleting it.',
 ];

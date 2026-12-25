@@ -4,6 +4,21 @@
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl font-bold text-gray-800 dark:text-white">{{ trans('food::app.modifiers') }}</h1>
         <div class="flex flex-wrap gap-2">
+            @if ($group)
+                <form method="POST" action="{{ route('admin.catalog.food_modifiers.delete', $group->id) }}" ref="deleteGroupForm">
+                    @csrf
+                    @method('DELETE')
+
+                    <button
+                        type="button"
+                        class="transparent-button text-red-600 hover:bg-gray-200 dark:text-red-400 dark:hover:bg-gray-800"
+                        @click="$emitter.emit('open-confirm-modal', { agree: () => $refs.deleteGroupForm.submit() })"
+                    >
+                        @lang('admin::app.acl.delete')
+                    </button>
+                </form>
+            @endif
+
             <a href="{{ route('admin.catalog.food_modifiers.index', ['channel' => $channel->code]) }}" @class(['secondary-button' => request()->boolean('stock'), 'primary-button' => ! request()->boolean('stock')])>@lang('food::app.shared')</a>
             <a href="{{ route('admin.catalog.food_modifiers.index', ['stock' => 1, 'channel' => $channel->code]) }}" @class(['primary-button' => request()->boolean('stock'), 'secondary-button' => ! request()->boolean('stock')])>@lang('food::app.stock') · {{ $summary->total }}</a>
         </div>

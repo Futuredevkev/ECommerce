@@ -206,6 +206,24 @@ class ModifierGroupRepository extends Repository
     }
 
     /**
+     * Delete a group no dish offers, so nothing on the menu or in a cart loses its choices.
+     */
+    public function remove(int $id): void
+    {
+        DB::transaction(function () use ($id) {
+            $group = $this->model->newQuery()->lockForUpdate()->findOrFail($id);
+
+            if ($group->products()->exists()) {
+                throw ValidationException::withMessages(['group' => trans('food::app.group-in-use')]);
+            }
+
+            DB::table('food_base_choices')->where('group_id', $id)->delete();
+
+            $group->delete();
+        }, 3);
+    }
+
+    /**
      * Whether an extra in these lists of choices needs a size that none of them offers.
      */
     public function missesBaseChoice(Collection $sets): bool

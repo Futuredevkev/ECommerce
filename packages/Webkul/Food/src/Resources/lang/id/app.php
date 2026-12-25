@@ -95,4 +95,5 @@ return [
     'dishes-sold' => 'Hidangan',
     'top-dishes' => 'Hidangan terlaris',
     'top-extras' => 'Tambahan terlaris',
+    'group-in-use' => 'Beberapa hidangan masih memakai grup ini. Lepaskan dari hidangan tersebut sebelum menghapusnya.',
 ];

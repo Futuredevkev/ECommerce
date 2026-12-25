@@ -95,4 +95,5 @@ return [
     'dishes-sold' => 'Yemekler',
     'top-dishes' => 'En çok satan yemekler',
     'top-extras' => 'En çok satan ekstralar',
+    'group-in-use' => 'Bazı yemekler hâlâ bu grubu kullanıyor. Silmeden önce onlardan kaldırın.',
 ];

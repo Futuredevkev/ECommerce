@@ -95,4 +95,5 @@ return [
     'dishes-sold' => '菜品',
     'top-dishes' => '最畅销菜品',
     'top-extras' => '最畅销加料',
+    'group-in-use' => '仍有菜品在使用此分组。请先将其从菜品中移除，然后再删除。',
 ];

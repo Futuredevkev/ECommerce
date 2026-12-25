@@ -95,4 +95,5 @@ return [
     'dishes-sold' => 'Gerechten',
     'top-dishes' => 'Best verkochte gerechten',
     'top-extras' => 'Best verkochte extra\'s',
+    'group-in-use' => 'Sommige gerechten gebruiken deze groep nog. Haal de groep daar weg voordat u deze verwijdert.',
 ];

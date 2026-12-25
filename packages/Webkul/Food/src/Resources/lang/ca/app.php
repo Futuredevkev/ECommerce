@@ -95,4 +95,5 @@ return [
     'dishes-sold' => 'Plats',
     'top-dishes' => 'Plats més venuts',
     'top-extras' => 'Extres més venuts',
+    'group-in-use' => 'Hi ha plats que encara fan servir aquest grup. Traieu-lo dels plats abans d\'eliminar-lo.',
 ];

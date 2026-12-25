@@ -95,4 +95,5 @@ return [
     'dishes-sold' => 'Pratos',
     'top-dishes' => 'Pratos mais vendidos',
     'top-extras' => 'Extras mais vendidos',
+    'group-in-use' => 'Alguns pratos ainda usam este grupo. Retire-o deles antes de excluí-lo.',
 ];

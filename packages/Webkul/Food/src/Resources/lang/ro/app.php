@@ -95,4 +95,5 @@ return [
     'dishes-sold' => 'Preparate',
     'top-dishes' => 'Cele mai vândute preparate',
     'top-extras' => 'Cele mai vândute extra opțiuni',
+    'group-in-use' => 'Unele preparate folosesc încă acest grup. Scoateți-l din ele înainte de a-l șterge.',
 ];

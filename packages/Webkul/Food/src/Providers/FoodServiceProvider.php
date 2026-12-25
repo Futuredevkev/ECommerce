@@ -100,6 +100,7 @@ class FoodServiceProvider extends ServiceProvider
                 Route::get('', 'index')->name('admin.catalog.food_modifiers.index');
                 Route::post('', 'store')->name('admin.catalog.food_modifiers.store');
                 Route::get('search', 'search')->name('admin.catalog.food_modifiers.search');
+                Route::delete('{id}', 'destroy')->whereNumber('id')->name('admin.catalog.food_modifiers.delete');
                 Route::post('ingredients', 'saveIngredient')->name('admin.catalog.food_modifiers.ingredients');
             });
 

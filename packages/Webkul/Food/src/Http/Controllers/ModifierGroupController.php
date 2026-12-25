@@ -164,6 +164,19 @@ class ModifierGroupController
     }
 
     /**
+     * Delete a group that no dish offers.
+     */
+    public function destroy(int $id, ModifierGroupRepository $groups): RedirectResponse
+    {
+        $groups->remove($id);
+
+        Event::dispatch('food.menu.update.after', $id);
+
+        return redirect()->route('admin.catalog.food_modifiers.index')
+            ->with('success', trans('admin::app.customers.groups.index.edit.delete-success'));
+    }
+
+    /**
      * Create a shared ingredient or correct its current stock level.
      */
     public function saveIngredient(Request $request, IngredientRepository $stock): RedirectResponse
