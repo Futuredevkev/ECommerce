@@ -230,6 +230,57 @@ it('should price every line at a whole minor unit so Stripe accepts a fractional
     }
 });
 
+it('should charge exactly the cart total when its lines round apart from it', function (array $totals, int $quantity) {
+    $cart = $this->createCartWithItems('stripe');
+
+    $cart->items->first()->forceFill([
+        'base_price' => $totals['price'],
+        'base_total' => $totals['price'] * $quantity,
+        'quantity' => $quantity,
+    ])->save();
+
+    $cart->forceFill([
+        'base_shipping_amount' => 0,
+        'base_tax_total' => $totals['tax'],
+        'base_discount_amount' => $totals['discount'],
+        'base_grand_total' => $totals['total'],
+    ])->save();
+
+    $client = $this->fakeStripeApi([
+        'POST /v1/coupons' => [200, ['id' => 'co_test', 'object' => 'coupon']],
+        'POST /v1/checkout/sessions' => [200, ['id' => 'cs_test', 'object' => 'checkout.session']],
+    ]);
+
+    $this->stripe->createCheckoutSession($cart->refresh());
+
+    $charged = collect($client->requestsTo('POST', '/v1/checkout/sessions')[0]['params']['line_items'])
+        ->sum(fn ($line) => (int) round((float) $line['price_data']['unit_amount_decimal'] * $line['quantity']));
+
+    $discounted = $client->requestsTo('POST', '/v1/coupons')[0]['params']['amount_off'] ?? 0;
+
+    expect($charged - $discounted)->toBe((int) round($totals['total'] * 100));
+})->with([
+    'a unit short with a discount' => [['price' => 12.35, 'tax' => 2.3341, 'discount' => 1.235, 'total' => 13.4491], 1],
+    'a unit over with a discount' => [['price' => 10, 'tax' => 0.005, 'discount' => 0.004, 'total' => 10.001], 1],
+    'a unit over without a discount' => [['price' => 10, 'tax' => 0.005, 'discount' => 0, 'total' => 10.0049], 1],
+    'a unit short on a line of several' => [['price' => 10, 'tax' => 0, 'discount' => 0, 'total' => 30.006], 3],
+]);
+
+it('should leave a gap wider than rounding for the total check to refuse', function () {
+    $cart = $this->createCartWithItems('stripe');
+
+    $cart->forceFill(['base_grand_total' => $cart->base_grand_total + 5])->save();
+
+    $client = $this->fakeStripeApi(['POST /v1/checkout/sessions' => [200, ['id' => 'cs_test', 'object' => 'checkout.session']]]);
+
+    $this->stripe->createCheckoutSession($cart->refresh());
+
+    $charged = collect($client->requestsTo('POST', '/v1/checkout/sessions')[0]['params']['line_items'])
+        ->sum(fn ($line) => (int) round((float) $line['price_data']['unit_amount_decimal'] * $line['quantity']));
+
+    expect($charged)->toBe((int) round($cart->base_grand_total * 100) - 500);
+});
+
 it('should start a checkout with no discount when the cart carries none', function () {
     $cart = $this->createCartWithItems('stripe');
 

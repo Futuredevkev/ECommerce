@@ -166,9 +166,11 @@ class Stripe extends Payment
 
         BaseStripe::setApiKey($this->getApiKey());
 
+        [$lineItems, $discount] = $this->matchTotal($cart, $this->prepareLineItems($cart));
+
         $parameters = [
             'payment_method_types' => ['card'],
-            'line_items' => $this->prepareLineItems($cart),
+            'line_items' => $lineItems,
             'mode' => 'payment',
             'success_url' => route('stripe.payment.success').'?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('stripe.payment.cancel').'?session_id={CHECKOUT_SESSION_ID}',
@@ -178,7 +180,7 @@ class Stripe extends Payment
             ],
         ];
 
-        if ($coupon = $this->prepareDiscount($cart)) {
+        if ($coupon = $this->prepareDiscount($discount)) {
             $parameters['discounts'] = [['coupon' => $coupon->id]];
         }
 
@@ -328,6 +330,27 @@ class Stripe extends Payment
     }
 
     /**
+     * The amount and currency a session was paid at, or nothing when it took no money.
+     *
+     * @return array{amount: float, currency: string}|null
+     */
+    public function paidAmount(object $session): ?array
+    {
+        if (
+            ($session->payment_status ?? null) !== 'paid'
+            || empty($session->amount_total)
+            || empty($session->currency)
+        ) {
+            return null;
+        }
+
+        return [
+            'amount' => $this->fromStripeAmount((int) $session->amount_total, $session->currency),
+            'currency' => $session->currency,
+        ];
+    }
+
+    /**
      * Read gateway settings for the order's channel.
      */
     protected function channelSetting(string $key, string $channel): mixed
@@ -459,12 +482,57 @@ class Stripe extends Payment
     }
 
     /**
-     * Prepare a single-use coupon for the cart's discount, so Stripe charges the total the order is placed at.
+     * Absorb the smallest units lost by rounding each line apart from the cart's total, in the discount when there is
+     * one. A wider gap is not rounding, so it is left for the check that follows to refuse.
+     *
+     * @return array{array, int}
      */
-    private function prepareDiscount($cart): ?Coupon
+    private function matchTotal($cart, array $lineItems): array
     {
-        $amount = $this->formatAmount($cart->base_discount_amount);
+        $discount = $this->formatAmount($cart->base_discount_amount);
 
+        $charged = array_sum(array_map($this->lineAmount(...), $lineItems)) - $discount;
+
+        $difference = $this->formatAmount($cart->base_grand_total) - $charged;
+
+        if (
+            $difference === 0
+            || abs($difference) > count($lineItems) + 1
+        ) {
+            return [$lineItems, $discount];
+        }
+
+        if ($discount > max(0, $difference)) {
+            return [$lineItems, $discount - $difference];
+        }
+
+        foreach (array_reverse($lineItems, true) as $key => $lineItem) {
+            $amount = $this->lineAmount($lineItem) + $difference;
+
+            if ($amount > 0) {
+                $lineItems[$key]['price_data']['unit_amount_decimal'] = sprintf('%.4F', $amount);
+                $lineItems[$key]['quantity'] = 1;
+
+                break;
+            }
+        }
+
+        return [$lineItems, $discount];
+    }
+
+    /**
+     * What Stripe charges for a line, in the base currency's smallest unit.
+     */
+    private function lineAmount(array $lineItem): int
+    {
+        return (int) round((float) $lineItem['price_data']['unit_amount_decimal'] * $lineItem['quantity']);
+    }
+
+    /**
+     * Prepare a single-use coupon for the discount, so Stripe charges the total the order is placed at.
+     */
+    private function prepareDiscount(int $amount): ?Coupon
+    {
         if ($amount <= 0) {
             return null;
         }
