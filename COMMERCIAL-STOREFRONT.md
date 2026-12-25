@@ -86,9 +86,16 @@ En **Diseño de páginas → Mantenimiento**, ajustá el título, el estilo, una
 
 1. En **Configuración → Ventas → Métodos de envío → Pedidos de gastronomía**, elegí el canal y activá la función y las modalidades que ofrecés.
 2. Para delivery, configurá el código de país y los códigos postales. Separá los códigos con comas. Un prefijo como `11*` incluye todos los códigos que empiezan con `11`. Configurá el costo y el subtotal mínimo en la moneda base. Para tarifas diferenciadas, ingresá una zona por línea en **Tarifas por zona**. El formato es `país;códigos;tarifa;mínimo`. El sistema usa la primera zona que coincide. Si no coincide ninguna, evalúa el área general.
-3. Configurá los días de atención, las horas de apertura y cierre, la duración de cada franja y el máximo de pedidos por franja. La agenda usa `APP_TIMEZONE`, acepta reservas para los próximos tres días calendario y ofrece turnos que empiezan al menos 15 minutos después de la hora actual.
+3. Configurá los días de atención, las horas de apertura y cierre, la duración de cada franja y el máximo de pedidos por franja. La agenda usa la zona horaria del canal, que se elige en **Configuraciones → Canales**, o `APP_TIMEZONE` si no elegiste ninguna. Acepta reservas para los próximos tres días calendario y ofrece turnos que empiezan al menos 15 minutos después de la hora actual.
 4. Habilitá efectivo, transferencia o Stripe Checkout en los métodos de pago del canal. Efectivo y transferencia confirman el pedido y reservan los recursos en una misma operación.
 5. Activá la nota del pedido en **Configuración → Ventas → Finalizar compra → Carrito** para recibir instrucciones del cliente.
+
+### Horarios, cupos y avisos
+
+- **Horarios por día** acepta más de un rango por día y cierres después de medianoche. Si lo cargás, reemplaza la apertura, el cierre y los días generales.
+- **Fechas especiales** cambia el horario de un día puntual. Con ambas horas vacías, ese día no se atiende.
+- **Platos por turno** limita cada franja por cantidad de platos, además del máximo de pedidos.
+- Elegí a cuántas porciones querés recibir el aviso de stock bajo de un ingrediente, y si el cliente recibe un correo cuando la comida se prepara y cuando está lista.
 
 ### Stripe Checkout
 
@@ -102,7 +109,8 @@ Stripe se ofrece para franjas que comienzan en más de 31 minutos. El pedido que
 2. En **Catálogo → Extras de gastronomía**, creá un grupo y asignalo a uno o más platos usando sus SKU. Definí un mínimo de cero para grupos opcionales y un máximo de unidades por plato. Podés ofrecer tamaños con un grupo obligatorio con mínimo y máximo de uno y un recargo por tamaño. Para limitar un extra a un tamaño, elegilo en **Disponible solo con este tamaño**. Asigná ambos grupos a los mismos platos.
 3. Agregá extras con su recargo unitario. Para compartir stock, cargá un ingrediente, asocialo a los extras que lo usan e indicá cuántas porciones consume cada unidad. Desactivá un extra para pausarlo.
 4. En **Ventas → Pedidos**, abrí el pedido para ver extras, instrucciones, modalidad y franja. El panel de gastronomía permite avanzar de recibido a en preparación y luego a listo, retirado o entregado.
-5. Al cancelar un pedido antes de la entrega o retiro se libera el cupo. El sistema repone los ingredientes si el pedido todavía está en estado recibido.
+5. En **Ventas → Cocina** están todos los pedidos pendientes, por etapa y franja, con sus extras y la nota del cliente. Al entregar desde ahí se registra el envío y, si es efectivo contra entrega, la factura pagada. Una transferencia se factura a mano. Si ningún depósito cubre el pedido, el tablero avisa que hay que cargar el envío a mano.
+6. Al cancelar un pedido antes de la entrega o retiro se libera el cupo. El sistema repone los ingredientes si el pedido todavía está en estado recibido.
 
 ## Restaurante de prueba
 

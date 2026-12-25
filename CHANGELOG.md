@@ -4,6 +4,30 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Added Sales > Kitchen, a board that lists meal orders by stage and slot with their dishes, extras and order note, and hands them over. Customers are emailed when a meal is prepared and ready, and follow it from a signed link.
+
+- A meal channel can now open in several ranges a day, past midnight and on special dates, in its own time zone, and limit each slot by dishes as well as by orders.
+
+- Added Sales > Unmatched Payments, which records a confirmed payment that no order holds and notifies the admin until it is refunded, ordered or resolved.
+
+- External payment gateways now start disabled and without placeholder keys. See UPGRADE.md if a store relied on the defaults.
+
+- Two simultaneous submissions of one cart no longer place two orders, and simultaneous buyers no longer collide on the order number.
+
+- A Stripe payment now charges exactly the cart total, is opened without holding the store's rows, and no longer shows the gateway's raw error to the shopper.
+
+- Password reset and other emailed account links now use the store's own address, whatever host the request claims.
+
+- Marking an order as shipped no longer looks at the unpaid invoices of other orders.
+
+- An order with meal extras no longer empties the whole page cache; only the pages of dishes whose extras run out or come back are dropped.
+
+- The storefront now names a canonical address on each page, has one main heading per page, lets browsers fill in the address forms, and asks Google only for the fonts it uses.
+
+- Listings now start with the latest products until a store chooses another default order.
+
+- Sections removed from a design are now deleted once no publication can restore them.
+
 - The storefront no longer waits for Google Fonts before its first paint, and screen readers now name the image search control "Search".
 
 - A translated value, such as an attribute, category or product name, no longer reloads every locale each time it is read; the locales are read once per request.

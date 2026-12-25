@@ -32,6 +32,11 @@
 - [The Product Import Refuses A Bundle Option Quantity Below 1](#the-product-import-refuses-a-bundle-option-quantity-below-1)
 - [The Exchange Rate Grid Shows Each Rate Against The Base Currency](#the-exchange-rate-grid-shows-each-rate-against-the-base-currency)
 - [The Stock Threshold Report Returns Products, Not Inventory Rows](#the-stock-threshold-report-returns-products-not-inventory-rows)
+- [External Payment Gateways Start Disabled](#external-payment-gateways-start-disabled)
+- [Order And Invoice Numbers Follow Their Own Ids](#order-and-invoice-numbers-follow-their-own-ids)
+- [Listings Start With The Latest Products](#listings-start-with-the-latest-products)
+- [Overridden Checkout And Layout Views Miss The Search And Autofill Changes](#overridden-checkout-and-layout-views-miss-the-search-and-autofill-changes)
+- [Meal Slots Follow The Channel's Time Zone](#meal-slots-follow-the-channels-time-zone)
 
 > [!NOTE]
 > We strive to document every potential breaking change. However, as some of these alterations occur in lesser-known sections of Bagisto, only a fraction of them may impact your application.
@@ -191,6 +196,52 @@ The admin's exchange rate grid, at `admin/settings/exchange-rates`, lists each r
 `Webkul\Admin\Helpers\Reporting\Product::getStockThresholdProducts()`, behind the dashboard's Stock Threshold list, returned `ProductInventory` rows carrying `product_id`, `total_qty` and the `product` relation. It now returns products, one for each inventory source that stocks them, each carrying `total_qty`, `inventory_source_id` and `inventory_source_name`, and leaves out a product whose stock management is off in every channel the dashboard shows. Code that read `$row->product` or `$row->product_id` from it reads the product itself and `$row->id` instead.
 
 `Webkul\Admin\Helpers\Dashboard::getStockThresholdProducts()` keeps its keys and adds `inventory_source_name`, which the shipped `admin::dashboard.stock-threshold-products` view prints under the SKU. A theme overriding that view keeps working, without the source.
+
+---
+
+### External Payment Gateways Start Disabled
+
+**Impact Probability: Medium**
+
+Stripe, Razorpay, PayU, PhonePe, PayGlocal and the PayPal methods shipped active with placeholder keys, so a new store offered payment methods that could not charge. They now default to disabled and hold no keys.
+
+A store that saved a gateway's settings at Configuration → Sales → Payment Methods is not affected. One that relied on the default, or on the sandbox keys in the package config, has to enable the gateway and enter its keys there, for each channel.
+
+---
+
+### Order And Invoice Numbers Follow Their Own Ids
+
+**Impact Probability: Low**
+
+An order's or invoice's `increment_id` was the last id plus one, read before saving. It is now built from the record's own id once saved, with the same prefix, length and suffix. For an instant inside the creating transaction the column holds a temporary UUID, so an `eloquent.created` observer should not read it; `checkout.order.save.after` carries the final number.
+
+A store with its own generator class keeps numbering as it did.
+
+---
+
+### Listings Start With The Latest Products
+
+**Impact Probability: Low**
+
+With nothing saved at Configuration → Catalog → Products → Storefront → Sort By, listings started with the most expensive product. They now start with the latest. Save "Expensive First" there to keep the former order.
+
+---
+
+### Overridden Checkout And Layout Views Miss The Search And Autofill Changes
+
+**Impact Probability: Low**
+
+The canonical link, the social tags and the choice of Google Fonts are drawn by `shop::components.layouts.index`, and the autofill hints by `shop::checkout.onepage.address.form`. A theme overriding those views keeps working without them. The layout leaves out its own canonical link when a page already pushes one to the `meta` stack.
+
+The company and tax id fields now follow the phone in the checkout address form. Their `view_render_event` hooks keep their names and move with them.
+
+---
+
+### Meal Slots Follow The Channel's Time Zone
+
+**Impact Probability: Low**
+
+Meal slots followed `APP_TIMEZONE`. They now follow the channel's time zone, which falls back to `APP_TIMEZONE` when none is chosen at Settings → Channels.
 
 ---
 
