@@ -4,6 +4,16 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Saving a disabled catalog rule, or a configurable product without variants, no longer switches off every other catalog rule until the nightly reindex, and disabling or deleting one rule leaves the others in force.
+
+- Changing the address of a product, category or page more than once keeps every former address working, and a product can take over the former address of another.
+
+- Category pages, filters and search answer about four times faster on catalogs of thousands of products.
+
+- Product photos that are not square are no longer stretched on phones and in the panel, and small text buttons are easier to tap.
+
+- The dish picker shows and finds dishes by name, and an extras group no dish offers can now be deleted.
+
 - Rentals no longer refuse the hours or days next to a booking, nor accept a period that covers one already taken.
 
 - Booking products are checked again while the order is saved, so two shoppers cannot buy the last ticket or slot at once. A ticket left in the cart can no longer be bought after the event.

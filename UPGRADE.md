@@ -1332,6 +1332,12 @@ What this changes for custom code:
 - [Snake_case Methods Renamed on the Core Helper](#snake_case-methods-renamed-on-the-core-helper)
 - [CoreConfigRepository Helpers Renamed](#coreconfigrepository-helpers-renamed)
 - [Catalog Rule Jobs No Longer Declare a Batch Size](#catalog-rule-jobs-no-longer-declare-a-batch-size)
+- [Catalog Rules Are Repriced From the Rules Left](#catalog-rules-are-repriced-from-the-rules-left)
+- [Product Attribute Values Have a Composite Index](#product-attribute-values-have-a-composite-index)
+- [The Omnibus Lowest Price Counts the Price in Force](#the-omnibus-lowest-price-counts-the-price-in-force)
+- [Bookings Are Checked Again While the Order Is Saved](#bookings-are-checked-again-while-the-order-is-saved)
+- [Campaigns Respect the Channel and the Subscription](#campaigns-respect-the-channel-and-the-subscription)
+- [URL Rewrites Follow the Page](#url-rewrites-follow-the-page)
 - [Magic AI Model Lists Follow the Providers' Current Models](#magic-ai-model-lists-follow-the-providers-current-models)
 
 > [!NOTE]
@@ -2615,6 +2621,54 @@ Both are internal to saving a configuration form — nothing in Bagisto calls th
 `Webkul\CatalogRule\Jobs\UpdateCreateCatalogRuleIndex` and `DeleteCatalogRuleIndex` no longer carry a `protected const BATCH_SIZE`. Both jobs now hand their product ids to `Webkul\Product\Helpers\Indexers\Price::reindexProducts()`, which batches the reindex itself with the indexer's own `BATCH_SIZE` and loads every relation the type indexers read up front. A subclass of either job that referenced `self::BATCH_SIZE` should call `reindexProducts()` instead of paging through the product repository itself.
 
 The full page cache's price listener now drops every cached page when a reindex touches more than `Webkul\FPC\Listeners\Price::PER_PRODUCT_FORGET_LIMIT` products, rather than resolving each product's pages one by one, so a catalog rule that matches most of the catalogue no longer walks it inside the save request.
+
+---
+
+### Catalog Rules Are Repriced From the Rules Left
+
+**Impact Probability: Low**
+
+`UpdateCreateCatalogRuleIndex` now always calls `CatalogRuleIndex::reIndexRule()`, which takes a disabled rule off its products instead of clearing every rule of those products, and `DeleteCatalogRuleIndex` works the promotional prices out again through the new `CatalogRuleIndex::reIndexProductPrices()`. The listener `Webkul\CatalogRule\Listeners\CatalogRule` now takes a `CatalogRuleProductRepository` in its constructor. Prices left wrong by the previous behaviour are corrected by the nightly task or by `php artisan product:price-rule:index` followed by `php artisan indexer:index --type=price --mode=full`.
+
+---
+
+### Product Attribute Values Have a Composite Index
+
+**Impact Probability: Low**
+
+A migration adds an index on `product_attribute_values (product_id, attribute_id)` and drops `prod_attr_product_id_idx`, which the new one covers. The table is the largest of a catalog, so run it at a quiet hour. `ProductRepository::searchFromDatabase()` joins `products as variants` only when a custom attribute filters the listing: code that extends the query and relied on that alias must join it itself.
+
+---
+
+### The Omnibus Lowest Price Counts the Price in Force
+
+**Impact Probability: Medium, only with Omnibus enabled**
+
+The lowest price of the last 30 days now includes the price that was in force when that period began, and the period ends where the promotion starts. A store whose prices had not changed in 30 days showed no reference, or the promotional price itself, and now shows the real previous one. `omnibus:purge-old-snapshots` keeps the last price of every product whatever its age, and `retention_days` goes from 35 to 365.
+
+---
+
+### Bookings Are Checked Again While the Order Is Saved
+
+**Impact Probability: Low**
+
+The order listener of `Webkul\BookingProduct` now locks the booking product, saves the booking and checks the capacity again, throwing `InsufficientInventoryException` when another order took it first. A custom booking type has to count its bookings through `BookingRepository::bookedQuantity()` to take part in that check.
+
+---
+
+### Campaigns Respect the Channel and the Subscription
+
+**Impact Probability: Medium**
+
+A campaign now reaches only the customers of its channel and skips visitors who unsubscribed, so the number of emails can drop. Every newsletter carries an unsubscribe link, and unsubscribing from it also clears the customer's own preference. A template published in your theme should add the link.
+
+---
+
+### URL Rewrites Follow the Page
+
+**Impact Probability: Low**
+
+`URLRewriteRepository::moveAddress()` replaces the code repeated in the product, category and page listeners, and their `PERMANENT_REDIRECT_CODE` constant is gone. Older rewrites are updated to the newest address instead of deleted, so listeners of `marketing.search_seo.url_rewrites.update.after` receive events they did not before.
 
 ---
 
