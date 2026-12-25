@@ -13,6 +13,8 @@ $fields = [
     'opening_time' => 'text',
     'closing_time' => 'text',
     'days' => 'text',
+    'weekly_hours' => 'textarea',
+    'special_dates' => 'textarea',
     'slot_minutes' => 'select',
     'capacity' => 'text',
 ];
@@ -24,8 +26,10 @@ $validation = [
     'delivery_minimum' => 'numeric|min:0|max:99999999|decimal:0,4',
     'delivery_zones' => 'nullable|string|max:4000|regex:/^(?:[A-Za-z]{2};[A-Za-z0-9*, -]+;\d{1,8}(?:\.\d{1,4})?;\d{1,8}(?:\.\d{1,4})?(?:\r?\n)?)+$/D',
     'opening_time' => 'date_format:H:i',
-    'closing_time' => 'date_format:H:i|after:sales.carriers.meal.opening_time',
+    'closing_time' => 'date_format:H:i',
     'days' => 'regex:/^[1-7](,\s*[1-7])*$/|max:20',
+    'weekly_hours' => 'nullable|string|max:2000|regex:/^(?:[1-7](?:,[1-7])*;[0-2]\d:[0-5]\d;[0-2]\d:[0-5]\d(?:\r?\n)?)+$/D',
+    'special_dates' => 'nullable|string|max:4000|regex:/^(?:\d{4}-\d{2}-\d{2};(?:[0-2]\d:[0-5]\d;[0-2]\d:[0-5]\d)?;?(?:\r?\n)?)+$/D',
     'slot_minutes' => 'in:15,30,60',
     'capacity' => 'integer|min:1|max:1000',
 ];

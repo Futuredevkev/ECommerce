@@ -247,6 +247,9 @@
 
                         <x-admin::form.control-group.error control-name="hostname" />
                     </x-admin::form.control-group>
+
+                    <!-- Time Zone -->
+                    @include('admin::settings.channels.timezone', ['form' => 'edit', 'timezone' => $channel->timezone])
                 </div>
 
                 {!! view_render_event('bagisto.admin.settings.channels.edit.card.general.after', ['channel' => $channel]) !!}

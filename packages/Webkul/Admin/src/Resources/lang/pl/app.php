@@ -4235,6 +4235,8 @@ return [
                 'status' => 'Status',
                 'theme' => 'Motyw',
                 'title' => 'Utwórz Kanał',
+                'timezone' => 'Strefa czasowa',
+                'timezone-default' => 'Strefa czasowa aplikacji (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'Motyw',
                 'title' => 'Edytuj kanał',
                 'update-success' => 'Aktualizacja kanału pomyślnie zakończona',
+                'timezone' => 'Strefa czasowa',
+                'timezone-default' => 'Strefa czasowa aplikacji (:timezone)',
             ],
         ],
 

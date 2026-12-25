@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Choisissez un supplément disponible pour la taille sélectionnée.',
     'menu-hours' => 'Horaires du menu',
     'menu-hours-help' => 'Laissez tous les jours vides pour proposer le plat à chaque créneau.',
-    'invalid-schedule' => 'Saisissez les deux heures pour chaque jour ouvert. La fermeture doit suivre l’ouverture.',
+    'invalid-schedule' => 'Saisissez les deux heures de chaque plage, elles doivent être différentes.',
     'ingredient' => 'Ingrédient',
     'ingredient-units' => 'Portions par supplément',
     'ingredient-stock' => 'Portions en stock',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'Le créneau, les ingrédients et le coupon sont restitués. Si un paiement arrive malgré tout, il est enregistré dans les paiements sans commande.',
     'hold-released' => 'La réservation impayée a été libérée.',
     'hold-paid' => 'Le paiement avait déjà abouti, la commande a donc été confirmée.',
+    'weekly-hours' => 'Horaires par jour (s\'ils sont renseignés, ils remplacent l\'ouverture, la fermeture et les jours ci-dessus)',
+    'special-dates' => 'Dates spéciales (laissez les deux heures vides pour fermer ce jour-là)',
+    'add-hours' => 'Ajouter un horaire',
+    'add-date' => 'Ajouter une date',
+    'date' => 'Date',
 ];

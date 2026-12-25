@@ -377,6 +377,77 @@ it('rejects an extra requiring a size missing from its dish', function () {
 });
 
 // ============================================================================
+// Opening Hours
+// ============================================================================
+
+it('follows several ranges a day, a close after midnight and special dates', function () {
+    $this->travelTo(CarbonImmutable::parse('2027-03-01 09:00', config('app.timezone')));
+
+    $this->setConfig([
+        'sales.carriers.meal.slot_minutes' => '60',
+        'sales.carriers.meal.capacity' => '5',
+        'sales.carriers.meal.weekly_hours' => "1,2;12:00;14:00\n1;23:00;01:00\n3;12:00;13:00",
+        'sales.carriers.meal.special_dates' => "2027-03-02;;\n2027-03-03;18:00;19:00",
+    ]);
+
+    $slots = fn () => app(Fulfillment::class)->available(core()->getCurrentChannel()->id, core()->getCurrentChannelCode())
+        ->map(fn ($slot) => $slot->format('d H:i'))->values()->all();
+
+    expect($slots())->toBe(['01 12:00', '01 13:00', '01 23:00', '02 00:00', '03 18:00']);
+
+    $this->travelTo(CarbonImmutable::parse('2027-03-01 23:30', config('app.timezone')));
+
+    expect($slots()[0])->toBe('02 00:00');
+});
+
+it('keeps the single daily range working, also past midnight', function () {
+    $this->travelTo(CarbonImmutable::parse('2027-03-01 09:00', config('app.timezone')));
+
+    $this->setConfig([
+        'sales.carriers.meal.slot_minutes' => '60',
+        'sales.carriers.meal.capacity' => '5',
+        'sales.carriers.meal.days' => '1',
+        'sales.carriers.meal.opening_time' => '22:00',
+        'sales.carriers.meal.closing_time' => '01:00',
+    ]);
+
+    expect(app(Fulfillment::class)->available(core()->getCurrentChannel()->id, core()->getCurrentChannelCode())
+        ->map(fn ($slot) => $slot->format('d H:i'))->values()->all())->toBe(['01 22:00', '01 23:00', '02 00:00']);
+});
+
+it('opens in the time zone of the channel', function () {
+    $this->travelTo(CarbonImmutable::parse('2027-03-01 09:00', 'UTC'));
+
+    $channel = core()->getCurrentChannel();
+    $channel->update(['timezone' => 'Asia/Tokyo']);
+    core()->setCurrentChannel($channel->fresh());
+
+    $this->setConfig([
+        'sales.carriers.meal.slot_minutes' => '60',
+        'sales.carriers.meal.capacity' => '5',
+        'sales.carriers.meal.opening_time' => '12:00',
+        'sales.carriers.meal.closing_time' => '13:00',
+    ]);
+
+    expect(app(Fulfillment::class)->available($channel->id, $channel->code)->first()->utc()->format('Y-m-d H:i'))->toBe('2027-03-02 03:00');
+});
+
+it('offers a dish in two ranges a day and past midnight', function () {
+    $schedules = app(DishScheduleRepository::class);
+    $dish = stockedDish(10);
+    $schedules->persist($dish->id, [1 => [['opens' => '12:00', 'closes' => '15:00'], ['opens' => '20:00', 'closes' => '01:00']]]);
+    $menu = $schedules->forDishes([$dish->id]);
+    $permits = fn (string $time) => $schedules->permits($menu, CarbonImmutable::parse($time));
+
+    expect($permits('2027-03-01 14:59'))->toBeTrue()
+        ->and($permits('2027-03-01 16:00'))->toBeFalse()
+        ->and($permits('2027-03-01 23:30'))->toBeTrue()
+        ->and($permits('2027-03-02 00:30'))->toBeTrue()
+        ->and($permits('2027-03-02 01:00'))->toBeFalse()
+        ->and($permits('2027-03-01 00:30'))->toBeFalse();
+});
+
+// ============================================================================
 // Ingredient Balances
 // ============================================================================
 

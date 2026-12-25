@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => '请选择适用于所选规格的加料。',
     'menu-hours' => '菜单供应时段',
     'menu-hours-help' => '若要在所有取餐或配送时段供应该菜品，请将所有日期留空。',
-    'invalid-schedule' => '请填写每个供应日的开始和结束时间，结束时间须晚于开始时间。',
+    'invalid-schedule' => '请填写每个时段的两个时间，且不能相同。',
     'ingredient' => '食材',
     'ingredient-units' => '每份加料消耗量',
     'ingredient-stock' => '库存份数',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => '时段、食材和优惠券将退回。如果之后仍有付款到账，会记录在无订单付款中。',
     'hold-released' => '未付款的预订已释放。',
     'hold-paid' => '付款此前已完成，因此订单已确认。',
+    'weekly-hours' => '按星期设置时间（填写后将取代上方的开门、关门时间和营业日）',
+    'special-dates' => '特殊日期（两个时间都留空表示当天休息）',
+    'add-hours' => '添加时间',
+    'add-date' => '添加日期',
+    'date' => '日期',
 ];

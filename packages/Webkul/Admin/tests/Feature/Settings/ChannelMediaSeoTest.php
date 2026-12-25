@@ -193,3 +193,23 @@ it('should drop the channel logo alt text when the logo is removed', function ()
 
     expect($channel->logo_alt)->toBeNull();
 });
+
+// ============================================================================
+// Time Zone
+// ============================================================================
+
+it('stores the time zone of a channel and rejects an unknown one', function () {
+    $this->loginAsAdmin();
+
+    $channel = Channel::factory()->create();
+
+    get(route('admin.settings.channels.edit', $channel->id))->assertOk()->assertSee('America/Montevideo');
+
+    putJson(route('admin.settings.channels.update', $channel->id), channelUpdatePayload($channel, ['timezone' => 'America/Montevideo']))->assertRedirect();
+
+    expect($channel->fresh()->timezone)->toBe('America/Montevideo');
+
+    putJson(route('admin.settings.channels.update', $channel->id), channelUpdatePayload($channel, ['timezone' => 'Mars/Olympus']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrorFor('timezone');
+});

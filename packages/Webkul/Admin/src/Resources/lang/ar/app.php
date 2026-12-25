@@ -4235,6 +4235,8 @@ return [
                 'status' => 'الحالة',
                 'theme' => 'السمة',
                 'title' => 'إنشاء قناة',
+                'timezone' => 'المنطقة الزمنية',
+                'timezone-default' => 'المنطقة الزمنية للتطبيق (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'السمة',
                 'title' => 'تعديل القناة',
                 'update-success' => 'تم تحديث القناة بنجاح.',
+                'timezone' => 'المنطقة الزمنية',
+                'timezone-default' => 'المنطقة الزمنية للتطبيق (:timezone)',
             ],
         ],
 

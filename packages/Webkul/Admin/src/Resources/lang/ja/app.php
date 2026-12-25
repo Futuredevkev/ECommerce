@@ -4235,6 +4235,8 @@ return [
                 'status' => 'ステータス',
                 'theme' => 'テーマ',
                 'title' => 'チャネルを作成',
+                'timezone' => 'タイムゾーン',
+                'timezone-default' => 'アプリケーションのタイムゾーン（:timezone）',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'テーマ',
                 'title' => 'チャネルを編集',
                 'update-success' => 'チャネルが正常に更新されました。',
+                'timezone' => 'タイムゾーン',
+                'timezone-default' => 'アプリケーションのタイムゾーン（:timezone）',
             ],
         ],
 

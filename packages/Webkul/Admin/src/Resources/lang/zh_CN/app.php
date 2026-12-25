@@ -4235,6 +4235,8 @@ return [
                 'status' => '状态',
                 'theme' => '主题',
                 'title' => '创建渠道',
+                'timezone' => '时区',
+                'timezone-default' => '应用程序时区（:timezone）',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => '主题',
                 'title' => '编辑渠道',
                 'update-success' => '渠道更新成功',
+                'timezone' => '时区',
+                'timezone-default' => '应用程序时区（:timezone）',
             ],
         ],
 

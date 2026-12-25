@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Alege un supliment disponibil pentru mărimea selectată.',
     'menu-hours' => 'Orele meniului',
     'menu-hours-help' => 'Lasă toate zilele necompletate pentru a oferi preparatul în orice interval.',
-    'invalid-schedule' => 'Completează ambele ore pentru fiecare zi deschisă. Închiderea trebuie să fie după deschidere.',
+    'invalid-schedule' => 'Completați ambele ore ale fiecărui interval și să fie diferite.',
     'ingredient' => 'Ingredient',
     'ingredient-units' => 'Porții per supliment',
     'ingredient-stock' => 'Porții în stoc',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'Intervalul, ingredientele și cuponul sunt returnate. Dacă totuși sosește o plată, aceasta este înregistrată la plățile fără comandă.',
     'hold-released' => 'Rezervarea neplătită a fost eliberată.',
     'hold-paid' => 'Plata fusese deja efectuată, așa că a fost confirmată comanda.',
+    'weekly-hours' => 'Program pe zile (dacă este completat, înlocuiește deschiderea, închiderea și zilele de mai sus)',
+    'special-dates' => 'Date speciale (lăsați ambele ore goale pentru a închide în acea zi)',
+    'add-hours' => 'Adaugă program',
+    'add-date' => 'Adaugă dată',
+    'date' => 'Dată',
 ];

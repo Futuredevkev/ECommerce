@@ -34,8 +34,12 @@ class Dish extends Simple
             $product = parent::update($data, $id, $attributes);
 
             if (array_key_exists('dish_schedule', $data)) {
-                $windows = array_filter($data['dish_schedule'], fn ($range) => ! empty($range['opens']) && ! empty($range['closes']));
-                app(DishScheduleRepository::class)->persist($product->id, $windows);
+                $windows = array_map(
+                    fn ($ranges) => array_values(array_filter($ranges, fn ($range) => ! empty($range['opens']) && ! empty($range['closes']))),
+                    $data['dish_schedule'],
+                );
+
+                app(DishScheduleRepository::class)->persist($product->id, array_filter($windows));
             }
 
             return $product;
@@ -43,7 +47,7 @@ class Dish extends Simple
     }
 
     /**
-     * Validate menu days and reject incomplete or inverted opening windows.
+     * Validate menu days and reject incomplete or empty opening ranges.
      */
     public function getTypeValidationRules()
     {
@@ -64,11 +68,11 @@ class Dish extends Simple
             'dish_schedule' => [
                 'array:1,2,3,4,5,6,7',
                 function ($attribute, $ranges, $fail) {
-                    foreach ($ranges as $range) {
+                    foreach (array_merge(...array_values(array_filter($ranges, 'is_array'))) as $range) {
                         $opens = $range['opens'] ?? null;
                         $closes = $range['closes'] ?? null;
 
-                        if (($opens || $closes) && (! $opens || ! $closes || $opens >= $closes)) {
+                        if (($opens || $closes) && (! $opens || ! $closes || $opens === $closes)) {
                             $fail(trans('food::app.invalid-schedule'));
 
                             return;
@@ -76,9 +80,10 @@ class Dish extends Simple
                     }
                 },
             ],
-            'dish_schedule.*' => 'array:opens,closes',
-            'dish_schedule.*.opens' => 'nullable|date_format:H:i',
-            'dish_schedule.*.closes' => 'nullable|date_format:H:i',
+            'dish_schedule.*' => 'array|max:2',
+            'dish_schedule.*.*' => 'array:opens,closes',
+            'dish_schedule.*.*.opens' => 'nullable|date_format:H:i',
+            'dish_schedule.*.*.closes' => 'nullable|date_format:H:i',
         ];
     }
 

@@ -168,6 +168,32 @@
                     <button type="button" class="secondary-button justify-self-start" @click="zones.push(['', '', '0', '0'])">+ @lang('food::app.add-zone')</button>
                 </div>
             </template>
+            <template v-else-if="field.type == 'textarea' && field.is_visible && name === 'sales[carriers][meal][weekly_hours]'">
+                <div class="grid gap-3">
+                    <input type="hidden" :name="name" :value="hours.map(row => [row.days.slice().sort().join(','), row.opens, row.closes].join(';')).join('\n')" />
+                    <div v-for="(row, index) in hours" :key="index" class="flex min-w-0 flex-wrap items-center gap-3 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                        <label v-for="(day, i) in week" class="flex items-center gap-1 text-xs text-gray-700 dark:text-gray-200">
+                            <input type="checkbox" :value="String(i + 1)" v-model="row.days" /> @{{ day }}
+                        </label>
+                        <input type="time" required v-model="row.opens" aria-label="@lang('food::app.opening-time')" class="rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
+                        <input type="time" required v-model="row.closes" aria-label="@lang('food::app.closing-time')" class="rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
+                        <button type="button" class="secondary-button" :aria-label="removeZone + ' ' + (index + 1)" @click="hours.splice(index, 1)">×</button>
+                    </div>
+                    <button type="button" class="secondary-button justify-self-start" @click="hours.push({ days: [], opens: '', closes: '' })">+ @lang('food::app.add-hours')</button>
+                </div>
+            </template>
+            <template v-else-if="field.type == 'textarea' && field.is_visible && name === 'sales[carriers][meal][special_dates]'">
+                <div class="grid gap-3">
+                    <input type="hidden" :name="name" :value="dates.map(row => row.join(';')).join('\n')" />
+                    <div v-for="(row, index) in dates" :key="index" class="flex min-w-0 flex-wrap items-center gap-3 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                        <input type="date" required v-model="row[0]" aria-label="@lang('food::app.date')" class="rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
+                        <input type="time" :required="!! row[2]" v-model="row[1]" aria-label="@lang('food::app.opening-time')" class="rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
+                        <input type="time" :required="!! row[1]" v-model="row[2]" aria-label="@lang('food::app.closing-time')" class="rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
+                        <button type="button" class="secondary-button" :aria-label="removeZone + ' ' + (index + 1)" @click="dates.splice(index, 1)">×</button>
+                    </div>
+                    <button type="button" class="secondary-button justify-self-start" @click="dates.push(['', '', ''])">+ @lang('food::app.add-date')</button>
+                </div>
+            </template>
             <template v-else-if="field.type == 'textarea' && field.is_visible">
                 <x-admin::form.control-group.control
                     type="textarea"
@@ -403,6 +429,12 @@
                     week: @js(collect(range(0, 6))->map(fn ($offset) => now()->startOfWeek(1)->addDays($offset)->locale(app()->getLocale())->isoFormat('ddd'))),
                     weekdays: this.name === 'sales[carriers][meal][days]' ? (this.value || '').split(/,\s*/).filter(Boolean) : [],
                     zones: this.name === 'sales[carriers][meal][delivery_zones]' && this.value
+                        ? this.value.split(/\r?\n/).filter(Boolean).map(line => line.split(';'))
+                        : [],
+                    hours: this.name === 'sales[carriers][meal][weekly_hours]' && this.value
+                        ? this.value.split(/\r?\n/).filter(Boolean).map(line => line.split(';')).map(([days, opens, closes]) => ({ days: days.split(','), opens, closes }))
+                        : [],
+                    dates: this.name === 'sales[carriers][meal][special_dates]' && this.value
                         ? this.value.split(/\r?\n/).filter(Boolean).map(line => line.split(';'))
                         : [],
                     headings: @js([trans('food::app.country'), trans('food::app.postcodes'), trans('food::app.delivery-fee'), trans('food::app.delivery-minimum')]),

@@ -29,6 +29,7 @@ class Channel extends TranslatableModel implements ChannelContract
         'theme',
         'catalog_industries',
         'hostname',
+        'timezone',
         'default_locale_id',
         'base_currency_id',
         'root_category_id',

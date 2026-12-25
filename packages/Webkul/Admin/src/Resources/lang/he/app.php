@@ -4235,6 +4235,8 @@ return [
                 'status' => 'מצב',
                 'theme' => 'ערכת נושא',
                 'title' => 'צור ערוץ',
+                'timezone' => 'אזור זמן',
+                'timezone-default' => 'אזור הזמן של היישום (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'ערכת נושא',
                 'title' => 'ערוך ערוץ',
                 'update-success' => 'עדכון הער',
+                'timezone' => 'אזור זמן',
+                'timezone-default' => 'אזור הזמן של היישום (:timezone)',
             ],
         ],
 

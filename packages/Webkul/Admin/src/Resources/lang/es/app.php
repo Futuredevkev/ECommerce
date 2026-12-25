@@ -4235,6 +4235,8 @@ return [
                 'status' => 'Estado',
                 'theme' => 'Tema',
                 'title' => 'Crear Canal',
+                'timezone' => 'Zona horaria',
+                'timezone-default' => 'Zona horaria de la aplicación (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'Tema',
                 'title' => 'Editar Canal',
                 'update-success' => 'Canal actualizado exitosamente',
+                'timezone' => 'Zona horaria',
+                'timezone-default' => 'Zona horaria de la aplicación (:timezone)',
             ],
         ],
 

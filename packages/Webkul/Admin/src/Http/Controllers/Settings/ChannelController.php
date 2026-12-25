@@ -70,6 +70,7 @@ class ChannelController extends Controller
             'base_currency_id' => 'required|in_array:currencies.*',
 
             'theme' => 'nullable',
+            'timezone' => 'nullable|timezone:all',
             ...$this->catalogRules(),
             'logo.*' => 'nullable|mimes:bmp,jpeg,jpg,png,webp',
             'logo_meta.*.alt_text' => ['nullable', 'string', 'max:255'],
@@ -143,6 +144,7 @@ class ChannelController extends Controller
             'base_currency_id' => 'required|in_array:currencies.*',
 
             'theme' => 'nullable',
+            'timezone' => 'nullable|timezone:all',
             ...$this->catalogRules(),
             'logo.*' => 'nullable|mimes:bmp,jpeg,jpg,png,webp',
             'logo_meta.*.alt_text' => ['nullable', 'string', 'max:255'],

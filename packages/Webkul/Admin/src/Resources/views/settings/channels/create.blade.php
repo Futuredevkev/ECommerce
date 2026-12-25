@@ -188,6 +188,9 @@
 
                         <x-admin::form.control-group.error control-name="hostname" />
                     </x-admin::form.control-group>
+
+                    <!-- Time Zone -->
+                    @include('admin::settings.channels.timezone', ['form' => 'create', 'timezone' => null])
                 </div>
 
                 {!! view_render_event('bagisto.admin.settings.channels.create.card.general.after') !!}

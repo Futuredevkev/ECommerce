@@ -4235,6 +4235,8 @@ return [
                 'status' => 'Status',
                 'theme' => 'Theme',
                 'title' => 'Create Channel',
+                'timezone' => 'Fus orar',
+                'timezone-default' => 'Fusul orar al aplicației (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'Theme',
                 'title' => 'Edit Channel',
                 'update-success' => 'Update Channel Successfully',
+                'timezone' => 'Fus orar',
+                'timezone-default' => 'Fusul orar al aplicației (:timezone)',
             ],
         ],
 

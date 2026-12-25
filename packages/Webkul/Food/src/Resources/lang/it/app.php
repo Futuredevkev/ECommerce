@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Scegli un extra disponibile per la dimensione selezionata.',
     'menu-hours' => 'Orari del menu',
     'menu-hours-help' => 'Lascia tutti i giorni vuoti per offrire il piatto in ogni fascia.',
-    'invalid-schedule' => 'Inserisci entrambi gli orari per ogni giorno aperto. La chiusura deve seguire l’apertura.',
+    'invalid-schedule' => 'Inserisci entrambi gli orari di ogni fascia e che siano diversi.',
     'ingredient' => 'Ingrediente',
     'ingredient-units' => 'Porzioni per extra',
     'ingredient-stock' => 'Porzioni disponibili',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'La fascia oraria, gli ingredienti e il coupon vengono restituiti. Se arriva comunque un pagamento, viene registrato tra i pagamenti senza ordine.',
     'hold-released' => 'La prenotazione non pagata è stata liberata.',
     'hold-paid' => 'Il pagamento era già andato a buon fine, quindi l\'ordine è stato confermato.',
+    'weekly-hours' => 'Orari per giorno (se indicati, sostituiscono apertura, chiusura e giorni qui sopra)',
+    'special-dates' => 'Date speciali (lascia vuoti entrambi gli orari per chiudere quel giorno)',
+    'add-hours' => 'Aggiungi orario',
+    'add-date' => 'Aggiungi data',
+    'date' => 'Data',
 ];

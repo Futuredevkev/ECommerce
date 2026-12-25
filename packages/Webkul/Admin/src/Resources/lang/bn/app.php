@@ -4235,6 +4235,8 @@ return [
                 'status' => 'স্থিতি',
                 'theme' => 'থিম',
                 'title' => 'চ্যানেল তৈরি করুন',
+                'timezone' => 'সময় অঞ্চল',
+                'timezone-default' => 'অ্যাপ্লিকেশনের সময় অঞ্চল (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'থিম',
                 'title' => 'চ্যানেল সম্পাদনা করুন',
                 'update-success' => 'চ্যানেল সফলভাবে আপডেট হয়েছে',
+                'timezone' => 'সময় অঞ্চল',
+                'timezone-default' => 'অ্যাপ্লিকেশনের সময় অঞ্চল (:timezone)',
             ],
         ],
 

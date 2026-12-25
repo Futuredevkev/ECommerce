@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Seçilen boyut için kullanılabilir bir ekstra seçin.',
     'menu-hours' => 'Menü saatleri',
     'menu-hours-help' => 'Yemeği tüm zaman aralıklarında sunmak için bütün günleri boş bırakın.',
-    'invalid-schedule' => 'Her açık gün için iki saati de girin. Kapanış saati açılıştan sonra olmalıdır.',
+    'invalid-schedule' => 'Her aralığın iki saatini de girin ve farklı olsunlar.',
     'ingredient' => 'Malzeme',
     'ingredient-units' => 'Ekstra başına porsiyon',
     'ingredient-stock' => 'Stoktaki porsiyon',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'Saat aralığı, malzemeler ve kupon iade edilir. Yine de bir ödeme gelirse siparişsiz ödemelere kaydedilir.',
     'hold-released' => 'Ödenmemiş rezervasyon serbest bırakıldı.',
     'hold-paid' => 'Ödeme zaten tamamlanmıştı, bu yüzden sipariş onaylandı.',
+    'weekly-hours' => 'Güne göre saatler (girilirse yukarıdaki açılış, kapanış ve günlerin yerine geçer)',
+    'special-dates' => 'Özel tarihler (o gün kapatmak için iki saati de boş bırakın)',
+    'add-hours' => 'Saat ekle',
+    'add-date' => 'Tarih ekle',
+    'date' => 'Tarih',
 ];

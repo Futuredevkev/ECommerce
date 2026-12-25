@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Wybierz dodatek dostępny dla wybranego rozmiaru.',
     'menu-hours' => 'Godziny menu',
     'menu-hours-help' => 'Pozostaw wszystkie dni puste, aby oferować danie we wszystkich przedziałach.',
-    'invalid-schedule' => 'Podaj obie godziny w otwarte dni. Zamknięcie musi być później niż otwarcie.',
+    'invalid-schedule' => 'Podaj obie godziny każdego przedziału, muszą być różne.',
     'ingredient' => 'Składnik',
     'ingredient-units' => 'Porcje na dodatek',
     'ingredient-stock' => 'Porcje w magazynie',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'Termin, składniki i kupon zostają zwrócone. Jeśli mimo to wpłynie płatność, zostanie zapisana wśród płatności bez zamówienia.',
     'hold-released' => 'Nieopłacona rezerwacja została zwolniona.',
     'hold-paid' => 'Płatność została już zrealizowana, więc zamówienie potwierdzono.',
+    'weekly-hours' => 'Godziny według dni (jeśli podane, zastępują otwarcie, zamknięcie i dni powyżej)',
+    'special-dates' => 'Daty specjalne (pozostaw obie godziny puste, aby zamknąć w tym dniu)',
+    'add-hours' => 'Dodaj godziny',
+    'add-date' => 'Dodaj datę',
+    'date' => 'Data',
 ];

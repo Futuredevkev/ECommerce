@@ -4235,6 +4235,8 @@ return [
                 'status' => 'තත්වය',
                 'theme' => 'තේමා',
                 'title' => 'නව චැනලය සාදන්න',
+                'timezone' => 'වේලා කලාපය',
+                'timezone-default' => 'යෙදුමේ වේලා කලාපය (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'තේමා',
                 'title' => 'චැනලය සංස්කරණය කරන්න',
                 'update-success' => 'චැනලය සාර්ථකව යාවත්වන්න.',
+                'timezone' => 'වේලා කලාපය',
+                'timezone-default' => 'යෙදුමේ වේලා කලාපය (:timezone)',
             ],
         ],
 

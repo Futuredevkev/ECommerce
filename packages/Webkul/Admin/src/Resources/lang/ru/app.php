@@ -4235,6 +4235,8 @@ return [
                 'status' => 'Статус',
                 'theme' => 'Тема',
                 'title' => 'Создать канал',
+                'timezone' => 'Часовой пояс',
+                'timezone-default' => 'Часовой пояс приложения (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'Тема',
                 'title' => 'Редактировать канал',
                 'update-success' => 'Канал успешно обновлен.',
+                'timezone' => 'Часовой пояс',
+                'timezone-default' => 'Часовой пояс приложения (:timezone)',
             ],
         ],
 

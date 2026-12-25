@@ -4235,6 +4235,8 @@ return [
                 'status' => 'وضعیت',
                 'theme' => 'قالب',
                 'title' => 'ساخت کانال',
+                'timezone' => 'منطقه زمانی',
+                'timezone-default' => 'منطقه زمانی برنامه (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'قالب',
                 'title' => 'ویرایش کانال',
                 'update-success' => 'به‌روزرسانی کانال با موفقیت انجام شد.',
+                'timezone' => 'منطقه زمانی',
+                'timezone-default' => 'منطقه زمانی برنامه (:timezone)',
             ],
         ],
 

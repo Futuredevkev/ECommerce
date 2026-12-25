@@ -82,7 +82,10 @@ class FoodServiceProvider extends ServiceProvider
 
         View::composer('food::admin.dish-schedule', function ($view) {
             $id = $view->getData()['product']->id;
-            $view->with('windows', app(DishScheduleRepository::class)->forDishes([$id])->get($id)?->windows ?? []);
+            $schedules = app(DishScheduleRepository::class);
+            $windows = $schedules->forDishes([$id])->get($id)?->windows ?? [];
+
+            $view->with('windows', array_map(fn ($day) => $schedules->ranges($windows, $day), array_combine(range(1, 7), range(1, 7))));
         });
 
         Event::listen('bagisto.admin.catalog.product.edit.form.price.after', function (ViewRenderEventManager $view) {

@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Chagua kiongezo kinachopatikana kwa ukubwa uliochaguliwa.',
     'menu-hours' => 'Saa za menyu',
     'menu-hours-help' => 'Acha siku zote wazi ili mlo upatikane katika vipindi vyote.',
-    'invalid-schedule' => 'Weka saa zote mbili kwa kila siku ya kazi. Saa ya kufunga iwe baada ya kufungua.',
+    'invalid-schedule' => 'Weka saa zote mbili za kila kipindi, na ziwe tofauti.',
     'ingredient' => 'Kiungo',
     'ingredient-units' => 'Sehemu kwa kila kiongezo',
     'ingredient-stock' => 'Sehemu zilizopo',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'Muda, viungo na kuponi hurudishwa. Malipo yakifika hata hivyo, yatarekodiwa kwenye malipo yasiyo na agizo.',
     'hold-released' => 'Nafasi isiyolipwa imeachiliwa.',
     'hold-paid' => 'Malipo yalikuwa yamekamilika tayari, kwa hiyo agizo limethibitishwa.',
+    'weekly-hours' => 'Saa kwa siku (zikiwekwa, huchukua nafasi ya saa za kufungua, kufunga na siku zilizo juu)',
+    'special-dates' => 'Tarehe maalum (acha saa zote mbili tupu ili kufunga siku hiyo)',
+    'add-hours' => 'Ongeza saa',
+    'add-date' => 'Ongeza tarehe',
+    'date' => 'Tarehe',
 ];

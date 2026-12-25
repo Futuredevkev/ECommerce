@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Tria un extra disponible per a la mida seleccionada.',
     'menu-hours' => 'Horari del menú',
     'menu-hours-help' => 'Deixa tots els dies buits per oferir el plat en totes les franges.',
-    'invalid-schedule' => 'Introdueix les dues hores dels dies oberts. L’hora de tancament ha de ser posterior.',
+    'invalid-schedule' => 'Indiqueu les dues hores de cada franja i que siguin diferents.',
     'ingredient' => 'Ingredient',
     'ingredient-units' => 'Racions per extra',
     'ingredient-stock' => 'Racions disponibles',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'Es retornen l\'horari, els ingredients i el cupó. Si tot i així arriba un pagament, queda registrat a Pagaments sense comanda.',
     'hold-released' => 'S\'ha alliberat la reserva no pagada.',
     'hold-paid' => 'El pagament ja s\'havia completat, de manera que la comanda ha quedat confirmada.',
+    'weekly-hours' => 'Horaris per dia (si s\'indiquen, substitueixen l\'obertura, el tancament i els dies de dalt)',
+    'special-dates' => 'Dates especials (deixeu les dues hores buides per tancar aquell dia)',
+    'add-hours' => 'Afegeix horari',
+    'add-date' => 'Afegeix data',
+    'date' => 'Data',
 ];

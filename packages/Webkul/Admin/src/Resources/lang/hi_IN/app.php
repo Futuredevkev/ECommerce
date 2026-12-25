@@ -4235,6 +4235,8 @@ return [
                 'status' => 'स्थिति',
                 'theme' => 'थीम',
                 'title' => 'चैनल बनाएं',
+                'timezone' => 'समय क्षेत्र',
+                'timezone-default' => 'एप्लिकेशन का समय क्षेत्र (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'थीम',
                 'title' => 'चैनल संपादित करें',
                 'update-success' => 'चैनल को सफलतापूर्वक अपडेट किया गया।',
+                'timezone' => 'समय क्षेत्र',
+                'timezone-default' => 'एप्लिकेशन का समय क्षेत्र (:timezone)',
             ],
         ],
 

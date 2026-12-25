@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Pilih tambahan yang tersedia untuk ukuran yang dipilih.',
     'menu-hours' => 'Jam menu',
     'menu-hours-help' => 'Kosongkan semua hari agar hidangan tersedia di setiap slot.',
-    'invalid-schedule' => 'Masukkan kedua jam untuk setiap hari buka. Jam tutup harus setelah jam buka.',
+    'invalid-schedule' => 'Isi kedua jam pada setiap rentang dan buat berbeda.',
     'ingredient' => 'Bahan',
     'ingredient-units' => 'Porsi per tambahan',
     'ingredient-stock' => 'Porsi tersedia',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'Slot, bahan, dan kupon dikembalikan. Jika pembayaran tetap masuk, pembayaran itu dicatat di pembayaran tanpa pesanan.',
     'hold-released' => 'Reservasi yang belum dibayar telah dilepaskan.',
     'hold-paid' => 'Pembayaran sudah berhasil sebelumnya, jadi pesanan dikonfirmasi.',
+    'weekly-hours' => 'Jam per hari (jika diisi, menggantikan jam buka, jam tutup, dan hari buka di atas)',
+    'special-dates' => 'Tanggal khusus (kosongkan kedua jam untuk tutup pada hari itu)',
+    'add-hours' => 'Tambah jam',
+    'add-date' => 'Tambah tanggal',
+    'date' => 'Tanggal',
 ];

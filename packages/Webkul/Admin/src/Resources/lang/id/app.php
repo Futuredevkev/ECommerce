@@ -4235,6 +4235,8 @@ return [
                 'status' => 'Status',
                 'theme' => 'Tema',
                 'title' => 'Buat Channel',
+                'timezone' => 'Zona waktu',
+                'timezone-default' => 'Zona waktu aplikasi (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'Tema',
                 'title' => 'Edit Channel',
                 'update-success' => 'Channel berhasil diperbarui',
+                'timezone' => 'Zona waktu',
+                'timezone-default' => 'Zona waktu aplikasi (:timezone)',
             ],
         ],
 

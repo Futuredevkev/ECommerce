@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Wählen Sie ein Extra, das für die gewählte Größe verfügbar ist.',
     'menu-hours' => 'Menüzeiten',
     'menu-hours-help' => 'Lassen Sie alle Tage leer, um das Gericht in jedem Zeitfenster anzubieten.',
-    'invalid-schedule' => 'Geben Sie je Öffnungstag beide Zeiten ein. Die Schließzeit liegt nach der Öffnungszeit.',
+    'invalid-schedule' => 'Geben Sie für jeden Zeitraum beide Zeiten an; sie müssen sich unterscheiden.',
     'ingredient' => 'Zutat',
     'ingredient-units' => 'Portionen pro Extra',
     'ingredient-stock' => 'Verfügbare Portionen',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'Zeitfenster, Zutaten und Gutschein werden zurückgegeben. Trifft dennoch eine Zahlung ein, wird sie unter den Zahlungen ohne Bestellung erfasst.',
     'hold-released' => 'Die unbezahlte Reservierung wurde freigegeben.',
     'hold-paid' => 'Die Zahlung war bereits erfolgt, daher wurde die Bestellung bestätigt.',
+    'weekly-hours' => 'Zeiten nach Wochentag (falls angegeben, ersetzen sie Öffnung, Schließung und Tage oben)',
+    'special-dates' => 'Besondere Tage (beide Zeiten leer lassen, um an diesem Tag zu schließen)',
+    'add-hours' => 'Zeiten hinzufügen',
+    'add-date' => 'Datum hinzufügen',
+    'date' => 'Datum',
 ];

@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Escolha um adicional disponível para o tamanho selecionado.',
     'menu-hours' => 'Horário do cardápio',
     'menu-hours-help' => 'Deixe todos os dias vazios para oferecer o prato em qualquer faixa.',
-    'invalid-schedule' => 'Preencha os dois horários de cada dia aberto. O fechamento deve vir após a abertura.',
+    'invalid-schedule' => 'Informe os dois horários de cada faixa e que sejam diferentes.',
     'ingredient' => 'Ingrediente',
     'ingredient-units' => 'Porções por adicional',
     'ingredient-stock' => 'Porções em estoque',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'O horário, os ingredientes e o cupom são devolvidos. Se ainda assim chegar um pagamento, ele fica registrado em pagamentos sem pedido.',
     'hold-released' => 'A reserva não paga foi liberada.',
     'hold-paid' => 'O pagamento já havia sido concluído, então o pedido foi confirmado.',
+    'weekly-hours' => 'Horários por dia (se preenchidos, substituem a abertura, o fechamento e os dias acima)',
+    'special-dates' => 'Datas especiais (deixe os dois horários vazios para fechar nesse dia)',
+    'add-hours' => 'Adicionar horário',
+    'add-date' => 'Adicionar data',
+    'date' => 'Data',
 ];

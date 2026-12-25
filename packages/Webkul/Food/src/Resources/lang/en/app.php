@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Choose an extra available for the selected size.',
     'menu-hours' => 'Menu hours',
     'menu-hours-help' => 'Leave all days empty to offer the dish during every fulfillment slot.',
-    'invalid-schedule' => 'Enter both times for each open day and keep closing after opening.',
+    'invalid-schedule' => 'Enter both times for each range, and make them different.',
     'ingredient' => 'Ingredient',
     'ingredient-units' => 'Portions per extra',
     'ingredient-stock' => 'Portions in stock',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'The slot, ingredients and coupon are returned. A payment that still arrives is recorded under Unmatched payments.',
     'hold-released' => 'The unpaid reservation was released.',
     'hold-paid' => 'The payment had already gone through, so the order was confirmed.',
+    'weekly-hours' => 'Hours by weekday (when set, they replace the opening time, closing time and open days above)',
+    'special-dates' => 'Special dates (leave both times empty to close that day)',
+    'add-hours' => 'Add hours',
+    'add-date' => 'Add date',
+    'date' => 'Date',
 ];

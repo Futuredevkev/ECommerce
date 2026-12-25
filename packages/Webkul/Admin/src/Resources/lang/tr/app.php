@@ -4235,6 +4235,8 @@ return [
                 'status' => 'Durum',
                 'theme' => 'Tema',
                 'title' => 'Kanal Oluştur',
+                'timezone' => 'Saat dilimi',
+                'timezone-default' => 'Uygulamanın saat dilimi (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'Tema',
                 'title' => 'Kanalı Düzenle',
                 'update-success' => 'Kanal Başarıyla Güncellendi',
+                'timezone' => 'Saat dilimi',
+                'timezone-default' => 'Uygulamanın saat dilimi (:timezone)',
             ],
         ],
 

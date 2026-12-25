@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Elegí un extra disponible para el tamaño seleccionado.',
     'menu-hours' => 'Horario del menú',
     'menu-hours-help' => 'Dejá todos los días vacíos para ofrecer el plato en todas las franjas.',
-    'invalid-schedule' => 'Completá ambas horas de cada día abierto. El cierre va después de la apertura.',
+    'invalid-schedule' => 'Completá las dos horas de cada franja y que sean distintas.',
     'ingredient' => 'Ingrediente',
     'ingredient-units' => 'Porciones por extra',
     'ingredient-stock' => 'Porciones disponibles',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'Se devuelven el turno, los ingredientes y el cupón. Si aun así llega un pago, queda registrado en Pagos sin pedido.',
     'hold-released' => 'Se liberó la reserva sin pagar.',
     'hold-paid' => 'El pago ya se había completado, así que el pedido quedó confirmado.',
+    'weekly-hours' => 'Horarios por día (si los cargás, reemplazan la apertura, el cierre y los días de arriba)',
+    'special-dates' => 'Fechas especiales (dejá ambas horas vacías para cerrar ese día)',
+    'add-hours' => 'Agregar horario',
+    'add-date' => 'Agregar fecha',
+    'date' => 'Fecha',
 ];

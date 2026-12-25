@@ -4235,6 +4235,8 @@ return [
                 'status' => 'Hali',
                 'theme' => 'Mandhari',
                 'title' => 'Unda Chaneli',
+                'timezone' => 'Saa za eneo',
+                'timezone-default' => 'Saa za eneo za programu (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'Mandhari',
                 'title' => 'Hariri Chaneli',
                 'update-success' => 'Chaneli Imesasishwa Kwa Mafanikio',
+                'timezone' => 'Saa za eneo',
+                'timezone-default' => 'Saa za eneo za programu (:timezone)',
             ],
         ],
 

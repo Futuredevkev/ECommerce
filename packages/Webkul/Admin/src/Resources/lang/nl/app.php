@@ -4235,6 +4235,8 @@ return [
                 'status' => 'Status',
                 'theme' => 'Thema',
                 'title' => 'Kanaal Aanmaken',
+                'timezone' => 'Tijdzone',
+                'timezone-default' => 'Tijdzone van de applicatie (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'Thema',
                 'title' => 'Kanaal Bewerken',
                 'update-success' => 'Kanaal succesvol bijgewerkt',
+                'timezone' => 'Tijdzone',
+                'timezone-default' => 'Tijdzone van de applicatie (:timezone)',
             ],
         ],
 

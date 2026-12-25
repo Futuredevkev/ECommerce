@@ -163,45 +163,112 @@ class Fulfillment
     }
 
     /**
-     * Generate the channel's local schedule with stable UTC identifiers.
+     * The time zone the channel opens and closes in.
+     */
+    public function timezone(string $channel): string
+    {
+        return core()->getAllChannels()->firstWhere('code', $channel)?->timezone ?: config('app.timezone');
+    }
+
+    /**
+     * Generate the channel's local schedule with stable UTC identifiers, starting on the previous day so a
+     * range that runs past midnight is still open.
      */
     protected function schedule(string $channel): Collection
     {
-        $open = (string) $this->setting($channel, 'opening_time');
-        $close = (string) $this->setting($channel, 'closing_time');
-        $days = explode(',', (string) $this->setting($channel, 'days'));
-        $slotMinutes = (int) $this->setting($channel, 'slot_minutes');
-        $now = CarbonImmutable::now(config('app.timezone'));
-
-        if (
-            ! preg_match('/\A(?:[01]\d|2[0-3]):[0-5]\d\z/', $open)
-            || ! preg_match('/\A(?:[01]\d|2[0-3]):[0-5]\d\z/', $close)
-            || $close <= $open
-            || ! in_array($slotMinutes, [15, 30, 60], true)
-        ) {
-            return collect();
-        }
-
+        $minutes = (int) $this->setting($channel, 'slot_minutes');
         $slots = collect();
 
-        for ($offset = 0; $offset < self::ADVANCE_DAYS; $offset++) {
+        if (! in_array($minutes, [15, 30, 60], true)) {
+            return $slots;
+        }
+
+        $now = CarbonImmutable::now($this->timezone($channel));
+        $weekly = $this->weeklyHours($channel);
+        $special = $this->specialDates($channel);
+
+        for ($offset = -1; $offset < self::ADVANCE_DAYS; $offset++) {
             $day = $now->startOfDay()->addDays($offset);
 
-            if (! in_array((string) $day->dayOfWeekIso, array_map('trim', $days), true)) {
-                continue;
-            }
+            foreach ($special[$day->toDateString()] ?? $weekly[$day->dayOfWeekIso] ?? [] as [$opens, $closes]) {
+                $end = $day->addDays($closes < $opens ? 1 : 0)->setTimeFromTimeString($closes);
 
-            $start = $day->setTimeFromTimeString($open);
-            $end = $day->setTimeFromTimeString($close);
-
-            for ($slot = $start; $slot->addRealMinutes($slotMinutes)->lte($end); $slot = $slot->addRealMinutes($slotMinutes)) {
-                if ($slot->gte($now->addMinutes(15))) {
-                    $slots->put($slot->timestamp, $slot);
+                for ($slot = $day->setTimeFromTimeString($opens); $slot->addRealMinutes($minutes)->lte($end); $slot = $slot->addRealMinutes($minutes)) {
+                    if ($slot->gte($now->addMinutes(15))) {
+                        $slots->put($slot->timestamp, $slot);
+                    }
                 }
             }
         }
 
-        return $slots;
+        return $slots->sortKeys();
+    }
+
+    /**
+     * Read the opening ranges of each weekday, from the detailed hours or else from the single range.
+     */
+    protected function weeklyHours(string $channel): array
+    {
+        $rows = $this->rows($channel, 'weekly_hours') ?: [[
+            (string) $this->setting($channel, 'days'),
+            (string) $this->setting($channel, 'opening_time'),
+            (string) $this->setting($channel, 'closing_time'),
+        ]];
+        $hours = [];
+
+        foreach ($rows as [$days, $opens, $closes]) {
+            if (! $this->validRange($opens, $closes)) {
+                continue;
+            }
+
+            foreach (explode(',', $days) as $day) {
+                $hours[(int) $day][] = [$opens, $closes];
+            }
+        }
+
+        return $hours;
+    }
+
+    /**
+     * Read the dates that replace the weekly hours; a date without ranges stays closed.
+     */
+    protected function specialDates(string $channel): array
+    {
+        $dates = [];
+
+        foreach ($this->rows($channel, 'special_dates') as [$date, $opens, $closes]) {
+            $dates[$date] ??= [];
+
+            if ($this->validRange($opens, $closes)) {
+                $dates[$date][] = [$opens, $closes];
+            }
+        }
+
+        return $dates;
+    }
+
+    /**
+     * Split a setting stored as one record of three values per line.
+     */
+    protected function rows(string $channel, string $field): array
+    {
+        return collect(preg_split('/\R/', (string) $this->setting($channel, $field)))
+            ->map(fn ($line) => array_map('trim', explode(';', $line)))
+            ->filter(fn ($row) => count($row) === 3)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Whether two times describe a range, which may close after midnight.
+     */
+    protected function validRange(string $opens, string $closes): bool
+    {
+        $time = '/\A(?:[01]\d|2[0-3]):[0-5]\d\z/';
+
+        return preg_match($time, $opens)
+            && preg_match($time, $closes)
+            && $opens !== $closes;
     }
 
     /**

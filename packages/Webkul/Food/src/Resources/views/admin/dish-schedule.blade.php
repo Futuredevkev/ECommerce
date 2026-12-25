@@ -7,24 +7,20 @@
         @foreach (range(1, 7) as $day)
             @php($weekday = now()->startOfWeek()->addDays($day - 1)->locale(app()->getLocale())->isoFormat('dddd'))
 
-            <div class="grid grid-cols-[1fr_1fr] items-center gap-2 sm:grid-cols-[1fr_1fr_1fr]">
+            <div class="grid grid-cols-[1fr_1fr] items-center gap-2 sm:grid-cols-[1fr_1fr_1fr_1fr_1fr]">
                 <p class="text-sm text-gray-800 dark:text-gray-200 max-sm:col-span-2">{{ $weekday }}</p>
 
-                <input
-                    type="time"
-                    name="dish_schedule[{{ $day }}][opens]"
-                    class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white"
-                    value="{{ old('dish_schedule.'.$day.'.opens', $windows[$day]['opens'] ?? '') }}"
-                    aria-label="{{ $weekday.' '.trans('food::app.opening-time') }}"
-                />
-
-                <input
-                    type="time"
-                    name="dish_schedule[{{ $day }}][closes]"
-                    class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white"
-                    value="{{ old('dish_schedule.'.$day.'.closes', $windows[$day]['closes'] ?? '') }}"
-                    aria-label="{{ $weekday.' '.trans('food::app.closing-time') }}"
-                />
+                @foreach ([0, 1] as $range)
+                    @foreach (['opens' => 'opening-time', 'closes' => 'closing-time'] as $field => $label)
+                        <input
+                            type="time"
+                            name="dish_schedule[{{ $day }}][{{ $range }}][{{ $field }}]"
+                            class="rounded border border-gray-200 p-2 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-white"
+                            value="{{ old('dish_schedule.'.$day.'.'.$range.'.'.$field, $windows[$day][$range][$field] ?? '') }}"
+                            aria-label="{{ $weekday.' '.($range + 1).' '.trans('food::app.'.$label) }}"
+                        />
+                    @endforeach
+                @endforeach
             </div>
         @endforeach
     </div>

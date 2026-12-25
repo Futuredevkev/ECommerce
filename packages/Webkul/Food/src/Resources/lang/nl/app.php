@@ -20,7 +20,7 @@ return [
     'invalid-size-rule' => 'Kies een extra dat beschikbaar is voor het geselecteerde formaat.',
     'menu-hours' => 'Menutijden',
     'menu-hours-help' => 'Laat alle dagen leeg om het gerecht in elk tijdvak aan te bieden.',
-    'invalid-schedule' => 'Vul voor elke open dag beide tijden in. De sluitingstijd komt na de openingstijd.',
+    'invalid-schedule' => 'Vul bij elk tijdvak beide tijden in en maak ze verschillend.',
     'ingredient' => 'Ingrediënt',
     'ingredient-units' => 'Porties per extra',
     'ingredient-stock' => 'Porties op voorraad',
@@ -61,4 +61,9 @@ return [
     'release-hold-help' => 'Het tijdvak, de ingrediënten en de coupon komen terug. Komt er toch nog een betaling binnen, dan wordt die vastgelegd bij betalingen zonder bestelling.',
     'hold-released' => 'De onbetaalde reservering is vrijgegeven.',
     'hold-paid' => 'De betaling was al gelukt, dus de bestelling is bevestigd.',
+    'weekly-hours' => 'Tijden per weekdag (indien ingevuld vervangen ze de opening, sluiting en dagen hierboven)',
+    'special-dates' => 'Bijzondere datums (laat beide tijden leeg om die dag te sluiten)',
+    'add-hours' => 'Tijden toevoegen',
+    'add-date' => 'Datum toevoegen',
+    'date' => 'Datum',
 ];

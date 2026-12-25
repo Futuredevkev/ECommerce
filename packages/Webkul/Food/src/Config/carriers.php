@@ -15,6 +15,8 @@ return [
         'opening_time' => '11:00',
         'closing_time' => '21:00',
         'days' => '1,2,3,4,5,6,7',
+        'weekly_hours' => '',
+        'special_dates' => '',
         'slot_minutes' => '30',
         'capacity' => '8',
         'class' => Meal::class,

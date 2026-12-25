@@ -4235,6 +4235,8 @@ return [
                 'status' => 'Statut',
                 'theme' => 'Thème',
                 'title' => 'Créer une chaîne',
+                'timezone' => 'Fuseau horaire',
+                'timezone-default' => 'Fuseau horaire de l\'application (:timezone)',
             ],
 
             'edit' => [
@@ -4270,6 +4272,8 @@ return [
                 'theme' => 'Thème',
                 'title' => 'Éditer la chaîne',
                 'update-success' => 'Mise à jour de la chaîne réussie',
+                'timezone' => 'Fuseau horaire',
+                'timezone-default' => 'Fuseau horaire de l\'application (:timezone)',
             ],
         ],
 
