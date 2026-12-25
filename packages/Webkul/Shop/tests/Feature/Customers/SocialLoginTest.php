@@ -4,6 +4,7 @@ use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Webkul\Customer\Models\Customer;
 use Webkul\SocialLogin\Models\CustomerSocialAccount;
+use Webkul\SocialLogin\Repositories\CustomerSocialAccountRepository;
 
 use function Pest\Laravel\get;
 
@@ -109,3 +110,20 @@ it('should not sign in an inactive customer through a linked social identity', f
 
     $this->assertGuest('customer');
 });
+
+// ============================================================================
+// Names
+// ============================================================================
+
+it('should split the name a provider sends into first and last name', function (?string $name, string $first, string $last) {
+    expect(app(CustomerSocialAccountRepository::class)->getFirstLastName($name))
+        ->toBe(['first_name' => $first, 'last_name' => $last]);
+})->with([
+    'two words' => ['Ana Silva', 'Ana', 'Silva'],
+    'an accented last name' => ['Ana Muñoz', 'Ana', 'Muñoz'],
+    'a non Latin name' => ['Анна Петрова', 'Анна', 'Петрова'],
+    'a last name repeated inside the first' => ['Anabel Ana', 'Anabel', 'Ana'],
+    'symbols' => ['Ana (Silva', 'Ana', '(Silva'],
+    'a single word' => ['Ana', 'Ana', ''],
+    'no name' => [null, '', ''],
+]);

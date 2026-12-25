@@ -3,6 +3,7 @@
 namespace Webkul\SocialLogin\Repositories;
 
 use Illuminate\Container\Container;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Contracts\User;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Customer\Contracts\Customer;
@@ -84,20 +85,16 @@ class CustomerSocialAccountRepository extends Repository
     /**
      * Returns first and last name from name.
      *
-     * @param  string  $name
+     * @param  string|null  $name
      * @return array
      */
     public function getFirstLastName($name)
     {
-        $name = trim($name);
-
-        $lastName = (strpos($name, ' ') === false) ? '' : preg_replace('#.*\s([\w-]*)$#', '$1', $name);
-
-        $firstName = trim(preg_replace('#'.$lastName.'#', '', $name));
+        $name = Str::squish((string) $name);
 
         return [
-            'first_name' => $firstName,
-            'last_name' => $lastName,
+            'first_name' => Str::beforeLast($name, ' '),
+            'last_name' => str_contains($name, ' ') ? Str::afterLast($name, ' ') : '',
         ];
     }
 

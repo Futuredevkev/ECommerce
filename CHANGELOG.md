@@ -4,6 +4,16 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Rentals no longer refuse the hours or days next to a booking, nor accept a period that covers one already taken.
+
+- Booking products are checked again while the order is saved, so two shoppers cannot buy the last ticket or slot at once. A ticket left in the cart can no longer be bought after the event.
+
+- Marketing campaigns now go only to the customers of their channel, skip visitors who unsubscribed, carry an unsubscribe link and no longer stop the whole run when an event or customer group was deleted. Unsubscribing from an email also clears the customer's newsletter preference.
+
+- The Omnibus lowest price now counts the price in force when the 30 days before the promotion began, and keeps the last price of products that rarely change.
+
+- Signing up through a social account keeps last names with accents or in other alphabets.
+
 - A design can now be scheduled: Appearance > Sections publishes the draft on a chosen date and, if asked, brings the previous design back on another. It needs the scheduler running.
 
 - System Health now also lists what a store needs before opening: a payment method, a shipping method, the business address and, where meals are served, a way to hand them over and be paid.
