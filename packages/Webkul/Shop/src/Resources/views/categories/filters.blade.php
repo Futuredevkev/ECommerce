@@ -118,7 +118,7 @@
 
         <!-- Filters Container -->
         <template v-else>
-            <div class="panel-side journal-scroll grid max-h-330 min-w-85.5 grid-cols-[1fr] overflow-y-auto overflow-x-hidden max-xl:min-w-67.5 md:max-w-85.5 md:ltr:pr-7 md:rtl:pl-7" @style($filterStyle)>
+            <div class="panel-side journal-scroll grid max-h-330 min-w-85.5 grid-cols-[1fr] overflow-y-auto overflow-x-hidden max-xl:min-w-67.5 max-lg:min-w-52 md:max-w-85.5 md:max-lg:max-w-52 md:ltr:pr-7 md:rtl:pl-7 md:max-lg:ltr:pr-4 md:max-lg:rtl:pl-4" @style($filterStyle)>
                 <!-- Filters Header Container -->
                 <div class="flex h-12.5 items-center justify-between border-b border-zinc-200 pb-2.5 max-md:hidden">
                     <p class="text-lg font-semibold max-sm:font-medium">

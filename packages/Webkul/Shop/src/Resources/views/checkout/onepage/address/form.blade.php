@@ -12,23 +12,6 @@
                 />
             </x-shop::form.control-group>
 
-            <!-- Company Name -->
-            <x-shop::form.control-group>
-                <x-shop::form.control-group.label ::for="controlName + '_company_name'">
-                    @lang('shop::app.checkout.onepage.address.company-name')
-                </x-shop::form.control-group.label>
-
-                <x-shop::form.control-group.control
-                    type="text"
-                    ::name="controlName + '.company_name'"
-                    ::value="address.company_name"
-                    :placeholder="trans('shop::app.checkout.onepage.address.company-name')"
-                    ::id="controlName + '_company_name'"
-                />
-            </x-shop::form.control-group>
-
-            {!! view_render_event('bagisto.shop.checkout.onepage.address.form.company_name.after') !!}
-
             <!-- First Name -->
             <div class="grid grid-cols-2 gap-x-5 max-md:grid-cols-1">
                 <x-shop::form.control-group>
@@ -93,28 +76,6 @@
             </x-shop::form.control-group>
 
             {!! view_render_event('bagisto.shop.checkout.onepage.address.form.email.after') !!}
-
-            <!-- Vat ID -->
-            <template v-if="controlName=='billing'">
-                <x-shop::form.control-group>
-                    <x-shop::form.control-group.label ::for="controlName + '_vat_id'">
-                        @lang('shop::app.checkout.onepage.address.vat-id')
-                    </x-shop::form.control-group.label>
-
-                    <x-shop::form.control-group.control
-                        type="text"
-                        ::name="controlName + '.vat_id'"
-                        ::value="address.vat_id"
-                        :label="trans('shop::app.checkout.onepage.address.vat-id')"
-                        :placeholder="trans('shop::app.checkout.onepage.address.vat-id')"
-                        ::id="controlName + '_vat_id'"
-                    />
-
-                    <x-shop::form.control-group.error ::name="controlName + '.vat_id'" />
-                </x-shop::form.control-group>
-
-                {!! view_render_event('bagisto.shop.checkout.onepage.address.form.vat_id.after') !!}
-            </template>
 
             @php
                 $streetLines = \Webkul\Customer\Facades\AddressSettings::streetLines();
@@ -315,6 +276,45 @@
             </x-shop::form.control-group>
 
             {!! view_render_event('bagisto.shop.checkout.onepage.address.form.phone.after') !!}
+
+            <!-- Company Name -->
+            <x-shop::form.control-group>
+                <x-shop::form.control-group.label ::for="controlName + '_company_name'">
+                    @lang('shop::app.checkout.onepage.address.company-name')
+                </x-shop::form.control-group.label>
+
+                <x-shop::form.control-group.control
+                    type="text"
+                    ::name="controlName + '.company_name'"
+                    ::value="address.company_name"
+                    :placeholder="trans('shop::app.checkout.onepage.address.company-name')"
+                    ::id="controlName + '_company_name'"
+                />
+            </x-shop::form.control-group>
+
+            {!! view_render_event('bagisto.shop.checkout.onepage.address.form.company_name.after') !!}
+
+            <!-- Vat ID -->
+            <template v-if="controlName=='billing'">
+                <x-shop::form.control-group>
+                    <x-shop::form.control-group.label ::for="controlName + '_vat_id'">
+                        @lang('shop::app.checkout.onepage.address.vat-id')
+                    </x-shop::form.control-group.label>
+
+                    <x-shop::form.control-group.control
+                        type="text"
+                        ::name="controlName + '.vat_id'"
+                        ::value="address.vat_id"
+                        :label="trans('shop::app.checkout.onepage.address.vat-id')"
+                        :placeholder="trans('shop::app.checkout.onepage.address.vat-id')"
+                        ::id="controlName + '_vat_id'"
+                    />
+
+                    <x-shop::form.control-group.error ::name="controlName + '.vat_id'" />
+                </x-shop::form.control-group>
+
+                {!! view_render_event('bagisto.shop.checkout.onepage.address.form.vat_id.after') !!}
+            </template>
         </div>
     </script>
 

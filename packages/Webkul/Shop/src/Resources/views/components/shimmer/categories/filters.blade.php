@@ -1,4 +1,4 @@
-<div class="panel-side journal-scroll grid max-h-330 min-w-85.5 max-w-100 grid-cols-[1fr] overflow-y-auto overflow-x-hidden max-xl:min-w-67.5 ltr:pr-7 rtl:pl-7">
+<div class="panel-side journal-scroll grid max-h-330 min-w-85.5 max-w-100 grid-cols-[1fr] overflow-y-auto overflow-x-hidden max-xl:min-w-67.5 max-lg:min-w-52 max-lg:max-w-52 ltr:pr-7 rtl:pl-7 max-lg:ltr:pr-4 max-lg:rtl:pl-4">
     <div class="flex h-12.5 items-center justify-between border-b border-zinc-200 py-2.5 max-md:hidden">
         <p class="shimmer h-6 w-3/10"></p>
         <p class="shimmer h-5 w-1/5"></p>

@@ -408,7 +408,7 @@
                                 </x-shop::products.options-group>
 
                                 <!-- Product Actions and Quantity Box -->
-                                <div class="mt-8 flex max-w-117.5 gap-4 max-sm:mt-4 max-sm:flex-wrap">
+                                <div class="mt-8 flex max-w-117.5 gap-4 max-sm:sticky max-sm:bottom-0 max-sm:z-5 max-sm:mt-4 max-sm:flex-wrap max-sm:bg-(--storefront-background,white) max-sm:py-3">
 
                                     {!! view_render_event('bagisto.shop.products.view.quantity.before', ['product' => $product]) !!}
 
