@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Sleep;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\PhonePe\Payment\PhonePe;
 use Webkul\Sales\Models\Order;
@@ -127,3 +129,50 @@ it('should record a completed payment only when no order holds it', function (st
     'differing webhook' => ['webhook', 500, 'T-1', 1],
     'differing callback' => ['callback', 500, null, 1],
 ]);
+
+// ============================================================================
+// Returning From PhonePe
+// ============================================================================
+
+it('should show the shopper the order their return placed', function () {
+    $cart = $this->createCartWithItems('phonepe', ['base_currency_code' => 'INR']);
+
+    $this->mock(PhonePe::class)->makePartial()->shouldReceive('checkPaymentStatus')->andReturn([
+        'data' => [
+            'state' => 'COMPLETED',
+            'amount' => (int) round($cart->base_grand_total * 100),
+            'metaInfo' => ['udf1' => $cart->id],
+            'paymentDetails' => [['transactionId' => 'T-1']],
+        ],
+        'raw' => [],
+    ]);
+
+    $response = $this->get(route('phonepe.callback', ['merchantOrderId' => 'MO-1']));
+
+    $response->assertRedirect(route('shop.checkout.onepage.success'))
+        ->assertSessionHas('order_id', Order::query()->where('cart_id', $cart->id)->sole()->id);
+});
+
+it('should not settle a payment while another report of it is being settled', function () {
+    $cart = $this->createCartWithItems('phonepe', ['base_currency_code' => 'INR']);
+
+    $this->mock(PhonePe::class)->makePartial()->shouldReceive('checkPaymentStatus')->andReturn([
+        'data' => [
+            'state' => 'COMPLETED',
+            'amount' => (int) round($cart->base_grand_total * 100),
+            'metaInfo' => ['udf1' => $cart->id],
+        ],
+        'raw' => [],
+    ]);
+
+    Sleep::fake(syncWithCarbon: true);
+
+    $lock = Cache::lock('phonepe.order.'.$cart->id, 60);
+    $lock->get();
+
+    $this->postJson(route('phonepe.webhook'), ['payload' => ['merchantOrderId' => 'MO-1', 'state' => 'COMPLETED']])->assertServerError();
+
+    $lock->release();
+
+    expect(Order::query()->where('cart_id', $cart->id)->exists())->toBeFalse();
+});

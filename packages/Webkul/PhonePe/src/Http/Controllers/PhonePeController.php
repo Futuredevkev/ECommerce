@@ -5,6 +5,7 @@ namespace Webkul\PhonePe\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Cache;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\PhonePe\Payment\PhonePe;
@@ -198,9 +199,9 @@ class PhonePeController extends Controller
             return redirect()->route('phonepe.cancel', ['merchantOrderId' => $merchantOrderId]);
         }
 
-        $existingOrder = $this->orderRepository->findOneWhere(['cart_id' => $cartId]);
+        $order = $this->orderRepository->findOneWhere(['cart_id' => $cartId]);
 
-        if (! $existingOrder) {
+        if (! $order) {
             Cart::setCart($cart);
 
             Cart::collectTotals();
@@ -252,7 +253,7 @@ class PhonePeController extends Controller
             Cart::deActivateCart();
         }
 
-        session()->flash('order_id', $existingOrder?->id);
+        session()->flash('order_id', $order->id);
 
         session()->flash('success', trans('phonepe::app.response.payment-success'));
 
@@ -330,21 +331,23 @@ class PhonePeController extends Controller
     }
 
     /**
-     * Run the settlement of a payment, recording the payment when no order ends up holding it.
+     * Settle a payment one report at a time, recording it when no order ends up holding it.
      */
     protected function guardPayment(string $merchantOrderId, array $response, callable $settle): mixed
     {
+        $cartId = (int) $response['data']['metaInfo']['udf1'];
+
         return app(UnmatchedPaymentRepository::class)->guard(
             'phonepe',
             $this->transactionId($response, $merchantOrderId),
-            (int) $response['data']['metaInfo']['udf1'],
+            $cartId,
             fn () => in_array(strtoupper($response['data']['state'] ?? ''), ['COMPLETED', 'SUCCESS'], true)
                 ? [
                     'amount' => ($response['data']['amount'] ?? 0) / 100,
                     'currency' => $response['data']['currency'] ?? core()->getBaseCurrencyCode(),
                 ]
                 : null,
-            $settle,
+            fn () => Cache::lock('phonepe.order.'.$cartId, 30)->block(10, $settle),
         );
     }
 
