@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Event;
 use Webkul\FPC\Listeners\Category;
 use Webkul\FPC\Listeners\Channel;
 use Webkul\FPC\Listeners\CoreConfig;
+use Webkul\FPC\Listeners\Dish;
 use Webkul\FPC\Listeners\Order;
 use Webkul\FPC\Listeners\Page;
 use Webkul\FPC\Listeners\Price;
@@ -24,6 +25,7 @@ it('should subscribe the page cache to the event', function (string $event, stri
     expect($registered)->toContain([$listener, $method]);
 })->with([
     'food menu changed' => ['food.menu.update.after', PageCache::class, 'clear'],
+    'dish extras ran out' => ['food.dish.availability.update.after', Dish::class, 'afterAvailabilityUpdate'],
     'product created' => ['catalog.product.create.after', Product::class, 'afterCreate'],
     'product updated' => ['catalog.product.update.after', Product::class, 'afterUpdate'],
     'product deleted' => ['catalog.product.delete.before', Product::class, 'beforeDelete'],

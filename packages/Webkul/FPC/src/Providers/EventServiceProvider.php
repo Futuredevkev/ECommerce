@@ -6,6 +6,7 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
 use Webkul\FPC\Listeners\Category;
 use Webkul\FPC\Listeners\Channel;
 use Webkul\FPC\Listeners\CoreConfig;
+use Webkul\FPC\Listeners\Dish;
 use Webkul\FPC\Listeners\Order;
 use Webkul\FPC\Listeners\Page;
 use Webkul\FPC\Listeners\Price;
@@ -119,6 +120,10 @@ class EventServiceProvider extends ServiceProvider
          */
         'food.menu.update.after' => [
             [PageCache::class, 'clear'],
+        ],
+
+        'food.dish.availability.update.after' => [
+            [Dish::class, 'afterAvailabilityUpdate'],
         ],
 
         'core.channel.update.after' => [

@@ -138,9 +138,7 @@ class IngredientRepository extends Repository
 
         $this->warnLowStock($quantities, $channelId);
 
-        if ($quantities) {
-            DB::afterCommit(fn () => Event::dispatch('food.menu.update.after'));
-        }
+        $this->announceAvailability($quantities, $channelId, 1);
     }
 
     /**
@@ -152,9 +150,7 @@ class IngredientRepository extends Repository
             $this->stocks($channelId)->where('ingredient_id', $id)->increment('stock', $quantity);
         }
 
-        if ($quantities) {
-            DB::afterCommit(fn () => Event::dispatch('food.menu.update.after'));
-        }
+        $this->announceAvailability($quantities, $channelId, -1);
     }
 
     /**
@@ -163,6 +159,35 @@ class IngredientRepository extends Repository
     public function lowStock(int $channelId): int
     {
         return app(Fulfillment::class)->lowStock(core()->getAllChannels()->find($channelId)->code ?? '');
+    }
+
+    /**
+     * Announce, once the balances are saved, the dishes with an extra that ran out or came back. The sign
+     * undoes the change just made to know the balance there was before it.
+     */
+    protected function announceAvailability(array $quantities, int $channelId, int $sign): void
+    {
+        if (! $quantities) {
+            return;
+        }
+
+        $stock = $this->stock(array_keys($quantities), $channelId);
+
+        $dishes = app(ModifierGroupRepository::class)->dishesWithChoice(function (array $choice) use ($quantities, $stock, $sign) {
+            $id = $choice['ingredient_id'] ?? null;
+
+            if (! isset($quantities[$id])) {
+                return false;
+            }
+
+            $current = $stock->get($id, 0);
+
+            return ($current >= $choice['ingredient_units']) !== ($current + $sign * $quantities[$id] >= $choice['ingredient_units']);
+        });
+
+        if ($dishes) {
+            DB::afterCommit(fn () => Event::dispatch('food.dish.availability.update.after', [$dishes]));
+        }
     }
 
     /**

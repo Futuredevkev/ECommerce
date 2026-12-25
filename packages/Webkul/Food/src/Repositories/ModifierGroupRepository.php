@@ -31,6 +31,18 @@ class ModifierGroupRepository extends Repository
     }
 
     /**
+     * The ids of the dishes offering at least one extra the given condition accepts.
+     */
+    public function dishesWithChoice(callable $condition): array
+    {
+        $groups = $this->model->newQuery()->get(['id', 'choices'])
+            ->filter(fn ($group) => collect($group->choices)->contains($condition))
+            ->pluck('id');
+
+        return DB::table('food_product_modifiers')->whereIn('group_id', $groups)->distinct()->pluck('product_id')->all();
+    }
+
+    /**
      * Load the modifier groups for each distinct dish in a checkout batch.
      */
     public function forDishes(array $dishIds): Collection
