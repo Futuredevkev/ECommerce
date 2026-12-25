@@ -4,6 +4,7 @@ namespace Webkul\Shipping;
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Event;
+use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
 
 class Shipping
@@ -30,19 +31,16 @@ class Shipping
 
         $ratesList = [];
 
-        $carriers = Config::get('carriers');
-        $carriers = Event::until('checkout.shipping.carriers', [$cart, $carriers]) ?? $carriers;
-
-        foreach ($carriers as $shippingMethod) {
-            $object = new $shippingMethod['class'];
-
-            if ($rates = $object->calculate()) {
-                if (is_array($rates)) {
-                    $ratesList[] = $rates;
-                } else {
-                    $ratesList[] = [$rates];
-                }
+        foreach ($this->carriersFor($cart) as $carrier) {
+            if (! $rates = $carrier->calculate()) {
+                continue;
             }
+
+            $rates = is_array($rates) ? $rates : [$rates];
+
+            $ratesList[] = $cart->isPickup()
+                ? array_filter($rates, fn ($rate) => $carrier->isPickupMethod($rate->method))
+                : $rates;
         }
 
         $this->rates = array_merge(...$ratesList);
@@ -52,6 +50,54 @@ class Shipping
         return [
             'shippingMethods' => $this->getGroupedAllShippingRates(),
         ];
+    }
+
+    /**
+     * Whether the shopper can collect this cart, which also needs the store's own address to tax it by.
+     */
+    public function offersPickup(?CartContract $cart): bool
+    {
+        return $cart?->haveStockableItems()
+            && $this->pickupAddress()
+            && collect($this->carriersFor($cart))->contains(fn ($carrier) => $carrier->offersPickup());
+    }
+
+    /**
+     * The store's address as the address of an order collected there, or null until it is filled in.
+     * A language it was not filled in for takes the one of the channel's default language.
+     */
+    public function pickupAddress(): ?array
+    {
+        $origin = fn (string $field) => core()->getConfigData('sales.shipping.origin.'.$field)
+            ?: core()->getConfigData('sales.shipping.origin.'.$field, null, core()->getCurrentChannel()->default_locale?->code);
+
+        if (
+            ! $origin('address')
+            || ! $origin('city')
+            || ! $origin('country')
+        ) {
+            return null;
+        }
+
+        return [
+            'address' => [trans('shop::app.checkout.onepage.address.pickup-address'), $origin('address')],
+            'city' => $origin('city'),
+            'state' => $origin('state'),
+            'country' => $origin('country'),
+            'postcode' => $origin('zipcode'),
+        ];
+    }
+
+    /**
+     * The carriers that take part in a cart, after any package narrowed them down.
+     */
+    protected function carriersFor(CartContract $cart): array
+    {
+        $carriers = Config::get('carriers');
+
+        $carriers = Event::until('checkout.shipping.carriers', [$cart, $carriers]) ?? $carriers;
+
+        return array_map(fn (array $carrier) => new $carrier['class'], $carriers);
     }
 
     /**

@@ -2,7 +2,7 @@
 
 <!-- Customer Address Vue Component -->
 <v-checkout-address-customer
-    :cart="cart"
+    :cart="addressCart"
     :current-step="currentStep"
     @processing="stepForward"
     @processed="stepProcessed"

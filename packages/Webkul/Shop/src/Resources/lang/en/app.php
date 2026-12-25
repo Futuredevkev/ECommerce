@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => 'Contact details',
+                'pickup' => 'I will collect my order at the store',
+                'pickup-address' => 'Collected at the store',
                 'add-new' => 'Add new address',
                 'add-new-address' => 'Add new address',
                 'address-updated-payment-info' => 'Payment methods and order totals will be refreshed for your new address. Click Proceed to see the latest options.',

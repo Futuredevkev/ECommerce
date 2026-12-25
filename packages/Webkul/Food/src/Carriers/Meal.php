@@ -62,4 +62,20 @@ class Meal extends AbstractShipping
 
         return $rates;
     }
+
+    /**
+     * Whether the channel hands meals over at the counter.
+     */
+    public function offersPickup(): bool
+    {
+        return $this->isAvailable() && $this->getConfigData('pickup');
+    }
+
+    /**
+     * Whether a slot is to be collected rather than delivered.
+     */
+    public function isPickupMethod(string $method): bool
+    {
+        return (app(Fulfillment::class)->selection($method)[0] ?? null) === 'pickup';
+    }
 }

@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => 'Date de contact',
+                'pickup' => 'Voi ridica comanda din magazin',
+                'pickup-address' => 'Ridicare din magazin',
                 'add-new' => 'Adaugă adresă nouă',
                 'add-new-address' => 'Adaugă adresă nouă',
                 'address-updated-payment-info' => 'Metodele de plată și totalurile comenzii vor fi actualizate pentru noua dumneavoastră adresă. Faceți clic pe Continuă pentru a vedea cele mai recente opțiuni.',

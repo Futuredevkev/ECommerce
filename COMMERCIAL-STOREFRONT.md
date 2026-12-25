@@ -95,7 +95,7 @@ En **Diseño de páginas → Mantenimiento**, ajustá el título, el estilo, una
 En **Configuración → Ventas → Métodos de envío** hay dos métodos más, apagados hasta que los actives:
 
 - **Tarifas por zona, peso e importe** cobra la primera fila que coincide con el pedido, así que poné las más específicas arriba. Usá `*` para cualquier país o código postal. El peso se compara con el cargado en los productos y el precio va en la moneda base. Si ninguna fila coincide, el método no se ofrece.
-- **Retiro en la tienda** no cobra envío. Escribí la dirección y el horario en la descripción.
+- **Retiro en la tienda** no cobra envío. Escribí la dirección y el horario en la descripción. Si cargaste la dirección en **Configuración → Ventas → Configuración de envío → Origen**, quien retira deja solo sus datos de contacto. Lo mismo pasa con el retiro de comidas. Los impuestos de esos pedidos se calculan con la dirección de la tienda.
 
 Un carrito con comida y otros productos se entrega junto, en la franja de la comida. La tienda lo avisa en el carrito y en el checkout.
 
@@ -118,8 +118,17 @@ Stripe se ofrece para franjas que comienzan en más de 31 minutos. El pedido que
 2. En **Catálogo → Extras de gastronomía**, creá un grupo y asignalo a uno o más platos usando sus SKU. Definí un mínimo de cero para grupos opcionales y un máximo de unidades por plato. Podés ofrecer tamaños con un grupo obligatorio con mínimo y máximo de uno y un recargo por tamaño. Para limitar un extra a un tamaño, elegilo en **Disponible solo con este tamaño**. Asigná ambos grupos a los mismos platos.
 3. Agregá extras con su recargo unitario. Para compartir stock, cargá un ingrediente, asocialo a los extras que lo usan e indicá cuántas porciones consume cada unidad. Desactivá un extra para pausarlo.
 4. En **Ventas → Pedidos**, abrí el pedido para ver extras, instrucciones, modalidad y franja. El panel de gastronomía permite avanzar de recibido a en preparación y luego a listo, retirado o entregado.
-5. En **Ventas → Cocina** están todos los pedidos pendientes, por etapa y franja, con sus extras y la nota del cliente. Al entregar desde ahí se registra el envío y, si es efectivo contra entrega, la factura pagada. Una transferencia se factura a mano. Si ningún depósito cubre el pedido, el tablero avisa que hay que cargar el envío a mano.
-6. Al cancelar un pedido antes de la entrega o retiro se libera el cupo. El sistema repone los ingredientes si el pedido todavía está en estado recibido.
+5. Si la tienda tiene varios idiomas, abrí **Nombres en otros idiomas** en el grupo y en cada extra. Los que dejes vacíos usan el nombre principal. La cocina siempre ve el nombre principal.
+6. Para tomar un pedido por teléfono, creá el pedido desde **Ventas → Pedidos** y agregá el plato: el panel te pide tamaño y extras.
+7. En **Ventas → Cocina** están todos los pedidos pendientes, por etapa y franja, con sus extras y la nota del cliente. Al entregar desde ahí se registra el envío y, si es efectivo contra entrega, la factura pagada. Una transferencia se factura a mano. Si ningún depósito cubre el pedido, el tablero avisa que hay que cargar el envío a mano.
+8. Al cancelar un pedido antes de la entrega o retiro se libera el cupo. El sistema repone los ingredientes si el pedido todavía está en estado recibido.
+
+### Importar platos
+
+En la planilla de productos, usá `dish` en la columna `type` y, si querés, agregá estas dos columnas. Una celda vacía deja lo que el plato ya tenía y un guion (`-`) lo borra.
+
+- `dish_extras`: nombres de grupos de extras que ya existen, separados por `|`. Por ejemplo, `Tamaño|Agregados`.
+- `dish_hours`: días y horarios del menú, con lunes como 1 y domingo como 7, y hasta dos franjas por día. Por ejemplo, `1-5=12:00-15:00,20:00-23:30|6=20:00-01:00`.
 
 ## Restaurante de prueba
 

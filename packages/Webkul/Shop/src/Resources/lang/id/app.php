@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => 'Detail kontak',
+                'pickup' => 'Saya akan mengambil pesanan di toko',
+                'pickup-address' => 'Ambil di toko',
                 'add-new' => 'Tambah alamat baru',
                 'add-new-address' => 'Tambah alamat baru',
                 'address-updated-payment-info' => 'Metode pembayaran dan total pesanan akan diperbarui untuk alamat baru Anda. Klik Lanjut untuk melihat opsi terbaru.',

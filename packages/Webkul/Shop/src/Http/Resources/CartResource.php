@@ -4,6 +4,7 @@ namespace Webkul\Shop\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Webkul\Shipping\Facades\Shipping;
 use Webkul\Tax\Facades\Tax;
 
 class CartResource extends JsonResource
@@ -69,6 +70,8 @@ class CartResource extends JsonResource
             'billing_address' => new AddressResource($this->billing_address),
             'shipping_address' => new AddressResource($this->shipping_address),
             'have_stockable_items' => $this->haveStockableItems(),
+            'is_pickup' => $this->isPickup(),
+            'can_pick_up' => Shipping::offersPickup($this->resource),
             'payment_method' => $this->payment?->method,
             'payment_method_title' => core()->getConfigData('sales.payment_methods.'.$this->payment?->method.'.title'),
         ];

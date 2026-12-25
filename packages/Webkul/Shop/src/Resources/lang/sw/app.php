@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => 'Maelezo ya mawasiliano',
+                'pickup' => 'Nitachukua oda yangu dukani',
+                'pickup-address' => 'Kuchukuliwa dukani',
                 'add-new' => 'Ongeza anwani mpya',
                 'add-new-address' => 'Ongeza anwani mpya',
                 'address-updated-payment-info' => 'Njia za malipo na jumla za oda zitasasishwa kwa anwani yako mpya. Bofya Endelea kuona chaguo za hivi karibuni.',

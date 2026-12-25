@@ -4,6 +4,14 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- Shoppers who collect their order now leave only their contact details at checkout, where the store offers pickup and its address is set in Shipping Settings.
+
+- Meals can now be added to an order from the panel with their size and extras, and extras can be named in each of the store's languages.
+
+- Adding an unavailable product to an order from the panel no longer discards the cart already in progress.
+
+- Products can now be imported with their food extras and menu hours, in the `dish_extras` and `dish_hours` columns, and an imported dish now shows in listings and search without a separate reindex.
+
 - Added two shipping methods, both off by default: Rates by Zone, Weight and Amount, a table of prices by destination, weight and subtotal, and Store Pickup.
 
 - Checkout now says so when no shipping method covers the address, and explains why a cart that mixes a meal with other products is handed over together.

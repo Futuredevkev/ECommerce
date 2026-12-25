@@ -140,6 +140,14 @@ class Cart extends Model implements CartContract
     }
 
     /**
+     * Whether the shopper chose to collect the order instead of giving a delivery address.
+     */
+    public function isPickup(): bool
+    {
+        return ! empty($this->shipping_address?->additional['pickup']);
+    }
+
+    /**
      * Checks if cart have stockable items.
      */
     public function haveStockableItems(): bool

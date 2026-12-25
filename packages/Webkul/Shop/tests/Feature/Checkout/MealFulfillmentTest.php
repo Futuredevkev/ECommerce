@@ -608,3 +608,74 @@ it('offers no shipping method, with a message, to a mixed cart outside the deliv
 
     get(route('shop.checkout.onepage.index'))->assertSee(trans('shop::app.checkout.onepage.shipping.unavailable'));
 });
+
+// ============================================================================
+// Extras In Several Languages
+// ============================================================================
+
+it('shows the extras in the shopper\'s language and keeps the store\'s own names for the kitchen', function () {
+    $this->setConfig('sales.carriers.meal.active', '1');
+
+    $dish = stockedDish(15);
+    $choice = ['id' => 'sauce', 'label' => 'Sauce', 'price' => 1, 'active' => true, 'ingredient_id' => null, 'ingredient_units' => 0];
+    $group = app(ModifierGroupRepository::class)->saveGroup(null, [
+        'name' => 'Toppings',
+        'names' => ['es' => 'Agregados'],
+        'minimum' => 0,
+        'maximum' => 3,
+        'choices' => [$choice + ['labels' => ['es' => 'Salsa']], ['id' => 'plain', 'label' => 'Plain'] + $choice],
+    ], [$dish->id]);
+
+    postJson(route('shop.api.checkout.cart.store'), [
+        'product_id' => $dish->id,
+        'quantity' => 1,
+        'food_choices' => [$group->id => ['sauce' => 1, 'plain' => 1]],
+    ])->assertOk();
+
+    $names = fn () => collect(Cart::getCart()->items->first()->additional['attributes'])->map(fn ($attribute) => $attribute['attribute_name'].' '.$attribute['option_label'])->implode(', ');
+
+    expect($names())->toContain('Toppings 1 × Sauce', 'Toppings 1 × Plain');
+
+    $snapshot = Cart::getCart()->items->first()->additional['food_snapshot'];
+
+    app()->setLocale('es');
+
+    Cart::collectTotals();
+
+    $item = Cart::getCart()->items->first()->fresh();
+    $kitchen = app(Modifiers::class)->kitchenAttributes($item->additional);
+
+    expect($names())->toContain('Agregados 1 × Salsa', 'Agregados 1 × Plain')
+        ->and($item->additional['food_snapshot'])->toEqual($snapshot)
+        ->and($kitchen['food-'.$group->id.'-sauce']['option_label'])->toStartWith('1 × Sauce')
+        ->and(app(Modifiers::class)->forDisplay($dish->id)->first()->name)->toBe('Agregados');
+});
+
+// ============================================================================
+// Collecting A Meal
+// ============================================================================
+
+it('offers only the pickup slots to a shopper who collects the meal', function () {
+    $this->travelTo(now()->startOfDay()->addHours(10));
+
+    $this->setConfig([
+        'sales.carriers.meal.active' => '1',
+        'sales.carriers.meal.delivery' => '1',
+        'sales.carriers.meal.country' => 'UY',
+        'sales.carriers.meal.postcodes' => '11*',
+        'sales.shipping.origin.address' => '18 de Julio 1234',
+        'sales.shipping.origin.city' => 'Montevideo',
+        'sales.shipping.origin.country' => 'UY',
+        'sales.shipping.origin.zipcode' => '11200',
+    ]);
+
+    postJson(route('shop.api.checkout.cart.store'), ['product_id' => stockedDish(15)->id, 'quantity' => 1])->assertOk();
+
+    $rates = postJson(route('shop.checkout.onepage.addresses.store'), [
+        'pickup' => true,
+        'billing' => ['first_name' => 'Ana', 'last_name' => 'Silva', 'email' => 'ana@example.com', 'phone' => '099123456'],
+    ])->assertOk()->json('data.shippingMethods.meal.rates');
+
+    expect(collect($rates)->pluck('method')->every(fn ($method) => str_starts_with($method, 'meal_pickup_')))->toBeTrue()
+        ->and($rates)->not->toBeEmpty();
+});

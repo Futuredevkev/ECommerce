@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => '連絡先',
+                'pickup' => '店舗で注文を受け取ります',
+                'pickup-address' => '店舗受取',
                 'add-new' => '新しい住所を追加',
                 'add-new-address' => '新しい住所を追加',
                 'address-updated-payment-info' => '新しい住所に合わせて支払方法と注文合計が更新されます。最新のオプションを確認するには「進む」をクリックしてください。',

@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => 'Contactgegevens',
+                'pickup' => 'Ik haal mijn bestelling in de winkel af',
+                'pickup-address' => 'Afhalen in de winkel',
                 'add-new' => 'Nieuw adres toevoegen',
                 'add-new-address' => 'Nieuw adres toevoegen',
                 'address-updated-payment-info' => 'Betalingsmethoden en besteltotalen worden vernieuwd voor uw nieuwe adres. Klik op "Ga verder" om de nieuwste opties te bekijken.',

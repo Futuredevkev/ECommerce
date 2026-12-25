@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => 'İletişim bilgileri',
+                'pickup' => 'Siparişimi mağazadan alacağım',
+                'pickup-address' => 'Mağazadan teslim',
                 'add-new' => 'Yeni Adres Ekle',
                 'add-new-address' => 'Yeni Adres Ekle',
                 'address-updated-payment-info' => 'Ödeme yöntemleri ve sipariş toplamları yeni adresinize göre yenilenecek. Güncel seçenekleri görmek için Devam Et düğmesine tıklayın.',

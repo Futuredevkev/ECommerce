@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => 'Dades de contacte',
+                'pickup' => 'Recolliré la comanda a la botiga',
+                'pickup-address' => 'Recollida a la botiga',
                 'add-new' => 'Afegir nova adreça',
                 'add-new-address' => 'Afegir nova adreça',
                 'address-updated-payment-info' => 'Els mètodes de pagament i els totals de la comanda s\'actualitzaran per a la vostra nova adreça. Feu clic a Continuar per veure les opcions més recents.',

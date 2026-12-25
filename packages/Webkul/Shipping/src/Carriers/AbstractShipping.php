@@ -83,6 +83,22 @@ abstract class AbstractShipping
     }
 
     /**
+     * Whether the carrier lets the shopper collect the order, for which no delivery address is needed.
+     */
+    public function offersPickup(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Whether one of the carrier's methods is a pickup.
+     */
+    public function isPickupMethod(string $method): bool
+    {
+        return false;
+    }
+
+    /**
      * Retrieve information from shipping configuration.
      *
      * @param  string  $field

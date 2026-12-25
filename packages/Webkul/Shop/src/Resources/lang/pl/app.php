@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => 'Dane kontaktowe',
+                'pickup' => 'Odbiorę zamówienie w sklepie',
+                'pickup-address' => 'Odbiór w sklepie',
                 'add-new' => 'Dodaj nowy adres',
                 'add-new-address' => 'Dodaj nowy adres',
                 'address-updated-payment-info' => 'Metody płatności i sumy zamówienia zostaną odświeżone dla Twojego nowego adresu. Kliknij „Kontynuuj”, aby zobaczyć najnowsze opcje.',

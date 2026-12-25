@@ -80,191 +80,194 @@
 
             {!! view_render_event('bagisto.shop.checkout.onepage.address.form.email.after') !!}
 
-            @php
-                $streetLines = \Webkul\Customer\Facades\AddressSettings::streetLines();
+            <template v-if="! contactOnly">
+                @php
+                    $streetLines = \Webkul\Customer\Facades\AddressSettings::streetLines();
 
-                $firstLineTitle = $streetLines > 1
-                    ? trans('shop::app.checkout.onepage.address.street-address-line', ['line' => 1])
-                    : trans('shop::app.checkout.onepage.address.street-address');
-            @endphp
+                    $firstLineTitle = $streetLines > 1
+                        ? trans('shop::app.checkout.onepage.address.street-address-line', ['line' => 1])
+                        : trans('shop::app.checkout.onepage.address.street-address');
+                @endphp
 
-            <!-- Street Address -->
-            <x-shop::form.control-group>
-                <x-shop::form.control-group.label class="required mt-0!" ::for="controlName + '_address_0'">
-                    @lang('shop::app.checkout.onepage.address.street-address')
-                </x-shop::form.control-group.label>
+                <!-- Street Address -->
+                <x-shop::form.control-group>
+                    <x-shop::form.control-group.label class="required mt-0!" ::for="controlName + '_address_0'">
+                        @lang('shop::app.checkout.onepage.address.street-address')
+                    </x-shop::form.control-group.label>
 
-                <x-shop::form.control-group.control
-                    type="text"
-                    ::name="controlName + '.address.[0]'"
-                    ::value="address.address[0]"
-                    rules="required|address"
-                    :label="$firstLineTitle"
-                    :placeholder="$firstLineTitle"
-                    ::id="controlName + '_address_0'"
-                    ::autocomplete="controlName + ' address-line1'"
-                />
-
-                <x-shop::form.control-group.error
-                    class="mb-2"
-                    ::name="controlName + '.address.[0]'"
-                />
-
-                @for ($i = 1; $i < $streetLines; $i++)
                     <x-shop::form.control-group.control
                         type="text"
-                        ::name="controlName + '.address.[{{ $i }}]'"
-                        ::value="address.address[{{ $i }}]"
-                        rules="address"
-                        :label="trans('shop::app.checkout.onepage.address.street-address-line', ['line' => $i + 1])"
-                        :placeholder="trans('shop::app.checkout.onepage.address.street-address-line', ['line' => $i + 1])"
-                        ::id="controlName + '_address_{{ $i }}'"
-                        ::autocomplete="controlName + ' address-line{{ min($i + 1, 3) }}'"
+                        ::name="controlName + '.address.[0]'"
+                        ::value="address.address[0]"
+                        rules="required|address"
+                        :label="$firstLineTitle"
+                        :placeholder="$firstLineTitle"
+                        ::id="controlName + '_address_0'"
+                        ::autocomplete="controlName + ' address-line1'"
                     />
 
                     <x-shop::form.control-group.error
                         class="mb-2"
-                        ::name="controlName + '.address.[{{ $i }}]'"
+                        ::name="controlName + '.address.[0]'"
                     />
-                @endfor
-            </x-shop::form.control-group>
 
-            {!! view_render_event('bagisto.shop.checkout.onepage.address.form.address.after') !!}
+                    @for ($i = 1; $i < $streetLines; $i++)
+                        <x-shop::form.control-group.control
+                            type="text"
+                            ::name="controlName + '.address.[{{ $i }}]'"
+                            ::value="address.address[{{ $i }}]"
+                            rules="address"
+                            :label="trans('shop::app.checkout.onepage.address.street-address-line', ['line' => $i + 1])"
+                            :placeholder="trans('shop::app.checkout.onepage.address.street-address-line', ['line' => $i + 1])"
+                            ::id="controlName + '_address_{{ $i }}'"
+                            ::autocomplete="controlName + ' address-line{{ min($i + 1, 3) }}'"
+                        />
 
-            <div class="grid grid-cols-2 gap-x-5 max-md:grid-cols-1">
-                <!-- Country -->
-                <x-shop::form.control-group class="mb-4!">
-                    <x-shop::form.control-group.label class="{{ \Webkul\Customer\Facades\AddressSettings::isCountryRequired() ? 'required' : '' }} mt-0!" ::for="controlName + '_country'">
-                        @lang('shop::app.checkout.onepage.address.country')
-                    </x-shop::form.control-group.label>
+                        <x-shop::form.control-group.error
+                            class="mb-2"
+                            ::name="controlName + '.address.[{{ $i }}]'"
+                        />
+                    @endfor
+                </x-shop::form.control-group>
 
-                    <x-shop::form.control-group.control
-                        type="select"
-                        ::name="controlName + '.country'"
-                        ::value="address.country"
-                        v-model="selectedCountry"
-                        rules="{{ \Webkul\Customer\Facades\AddressSettings::isCountryRequired() ? 'required' : '' }}"
-                        :label="trans('shop::app.checkout.onepage.address.country')"
-                        :placeholder="trans('shop::app.checkout.onepage.address.country')"
-                        ::id="controlName + '_country'"
-                        ::autocomplete="controlName + ' country'"
-                        @change="selectedState = ''"
-                    >
-                        <option value="">
-                            @lang('shop::app.checkout.onepage.address.select-country')
-                        </option>
+                {!! view_render_event('bagisto.shop.checkout.onepage.address.form.address.after') !!}
 
-                        <option
-                            v-for="country in countries"
-                            :value="country.code"
+                <div class="grid grid-cols-2 gap-x-5 max-md:grid-cols-1">
+                    <!-- Country -->
+                    <x-shop::form.control-group class="mb-4!">
+                        <x-shop::form.control-group.label class="{{ \Webkul\Customer\Facades\AddressSettings::isCountryRequired() ? 'required' : '' }} mt-0!" ::for="controlName + '_country'">
+                            @lang('shop::app.checkout.onepage.address.country')
+                        </x-shop::form.control-group.label>
+
+                        <x-shop::form.control-group.control
+                            type="select"
+                            ::name="controlName + '.country'"
+                            ::value="address.country"
+                            v-model="selectedCountry"
+                            rules="{{ \Webkul\Customer\Facades\AddressSettings::isCountryRequired() ? 'required' : '' }}"
+                            :label="trans('shop::app.checkout.onepage.address.country')"
+                            :placeholder="trans('shop::app.checkout.onepage.address.country')"
+                            ::id="controlName + '_country'"
+                            ::autocomplete="controlName + ' country'"
+                            @change="selectedState = ''"
                         >
-                            @{{ country.name }}
-                        </option>
-                    </x-shop::form.control-group.control>
+                            <option value="">
+                                @lang('shop::app.checkout.onepage.address.select-country')
+                            </option>
 
-                    <x-shop::form.control-group.error ::name="controlName + '.country'" />
-                </x-shop::form.control-group>
-
-                {!! view_render_event('bagisto.shop.checkout.onepage.address.form.country.after') !!}
-
-                <!-- State -->
-                <x-shop::form.control-group>
-                    <x-shop::form.control-group.label class="{{ \Webkul\Customer\Facades\AddressSettings::isStateRequired() ? 'required' : '' }} mt-0!" ::for="controlName + '_state'">
-                        @lang('shop::app.checkout.onepage.address.state')
-                    </x-shop::form.control-group.label>
-
-                    <template v-if="states">
-                        <template v-if="haveStates">
-                            <x-shop::form.control-group.control
-                                type="select"
-                                ::name="controlName + '.state'"
-                                rules="{{ \Webkul\Customer\Facades\AddressSettings::isStateRequired() ? 'required' : '' }}"
-                                ::value="address.state"
-                                v-model="selectedState"
-                                :label="trans('shop::app.checkout.onepage.address.state')"
-                                :placeholder="trans('shop::app.checkout.onepage.address.state')"
-                                ::id="controlName + '_state'"
-                                ::autocomplete="controlName + ' address-level1'"
+                            <option
+                                v-for="country in countries"
+                                :value="country.code"
                             >
-                                <option value="">
-                                    @lang('shop::app.checkout.onepage.address.select-state')
-                                </option>
+                                @{{ country.name }}
+                            </option>
+                        </x-shop::form.control-group.control>
 
-                                <option
-                                    v-for='(state, index) in states[selectedCountry]'
-                                    :value="state.code"
+                        <x-shop::form.control-group.error ::name="controlName + '.country'" />
+                    </x-shop::form.control-group>
+
+                    {!! view_render_event('bagisto.shop.checkout.onepage.address.form.country.after') !!}
+
+                    <!-- State -->
+                    <x-shop::form.control-group>
+                        <x-shop::form.control-group.label class="{{ \Webkul\Customer\Facades\AddressSettings::isStateRequired() ? 'required' : '' }} mt-0!" ::for="controlName + '_state'">
+                            @lang('shop::app.checkout.onepage.address.state')
+                        </x-shop::form.control-group.label>
+
+                        <template v-if="states">
+                            <template v-if="haveStates">
+                                <x-shop::form.control-group.control
+                                    type="select"
+                                    ::name="controlName + '.state'"
+                                    rules="{{ \Webkul\Customer\Facades\AddressSettings::isStateRequired() ? 'required' : '' }}"
+                                    ::value="address.state"
+                                    v-model="selectedState"
+                                    :label="trans('shop::app.checkout.onepage.address.state')"
+                                    :placeholder="trans('shop::app.checkout.onepage.address.state')"
+                                    ::id="controlName + '_state'"
+                                    ::autocomplete="controlName + ' address-level1'"
                                 >
-                                    @{{ state.default_name }}
-                                </option>
-                            </x-shop::form.control-group.control>
+                                    <option value="">
+                                        @lang('shop::app.checkout.onepage.address.select-state')
+                                    </option>
+
+                                    <option
+                                        v-for='(state, index) in states[selectedCountry]'
+                                        :value="state.code"
+                                    >
+                                        @{{ state.default_name }}
+                                    </option>
+                                </x-shop::form.control-group.control>
+                            </template>
+
+                            <template v-else>
+                                <x-shop::form.control-group.control
+                                    type="text"
+                                    ::name="controlName + '.state'"
+                                    ::value="address.state"
+                                    v-model="selectedState"
+                                    rules="{{ \Webkul\Customer\Facades\AddressSettings::isStateRequired() ? 'required' : '' }}"
+                                    :label="trans('shop::app.checkout.onepage.address.state')"
+                                    :placeholder="trans('shop::app.checkout.onepage.address.state')"
+                                    ::id="controlName + '_state'"
+                                    ::autocomplete="controlName + ' address-level1'"
+                                />
+                            </template>
                         </template>
 
-                        <template v-else>
-                            <x-shop::form.control-group.control
-                                type="text"
-                                ::name="controlName + '.state'"
-                                ::value="address.state"
-                                v-model="selectedState"
-                                rules="{{ \Webkul\Customer\Facades\AddressSettings::isStateRequired() ? 'required' : '' }}"
-                                :label="trans('shop::app.checkout.onepage.address.state')"
-                                :placeholder="trans('shop::app.checkout.onepage.address.state')"
-                                ::id="controlName + '_state'"
-                                ::autocomplete="controlName + ' address-level1'"
-                            />
-                        </template>
-                    </template>
+                        <x-shop::form.control-group.error ::name="controlName + '.state'" />
+                    </x-shop::form.control-group>
 
-                    <x-shop::form.control-group.error ::name="controlName + '.state'" />
-                </x-shop::form.control-group>
+                    {!! view_render_event('bagisto.shop.checkout.onepage.address.form.state.after') !!}
+                </div>
 
-                {!! view_render_event('bagisto.shop.checkout.onepage.address.form.state.after') !!}
-            </div>
+                <div class="grid grid-cols-2 gap-x-5 max-md:grid-cols-1">
+                    <!-- City -->
+                    <x-shop::form.control-group>
+                        <x-shop::form.control-group.label class="required mt-0!" ::for="controlName + '_city'">
+                            @lang('shop::app.checkout.onepage.address.city')
+                        </x-shop::form.control-group.label>
 
-            <div class="grid grid-cols-2 gap-x-5 max-md:grid-cols-1">
-                <!-- City -->
-                <x-shop::form.control-group>
-                    <x-shop::form.control-group.label class="required mt-0!" ::for="controlName + '_city'">
-                        @lang('shop::app.checkout.onepage.address.city')
-                    </x-shop::form.control-group.label>
+                        <x-shop::form.control-group.control
+                            type="text"
+                            ::name="controlName + '.city'"
+                            ::value="address.city"
+                            rules="required"
+                            :label="trans('shop::app.checkout.onepage.address.city')"
+                            :placeholder="trans('shop::app.checkout.onepage.address.city')"
+                            ::id="controlName + '_city'"
+                            ::autocomplete="controlName + ' address-level2'"
+                        />
 
-                    <x-shop::form.control-group.control
-                        type="text"
-                        ::name="controlName + '.city'"
-                        ::value="address.city"
-                        rules="required"
-                        :label="trans('shop::app.checkout.onepage.address.city')"
-                        :placeholder="trans('shop::app.checkout.onepage.address.city')"
-                        ::id="controlName + '_city'"
-                        ::autocomplete="controlName + ' address-level2'"
-                    />
+                        <x-shop::form.control-group.error ::name="controlName + '.city'" />
+                    </x-shop::form.control-group>
 
-                    <x-shop::form.control-group.error ::name="controlName + '.city'" />
-                </x-shop::form.control-group>
+                    {!! view_render_event('bagisto.shop.checkout.onepage.address.form.city.after') !!}
 
-                {!! view_render_event('bagisto.shop.checkout.onepage.address.form.city.after') !!}
+                    <!-- Postcode -->
+                    <x-shop::form.control-group>
+                        <x-shop::form.control-group.label class="{{ \Webkul\Customer\Facades\AddressSettings::isPostCodeRequired() ? 'required' : '' }} mt-0!" ::for="controlName + '_postcode'">
+                            @lang('shop::app.checkout.onepage.address.postcode')
+                        </x-shop::form.control-group.label>
 
-                <!-- Postcode -->
-                <x-shop::form.control-group>
-                    <x-shop::form.control-group.label class="{{ \Webkul\Customer\Facades\AddressSettings::isPostCodeRequired() ? 'required' : '' }} mt-0!" ::for="controlName + '_postcode'">
-                        @lang('shop::app.checkout.onepage.address.postcode')
-                    </x-shop::form.control-group.label>
+                        <x-shop::form.control-group.control
+                            type="text"
+                            ::name="controlName + '.postcode'"
+                            ::value="address.postcode"
+                            rules="{{ \Webkul\Customer\Facades\AddressSettings::isPostCodeRequired() ? 'required' : '' }}|postcode"
+                            :label="trans('shop::app.checkout.onepage.address.postcode')"
+                            :placeholder="trans('shop::app.checkout.onepage.address.postcode')"
+                            ::id="controlName + '_postcode'"
+                            ::autocomplete="controlName + ' postal-code'"
+                        />
 
-                    <x-shop::form.control-group.control
-                        type="text"
-                        ::name="controlName + '.postcode'"
-                        ::value="address.postcode"
-                        rules="{{ \Webkul\Customer\Facades\AddressSettings::isPostCodeRequired() ? 'required' : '' }}|postcode"
-                        :label="trans('shop::app.checkout.onepage.address.postcode')"
-                        :placeholder="trans('shop::app.checkout.onepage.address.postcode')"
-                        ::id="controlName + '_postcode'"
-                        ::autocomplete="controlName + ' postal-code'"
-                    />
+                        <x-shop::form.control-group.error ::name="controlName + '.postcode'" />
+                    </x-shop::form.control-group>
 
-                    <x-shop::form.control-group.error ::name="controlName + '.postcode'" />
-                </x-shop::form.control-group>
+                    {!! view_render_event('bagisto.shop.checkout.onepage.address.form.postcode.after') !!}
+                </div>
 
-                {!! view_render_event('bagisto.shop.checkout.onepage.address.form.postcode.after') !!}
-            </div>
+            </template>
 
             <!-- Phone Number -->
             <x-shop::form.control-group>
@@ -288,44 +291,46 @@
 
             {!! view_render_event('bagisto.shop.checkout.onepage.address.form.phone.after') !!}
 
-            <!-- Company Name -->
-            <x-shop::form.control-group>
-                <x-shop::form.control-group.label ::for="controlName + '_company_name'">
-                    @lang('shop::app.checkout.onepage.address.company-name')
-                </x-shop::form.control-group.label>
-
-                <x-shop::form.control-group.control
-                    type="text"
-                    ::name="controlName + '.company_name'"
-                    ::value="address.company_name"
-                    :placeholder="trans('shop::app.checkout.onepage.address.company-name')"
-                    ::id="controlName + '_company_name'"
-                    ::autocomplete="controlName + ' organization'"
-                />
-            </x-shop::form.control-group>
-
-            {!! view_render_event('bagisto.shop.checkout.onepage.address.form.company_name.after') !!}
-
-            <!-- Vat ID -->
-            <template v-if="controlName=='billing'">
+            <template v-if="! contactOnly">
+                <!-- Company Name -->
                 <x-shop::form.control-group>
-                    <x-shop::form.control-group.label ::for="controlName + '_vat_id'">
-                        @lang('shop::app.checkout.onepage.address.vat-id')
+                    <x-shop::form.control-group.label ::for="controlName + '_company_name'">
+                        @lang('shop::app.checkout.onepage.address.company-name')
                     </x-shop::form.control-group.label>
 
                     <x-shop::form.control-group.control
                         type="text"
-                        ::name="controlName + '.vat_id'"
-                        ::value="address.vat_id"
-                        :label="trans('shop::app.checkout.onepage.address.vat-id')"
-                        :placeholder="trans('shop::app.checkout.onepage.address.vat-id')"
-                        ::id="controlName + '_vat_id'"
+                        ::name="controlName + '.company_name'"
+                        ::value="address.company_name"
+                        :placeholder="trans('shop::app.checkout.onepage.address.company-name')"
+                        ::id="controlName + '_company_name'"
+                        ::autocomplete="controlName + ' organization'"
                     />
-
-                    <x-shop::form.control-group.error ::name="controlName + '.vat_id'" />
                 </x-shop::form.control-group>
 
-                {!! view_render_event('bagisto.shop.checkout.onepage.address.form.vat_id.after') !!}
+                {!! view_render_event('bagisto.shop.checkout.onepage.address.form.company_name.after') !!}
+
+                <!-- Vat ID -->
+                <template v-if="controlName=='billing'">
+                    <x-shop::form.control-group>
+                        <x-shop::form.control-group.label ::for="controlName + '_vat_id'">
+                            @lang('shop::app.checkout.onepage.address.vat-id')
+                        </x-shop::form.control-group.label>
+
+                        <x-shop::form.control-group.control
+                            type="text"
+                            ::name="controlName + '.vat_id'"
+                            ::value="address.vat_id"
+                            :label="trans('shop::app.checkout.onepage.address.vat-id')"
+                            :placeholder="trans('shop::app.checkout.onepage.address.vat-id')"
+                            ::id="controlName + '_vat_id'"
+                        />
+
+                        <x-shop::form.control-group.error ::name="controlName + '.vat_id'" />
+                    </x-shop::form.control-group>
+
+                    {!! view_render_event('bagisto.shop.checkout.onepage.address.form.vat_id.after') !!}
+                </template>
             </template>
         </div>
     </script>
@@ -338,6 +343,12 @@
                 controlName: {
                     type: String,
                     required: true,
+                },
+
+                contactOnly: {
+                    type: Boolean,
+
+                    default: false,
                 },
 
                 address: {

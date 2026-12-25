@@ -40,6 +40,17 @@ class CartAddress extends Address implements CartAddressContract
     ];
 
     /**
+     * Castable.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'use_for_shipping' => 'boolean',
+        'default_address' => 'boolean',
+        'additional' => 'array',
+    ];
+
+    /**
      * The "booted" method of the model.
      */
     protected static function boot(): void

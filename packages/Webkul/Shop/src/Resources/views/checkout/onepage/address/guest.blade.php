@@ -2,7 +2,9 @@
 
 <!-- Guest Address Vue Component -->
 <v-checkout-address-guest
-    :cart="cart"
+    :key="isPickup"
+    :cart="addressCart"
+    :pickup="isPickup"
     :current-step="currentStep"
     @processing="stepForward"
     @processed="stepProcessed"
@@ -33,20 +35,27 @@
                     <!-- Billing Address Header -->
                     <div class="flex items-center justify-between">
                         <h2 class="text-xl font-medium max-md:text-lg max-sm:text-base">
-                            @lang('shop::app.checkout.onepage.address.billing-address')
+                            <template v-if="pickup">
+                                @lang('shop::app.checkout.onepage.address.contact-details')
+                            </template>
+
+                            <template v-else>
+                                @lang('shop::app.checkout.onepage.address.billing-address')
+                            </template>
                         </h2>
                     </div>
                 
                     <!-- Billing Address Form -->
                     <v-checkout-address-form
                         control-name="billing"
-                        :address="cart.billing_address || undefined"
+                        :address="cart.billing_address || contact"
+                        :contact-only="pickup"
                     ></v-checkout-address-form>
 
                     <!-- Use for Shipping Checkbox -->
                     <x-shop::form.control-group
                         class="mb-0! flex items-center gap-2.5"
-                        v-if="cart.have_stockable_items"
+                        v-if="cart.have_stockable_items && ! pickup"
                     >
                         <x-shop::form.control-group.control
                             type="checkbox"
@@ -73,7 +82,7 @@
                 <template v-if="cart.have_stockable_items">
                     <div
                         class="mt-8"
-                        v-if="! useBillingAddressForShipping"
+                        v-if="! useBillingAddressForShipping && ! pickup"
                     >
                         {!! view_render_event('bagisto.shop.checkout.onepage.address.guest.shipping.before') !!}
 
@@ -146,7 +155,7 @@
         app.component('v-checkout-address-guest', {
             template: '#v-checkout-address-guest-template',
 
-            props: ['cart', 'currentStep'],
+            props: ['cart', 'currentStep', 'pickup'],
 
             emits: ['processing', 'processed'],
 
@@ -157,6 +166,8 @@
                     isStoring: false,
 
                     isAddressUpdated: false,
+
+                    contact: @js(auth()->guard('customer')->user()?->only(['first_name', 'last_name', 'email', 'phone'])) ?? undefined,
                 }
             },
 
@@ -171,6 +182,8 @@
                     this.isStoring = true;
 
                     params['billing']['use_for_shipping'] = this.useBillingAddressForShipping;
+
+                    params['pickup'] = this.pickup;
 
                     this.moveToNextStep();
 

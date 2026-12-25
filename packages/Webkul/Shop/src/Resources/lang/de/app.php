@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => 'Kontaktdaten',
+                'pickup' => 'Ich hole meine Bestellung im Geschäft ab',
+                'pickup-address' => 'Abholung im Geschäft',
                 'add-new' => 'Neue Adresse hinzufügen',
                 'add-new-address' => 'Neue Adresse hinzufügen',
                 'address-updated-payment-info' => 'Zahlungsmethoden und Bestellsummen werden für Ihre neue Adresse aktualisiert. Klicken Sie auf Fortfahren, um die aktuellen Optionen zu sehen.',

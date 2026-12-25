@@ -100,6 +100,7 @@ class CartAddress
                 'customer_id' => $cart->customer_id,
                 'address' => implode(PHP_EOL, $params['address']),
                 'use_for_shipping' => (bool) ($params['use_for_shipping'] ?? false),
+                'additional' => empty($params['is_pickup']) ? null : ['pickup' => true],
             ])
             ->toArray();
 
@@ -160,6 +161,7 @@ class CartAddress
             'parent_address_id' => $cart->billing_address->parent_address_id,
             'cart_id' => $cart->id,
             'customer_id' => $cart->customer_id,
+            'additional' => $cart->billing_address->additional,
         ]);
     }
 
@@ -181,6 +183,7 @@ class CartAddress
                 'cart_id' => $cart->id,
                 'customer_id' => $cart->customer_id,
                 'address' => implode(PHP_EOL, $params['address']),
+                'additional' => null,
             ])
             ->toArray();
     }

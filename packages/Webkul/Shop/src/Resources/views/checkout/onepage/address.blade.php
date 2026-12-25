@@ -13,8 +13,23 @@
 
     <!-- Accordion Content Component Slot -->
     <x-slot:content class="mt-8 p-0! max-md:mt-0 max-md:rounded-t-none max-md:border max-md:border-t-0 max-md:p-4!">
-        <!-- If the customer is guest -->
-        <template v-if="cart.is_guest">
+        <!-- Collecting the order asks for the contact details only -->
+        <label
+            class="mb-6 flex cursor-pointer items-center gap-3 rounded-xl border border-zinc-200 p-4 text-base max-md:mb-4 max-md:text-sm"
+            v-if="cart.can_pick_up"
+        >
+            <input
+                type="checkbox"
+                class="size-5 shrink-0"
+                v-model="isPickup"
+                @change="stepForward('address')"
+            />
+
+            @lang('shop::app.checkout.onepage.address.pickup')
+        </label>
+
+        <!-- If the customer is guest, or only leaves contact details -->
+        <template v-if="cart.is_guest || isPickup">
             @include('shop::checkout.onepage.address.guest')
         </template>
 

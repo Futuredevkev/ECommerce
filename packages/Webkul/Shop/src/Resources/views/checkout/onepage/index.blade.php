@@ -173,6 +173,8 @@
 
                         currentStep: 'address',
 
+                        isPickup: false,
+
                         shippingMethods: null,
 
                         paymentMethods: null,
@@ -193,6 +195,17 @@
                     return {
                         beforePlaceOrder: () => this.settleOrderNote(),
                     };
+                },
+
+                computed: {
+                    /**
+                     * The cart without the store's address, so it is not offered as the shopper's own.
+                     */
+                    addressCart() {
+                        return this.cart.is_pickup && ! this.isPickup
+                            ? { ...this.cart, billing_address: null, shipping_address: null }
+                            : this.cart;
+                    },
                 },
 
                 created() {
@@ -242,6 +255,8 @@
                                     this.orderNote = this.cart.order_note ?? '';
 
                                     this.savedOrderNote = this.orderNote;
+
+                                    this.isPickup = this.cart.is_pickup;
                                 }
 
                                 this.scrollToCurrentStep();

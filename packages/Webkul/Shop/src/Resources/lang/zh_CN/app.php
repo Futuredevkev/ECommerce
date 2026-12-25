@@ -1194,6 +1194,9 @@ return [
 
         'onepage' => [
             'address' => [
+                'contact-details' => '联系方式',
+                'pickup' => '我将到店自取订单',
+                'pickup-address' => '到店自取',
                 'add-new' => '添加新地址',
                 'add-new-address' => '添加新地址',
                 'address-updated-payment-info' => '系统将根据您的新地址刷新付款方式和订单总额。点击“继续”查看最新选项。',

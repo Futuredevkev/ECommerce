@@ -41,4 +41,20 @@ class StorePickup extends AbstractShipping
 
         return $rate;
     }
+
+    /**
+     * Whether the store has switched pickup on.
+     */
+    public function offersPickup(): bool
+    {
+        return (bool) $this->isAvailable();
+    }
+
+    /**
+     * Its only method is a pickup.
+     */
+    public function isPickupMethod(string $method): bool
+    {
+        return true;
+    }
 }
